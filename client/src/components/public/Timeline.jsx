@@ -1,6 +1,6 @@
 import { asArray, text } from '../../lib/site'
 import { Reveal } from '../ui'
-import { Heading } from './shared'
+import { SectionHeader } from './shared'
 
 export default function Timeline({ site }) {
   const exp = site.experience || []
@@ -9,15 +9,17 @@ export default function Timeline({ site }) {
   if (!exp.length && !edu.length) return null
 
   return (
-    <section className="section" id="experience">
+    <section id="experience" className="section">
       <div className="container">
-        <Reveal className="section-head">
-          <span className="eyebrow">{text(site, 'experienceEyebrow', 'Career Path')}</span>
-          <h2><Heading>{text(site, 'experienceTitle', 'Experience & *Education*')}</Heading></h2>
+        <Reveal>
+          <SectionHeader
+            badge={text(site, 'experienceEyebrow', 'What am I doing?')}
+            title="Timelines"
+          />
         </Reveal>
 
-        <div className="timeline-wrap">
-          <Reveal className="timeline-col">
+        <div className="vj-timeline-grid">
+          <Reveal className="vj-timeline-card glass">
             <h3 className="col-title">{text(site, 'experienceColTitle') || 'Work Experience'}</h3>
             <div className="timeline">
               {exp.map((item) => (
@@ -34,7 +36,7 @@ export default function Timeline({ site }) {
             </div>
           </Reveal>
 
-          <Reveal className="timeline-col" delay={0.1}>
+          <Reveal className="vj-timeline-card glass" delay={0.08}>
             <h3 className="col-title">{text(site, 'educationColTitle') || 'Education & Certifications'}</h3>
             <div className="timeline">
               {edu.map((item) => (

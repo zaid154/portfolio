@@ -145,12 +145,13 @@ export function useSite() {
   }
 }
 
-// Persisted dark/light theme, defaults to light (white).
+// Persisted dark/light theme, defaults to dark.
 export function useTheme() {
-  const [theme, setTheme] = useState(() => localStorage.getItem('portfolio_theme') || 'light')
+  const [theme, setTheme] = useState(() => localStorage.getItem('portfolio_theme') || 'dark')
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    document.body.dataset.bsTheme = theme
     document.body.classList.toggle('dark', theme === 'dark')
     localStorage.setItem('portfolio_theme', theme)
   }, [theme])

@@ -1,50 +1,128 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowRight, LogIn, Menu, Moon, Sun, X } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { LogIn, Menu, MoonStar, Sun, X } from 'lucide-react'
 import { text } from '../../lib/site'
 import { useScrollSpy } from '../../lib/hooks'
-import Img from '../Img'
 import { NAV, NAV_IDS } from './shared'
 
 export default function Navbar({ site, settings, theme, toggleTheme }) {
   const [open, setOpen] = useState(false)
-  const active = useScrollSpy(NAV_IDS)
-  const cta = settings.ctaText
+  const [scrolled, setScrolled] = useState(false)
+  const active = useScrollSpy(NAV_IDS, 140)
+  const name = settings.siteName || 'Mohd Zaid'
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 30)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   return (
     <>
-      <motion.nav
-        className="nav"
-        initial={{ y: -30, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-      >
-        <a href="#home" className="brand"><span className="logo">{settings.logoImage ? <Img src={settings.logoImage} alt={settings.siteName} width={40} height={40} /> : settings.logoText}</span>{settings.siteName}</a>
-        <div className="nav-links">
-          {NAV.map((n) => (
-            <a key={n.id} href={`#${n.id}`} className={active === n.id ? 'active' : ''}>{text(site, n.key, n.label)}</a>
-          ))}
-        </div>
-        <div className="nav-actions">
-          <button className="icon-btn" onClick={toggleTheme} aria-label="Toggle theme">
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-          <Link to="/admin" className="icon-btn admin-link" aria-label="Admin login" title="Admin login"><LogIn size={18} /></Link>
-          <a href="#contact" className="btn primary compact nav-cta">{cta} <ArrowRight size={16} /></a>
-          <button className="icon-btn burger" onClick={() => setOpen(true)} aria-label="Menu"><Menu size={20} /></button>
-        </div>
-      </motion.nav>
+      <header id="header" className={`vj-header${scrolled ? ' fixed-top' : ''}`}>
+        <nav id="navbar" className="vj-navbar container">
+          <a href="#home" className="vj-brand">
+            <span>&lt;</span>
+            <span className="logo-name">{name}</span>
+            <span>/&gt;</span>
+          </a>
+
+          <ul className="vj-nav-links">
+            {NAV.map((n) => (
+              <li key={n.id}>
+                <a
+                  href={`#${n.id}`}
+                  className={active === n.id ? 'nav-link active' : 'nav-link'}
+                >
+                  {n.id === 'home' ? 'Home' : text(site, n.key, n.label)}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="vj-nav-actions">
+            <button
+              id="switchTheme"
+              className="vj-theme-btn"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {theme === 'dark' ? <Sun size={18} /> : <MoonStar size={18} />}
+            </button>
+
+            <Link
+              to="/admin"
+              className="vj-theme-btn vj-admin-icon"
+              aria-label="Admin dashboard"
+              title="Admin login"
+            >
+              <LogIn size={16} />
+            </Link>
+
+            <button
+              className="vj-theme-btn vj-burger"
+              onClick={() => setOpen(true)}
+              aria-label="Open navigation menu"
+            >
+              <Menu size={22} />
+            </button>
+          </div>
+        </nav>
+      </header>
 
       <AnimatePresence>
         {open && (
-          <motion.div className="mobile-sheet" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
-            <button className="icon-btn" style={{ position: 'absolute', top: 20, right: 20 }} onClick={() => setOpen(false)}><X size={20} /></button>
-            {NAV.map((n) => (
-              <a key={n.id} href={`#${n.id}`} className={active === n.id ? 'active' : ''} onClick={() => setOpen(false)}>{text(site, n.key, n.label)}</a>
-            ))}
-            <a href="#contact" onClick={() => setOpen(false)}>{cta}</a>
-            <Link to="/admin" onClick={() => setOpen(false)}>{text(site, 'navAdmin', 'Admin')}</Link>
+          <motion.div
+            className="vj-offcanvas-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setOpen(false)}
+          >
+            <motion.aside
+              className="vj-offcanvas"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="vj-offcanvas-header">
+                <a href="#home" className="vj-brand" onClick={() => setOpen(false)}>
+                  <span>&lt;</span>
+                  <span className="logo-name">{name}</span>
+                  <span>/&gt;</span>
+                </a>
+                <button
+                  className="vj-theme-btn"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close navigation menu"
+                >
+                  <X size={22} />
+                </button>
+              </div>
+              <ul className="vj-offcanvas-links">
+                {NAV.map((n) => (
+                  <li key={n.id}>
+                    <a
+                      href={`#${n.id}`}
+                      className={active === n.id ? 'nav-link active' : 'nav-link'}
+                      onClick={() => setOpen(false)}
+                    >
+                      {n.id === 'home' ? 'Home' : text(site, n.key, n.label)}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <Link to="/admin" className="nav-link" onClick={() => setOpen(false)}>
+                    {text(site, 'navAdmin', 'Admin')}
+                  </Link>
+                </li>
+              </ul>
+            </motion.aside>
           </motion.div>
         )}
       </AnimatePresence>

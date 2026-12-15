@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { first, asArray, text } from '../lib/site'
-import { Marquee, GithubIcon } from './ui'
+import { GithubIcon } from './ui'
 
 import Navbar from './public/Navbar'
 import Hero from './public/Hero'
-import Projects from './public/Projects'
+import ThingsILove from './public/ThingsILove'
+import About from './public/About'
 import Skills from './public/Skills'
 import Timeline from './public/Timeline'
-import About from './public/About'
+import Projects from './public/Projects'
 import Contact from './public/Contact'
 import Footer from './public/Footer'
 import Modal from './public/Modal'
@@ -26,20 +27,7 @@ export default function PublicSite({ site, loading, syncing, theme, toggleTheme 
       if (!tag) { tag = document.createElement('meta'); tag.setAttribute('name', 'keywords'); document.head.appendChild(tag) }
       tag.setAttribute('content', seo.keywords)
     }
-    // Let the admin's "accentColor" site setting actually recolor the brand.
-    const accent = settings.accentColor
-    if (accent) {
-      const root = document.documentElement.style
-      root.setProperty('--accent', accent)
-      root.setProperty('--g1', accent)
-      root.setProperty('--accent-soft', `color-mix(in srgb, ${accent} 16%, transparent)`)
-    }
-  }, [site, settings.accentColor])
-
-  const techWords = useMemo(
-    () => Array.from(new Set((site.skill || []).flatMap((s) => asArray(s.data.skills)))).slice(0, 12),
-    [site]
-  )
+  }, [site])
 
   const openProject = (p) => setModal({
     title: p.title,
@@ -47,15 +35,9 @@ export default function PublicSite({ site, loading, syncing, theme, toggleTheme 
     tags: asArray(p.data.stack),
     body: p.data.description,
     actions: [
-      p.data.liveUrl && p.data.liveUrl !== '#' && { label: text(site, 'liveLabel'), href: p.data.liveUrl, primary: true, icon: <ArrowUpRight size={17} /> },
-      p.data.githubUrl && p.data.githubUrl !== '#' && { label: text(site, 'codeLabel'), href: p.data.githubUrl, icon: <GithubIcon size={17} /> },
+      p.data.liveUrl && p.data.liveUrl !== '#' && { label: text(site, 'liveLabel', 'Live Demo'), href: p.data.liveUrl, primary: true, icon: <ArrowUpRight size={17} /> },
+      p.data.githubUrl && p.data.githubUrl !== '#' && { label: text(site, 'codeLabel', 'Source Code'), href: p.data.githubUrl, icon: <GithubIcon size={17} /> },
     ].filter(Boolean),
-  })
-  const openPost = (post) => setModal({
-    title: post.title,
-    img: post.data.coverImage,
-    body: post.data.content || post.data.excerpt,
-    actions: [],
   })
 
   return (
@@ -63,15 +45,12 @@ export default function PublicSite({ site, loading, syncing, theme, toggleTheme 
       <Navbar site={site} settings={settings} theme={theme} toggleTheme={toggleTheme} />
       <main>
         <Hero site={site} />
-        {/* `syncing` covers both "nothing yet" and "showing cached/snapshot content
-            while the API wakes up" — `loading` is now false the moment the cache
-            paints, so it would hide the hint exactly when it's most accurate. It
-            clears when the request settles, so a dead API can't pin it on screen. */}
         {(syncing ?? loading) && <div className="notice">{text(site, 'syncingLabel')}</div>}
-        <Projects site={site} onOpen={openProject} />
+        <ThingsILove site={site} />
+        <About site={site} />
         <Skills site={site} />
         <Timeline site={site} />
-        <About site={site} />
+        <Projects site={site} onOpen={openProject} />
         <Contact site={site} />
       </main>
       <Footer site={site} />

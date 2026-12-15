@@ -32,7 +32,10 @@ export default function Modal({ item, onClose }) {
             {item.img && <div className="modal-img"><Img src={item.img} alt={item.title} width={1280} height={720} sizes="(max-width: 760px) 100vw, 720px" /></div>}
             <div className="modal-body">
               {item.tags?.length > 0 && (
-                <div className="project-tags" style={{ marginBottom: 14 }}>{item.tags.map((t) => <span key={t}>{t}</span>)}</div>
+                <div className="project-tech-block" style={{ marginBottom: 14 }}>
+                  <span className="project-tech-label font-mono">Technologies Used</span>
+                  <div className="project-tags">{item.tags.map((t) => <span key={t}>{t}</span>)}</div>
+                </div>
               )}
               <h3>{item.title}</h3>
               {item.body && <p style={{ whiteSpace: 'pre-line' }}>{item.body}</p>}

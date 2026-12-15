@@ -1,131 +1,102 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, Download, MapPin, Briefcase, GraduationCap, CheckCircle2 } from 'lucide-react'
-import { first } from '../../lib/site'
+import { ArrowUpRight, Download, Mail, Sparkles } from 'lucide-react'
+import { asArray, first } from '../../lib/site'
 import Img from '../Img'
-import { GithubIcon } from '../ui'
-import { Heading } from './shared'
+import { GithubIcon, LinkedinIcon } from '../ui'
 
 export default function Hero({ site }) {
   const hero = first(site, 'hero')
   const resume = first(site, 'resume').data
+  const socials = site.socialLink || []
+  const roleLabel = asArray(hero.data.roles)[0] || hero.data.badge || 'Full-Stack Software Engineer'
+
+  const socialIcon = (p) => {
+    if (p === 'GitHub') return <GithubIcon size={18} />
+    if (p === 'LinkedIn') return <LinkedinIcon size={18} />
+    return <Mail size={18} />
+  }
 
   return (
-    <header className="hero" id="home">
-      <div className="hero-content">
-        <motion.div
-          className="hero-status-pill"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <span className="live-dot-container">
-            <span className="dot-ping" />
-            <span className="dot" />
-          </span>
-          <span className="status-text">{hero.data.badge || 'Available for Full-Time Roles'}</span>
-        </motion.div>
+    <section id="home" className="vj-hero">
+      <div className="container">
+        <div className="vj-hero-row">
+          <motion.div
+            className="vj-hero-content"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+          >
+            <span className="vj-greeting">Namasté, I&apos;m</span>
+            <h1 className="vj-hero-name">{hero.title || 'Mohd Zaid'}</h1>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-        >
-          <Heading>{hero.data.headline || 'Building Scalable MERN & Real-Time Web Applications'}</Heading>
-        </motion.h1>
-
-        <motion.p
-          className="lead"
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.22 }}
-        >
-          {hero.data.description}
-        </motion.p>
-
-        {/* Action Buttons */}
-        <motion.div
-          className="hero-actions"
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-        >
-          <a href="#work" className="btn primary">
-            {hero.data.primaryCta || 'View Work'} <ArrowRight size={16} />
-          </a>
-          {resume.url && (
-            <a href={resume.url} target="_blank" rel="noreferrer" className="btn ghost">
-              <Download size={16} /> {resume.label || 'Resume'}
-            </a>
-          )}
-          {hero.data.secondaryCta && (
-            <a href="#contact" className="btn ghost">
-              {hero.data.secondaryCta}
-            </a>
-          )}
-        </motion.div>
-      </div>
-
-      <motion.div
-        className="hero-visual"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.25, duration: 0.5 }}
-      >
-        <div className="developer-profile-card">
-          <div className="profile-card-top">
-            {hero.data.image && (
-              <div className="profile-photo-wrap">
-                <Img
-                  src={hero.data.image}
-                  alt={hero.title}
-                  width={400}
-                  height={480}
-                  priority
-                  className="profile-photo"
-                />
-                <span className="profile-verified-badge" title="Verified Developer">
-                  <CheckCircle2 size={16} />
-                </span>
-              </div>
-            )}
-            <div className="profile-header-meta">
-              <h3 className="profile-name">Mohd Zaid</h3>
-              <span className="profile-title">Full-Stack Software Engineer</span>
-              <span className="profile-location">
-                <MapPin size={13} /> New Delhi, India (UTC+5:30)
+            <div className="vj-badge-wrap">
+              <span className="btn-showcase">
+                <Sparkles size={13} /> {roleLabel}
               </span>
             </div>
-          </div>
 
-          <div className="profile-card-divider" />
+            <p className="vj-tagline">
+              {hero.data.description || (
+                <>
+                  Building <span className="vj-underline">high-performance</span> MERN applications,
+                  real-time WebRTC systems, and <span className="vj-underline">sub-second</span> APIs.
+                </>
+              )}
+            </p>
 
-          <div className="profile-facts-list">
-            <div className="profile-fact-row">
-              <Briefcase size={15} className="fact-icon" />
-              <div>
-                <strong>Humanoid Maker</strong>
-                <span>Full-Stack Intern (Completed · April–August 2026)</span>
+            {socials.length > 0 && (
+              <div className="vj-social-icons">
+                {socials.map((s) => (
+                  <a
+                    key={s._id}
+                    href={s.data.url}
+                    target={s.data.url?.startsWith('mailto:') ? undefined : '_blank'}
+                    rel="noreferrer"
+                    aria-label={s.data.platform}
+                    title={s.data.platform}
+                  >
+                    {socialIcon(s.data.platform)}
+                  </a>
+                ))}
               </div>
-            </div>
+            )}
 
-            <div className="profile-fact-row">
-              <GraduationCap size={15} className="fact-icon" />
-              <div>
-                <strong>BCA Graduate — 70.17%</strong>
-                <span>Indira Gandhi National Open University (IGNOU)</span>
-              </div>
+            <div className="vj-cta-row">
+              <a href="#contact" className="btn primary">
+                <Mail size={15} /> {hero.data.secondaryCta || 'Contact Me'}
+              </a>
+              <a href="#work" className="btn secondary">
+                {hero.data.primaryCta || 'View Portfolio'} <ArrowUpRight size={15} />
+              </a>
+              {resume.url && (
+                <a href={resume.url} target="_blank" rel="noreferrer" className="btn ghost">
+                  <Download size={14} /> {resume.label || 'Resume'}
+                </a>
+              )}
             </div>
+          </motion.div>
 
-            <div className="profile-fact-row">
-              <GithubIcon size={15} className="fact-icon" />
-              <div>
-                <strong>11+ Production Repositories</strong>
-                <span>MERN, Redis Caching, WebRTC & Socket.io</span>
+          <motion.div
+            className="vj-hero-portrait-col"
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            {hero.data.image && (
+              <div className="vj-hero-portrait">
+                <Img
+                  src={hero.data.image}
+                  alt={hero.title || 'Mohd Zaid'}
+                  width={420}
+                  height={480}
+                  priority
+                  className="vj-hero-pic"
+                />
               </div>
-            </div>
-          </div>
+            )}
+          </motion.div>
         </div>
-      </motion.div>
-    </header>
+      </div>
+    </section>
   )
 }

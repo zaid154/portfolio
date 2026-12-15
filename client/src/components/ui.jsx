@@ -1,6 +1,6 @@
 import { Component, useCallback, useEffect, useState } from 'react'
 import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion'
-import { ArrowUp } from 'lucide-react'
+import { SquareArrowUp } from 'lucide-react'
 import { useCountUp } from '../lib/hooks'
 
 /* Catches render errors so one bad component doesn't blank the whole site */
@@ -125,7 +125,7 @@ export function Preloader({ mark = 'MZ', ready = false }) {
 }
 
 /* Scroll-reveal wrapper */
-export function Reveal({ children, delay = 0, y = 24, className, as = 'div' }) {
+export function Reveal({ children, delay = 0, y = 16, className, as = 'div' }) {
   const MotionTag = motion[as] || motion.div
   return (
     <MotionTag
@@ -199,7 +199,7 @@ export function BackToTop() {
           exit={{ opacity: 0, scale: 0.6 }}
           whileHover={{ y: -3 }}
         >
-          <ArrowUp size={20} />
+          <SquareArrowUp size={22} />
         </motion.button>
       )}
     </AnimatePresence>
