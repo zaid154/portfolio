@@ -1,13 +1,17 @@
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Download, Mail, Sparkles } from 'lucide-react'
 import { asArray, first } from '../../lib/site'
+import { sanitizeHref } from '../../lib/url'
 import Img from '../Img'
 import { GithubIcon, InstagramIcon, LinkedinIcon } from '../ui'
 
 export default function Hero({ site }) {
   const hero = first(site, 'hero')
   const resume = first(site, 'resume').data
-  const socials = site.socialLink || []
+  const safeResumeUrl = sanitizeHref(resume.url, { allowMailto: false })
+  const socials = (site.socialLink || [])
+    .map((s) => ({ ...s, safeUrl: sanitizeHref(s.data?.url) }))
+    .filter((s) => s.safeUrl)
   const roleLabel = asArray(hero.data.roles)[0] || hero.data.badge || 'Full-Stack Software Engineer'
 
   const socialIcon = (p = '') => {
@@ -51,9 +55,9 @@ export default function Hero({ site }) {
                 {socials.map((s) => (
                   <a
                     key={s._id}
-                    href={s.data.url}
-                    target={s.data.url?.startsWith('mailto:') ? undefined : '_blank'}
-                    rel="noreferrer"
+                    href={s.safeUrl}
+                    target={s.safeUrl.startsWith('mailto:') ? undefined : '_blank'}
+                    rel="noopener noreferrer"
                     aria-label={s.data.platform}
                     title={s.data.platform}
                   >
@@ -70,8 +74,8 @@ export default function Hero({ site }) {
               <a href="#work" className="btn secondary">
                 {hero.data.primaryCta || 'View Portfolio'} <ArrowUpRight size={15} />
               </a>
-              {resume.url && (
-                <a href={resume.url} target="_blank" rel="noreferrer" className="btn ghost">
+              {safeResumeUrl && (
+                <a href={safeResumeUrl} target="_blank" rel="noopener noreferrer" className="btn ghost">
                   <Download size={14} /> {resume.label || 'Resume'}
                 </a>
               )}

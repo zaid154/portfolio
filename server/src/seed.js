@@ -24,8 +24,8 @@ import Message from './models/Message.js'
 
 const admin = {
   name: process.env.ADMIN_NAME || 'Mohd Zaid',
-  email: process.env.ADMIN_EMAIL || 'zaidm1323@gmail.com',
-  password: process.env.ADMIN_PASSWORD || 'Zaid@9999201255',
+  email: (process.env.ADMIN_EMAIL || '').trim().toLowerCase(),
+  password: process.env.ADMIN_PASSWORD || '',
 }
 
 // Cloudinary-hosted profile photo (folder: portfolio-cms).
@@ -140,10 +140,17 @@ const items = [
     data: {
       description:
         'Electronics E-Commerce Web Application — Built an electronics e-commerce platform with instant product search, category filtering, interactive cart, and user ratings. Implemented multi-step checkout with saved addresses, Razorpay payment gateway (UPI/Cards), Cash on Delivery, and an admin dashboard for managing products and orders.',
-      image: '/images/nexamart.png',
+      image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345667/portfolio-cms/images/nexamart-65f846c4.png',
       stack: ['React 18', 'Vite', 'Node.js', 'Express.js', 'MongoDB Atlas', 'Tailwind CSS', 'Context API', 'Razorpay'],
       liveUrl: 'https://nexamart-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/Nexa-Mart',
+    },
+    media: {
+      image: {
+        url: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345667/portfolio-cms/images/nexamart-65f846c4.png',
+        publicId: 'portfolio-cms/images/nexamart-65f846c4',
+        resourceType: 'image',
+      },
     },
   },
   {
@@ -224,10 +231,17 @@ const items = [
     data: {
       description:
         'Food Ordering & Delivery Application — Full-stack food ordering app with interactive restaurant catalogs, categorized meal filtering, cart state management, checkout with order status tracking, and mobile-optimized UI.',
-      image: '/images/yumrun.png',
+      image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345669/portfolio-cms/images/yumrun-7a923e40.jpg',
       stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Tailwind CSS'],
       liveUrl: 'https://yumrun-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/YumRun',
+    },
+    media: {
+      image: {
+        url: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345669/portfolio-cms/images/yumrun-7a923e40.jpg',
+        publicId: 'portfolio-cms/images/yumrun-7a923e40',
+        resourceType: 'image',
+      },
     },
   },
   {
@@ -238,10 +252,17 @@ const items = [
     data: {
       description:
         'AI-Powered Streaming & Discovery — OTT platform with conversational Gemini AI movie assistant, real-time TMDB API catalog, categorized carousels, video trailer player, Firebase auth, and Redux Toolkit persistent watchlist state.',
-      image: '/images/Natifix.png',
+      image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345670/portfolio-cms/images/natifix-bbae3550.png',
       stack: ['React 19', 'Redux Toolkit', 'Firebase Auth', 'Gemini AI', 'TMDB API', 'Tailwind CSS'],
       liveUrl: '',
       githubUrl: 'https://github.com/zaid154/Natifix',
+    },
+    media: {
+      image: {
+        url: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345670/portfolio-cms/images/natifix-bbae3550.png',
+        publicId: 'portfolio-cms/images/natifix-bbae3550',
+        resourceType: 'image',
+      },
     },
   },
   {
@@ -280,10 +301,17 @@ const items = [
     data: {
       description:
         'Interactive and playful romantic web application built with responsive animations, interactive button behaviors, date planning flow, and celebratory particle animations.',
-      image: '/images/proposal.png',
+      image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345672/portfolio-cms/images/proposal-7d9b7d2b.png',
       stack: ['React.js', 'Framer Motion', 'HTML5', 'CSS3', 'JavaScript'],
       liveUrl: '',
       githubUrl: 'https://github.com/zaid154',
+    },
+    media: {
+      image: {
+        url: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345672/portfolio-cms/images/proposal-7d9b7d2b.png',
+        publicId: 'portfolio-cms/images/proposal-7d9b7d2b',
+        resourceType: 'image',
+      },
     },
   },
 
@@ -357,10 +385,17 @@ const items = [
     data: {
       description:
         'Full-stack productivity tool with CRUD task capabilities, priority tags, status filtering (Active, Completed, Overdue), search, and persistent database storage with JWT authentication.',
-      image: '/images/todo.png',
+      image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345673/portfolio-cms/images/todo-af2ed982.png',
       stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'JWT', 'Tailwind CSS'],
       liveUrl: '',
       githubUrl: 'https://github.com/zaid154',
+    },
+    media: {
+      image: {
+        url: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345673/portfolio-cms/images/todo-af2ed982.png',
+        publicId: 'portfolio-cms/images/todo-af2ed982',
+        resourceType: 'image',
+      },
     },
   },
   {
@@ -402,10 +437,17 @@ const items = [
     data: {
       description:
         'Interactive logic game with dynamic difficulty levels, real-time proximity hints, attempt counters, and local high-score records.',
-      image: '/images/game.png',
+      image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345673/portfolio-cms/images/game-af196bb1.png',
       stack: ['HTML5', 'CSS3', 'JavaScript'],
       liveUrl: '',
       githubUrl: 'https://github.com/zaid154',
+    },
+    media: {
+      image: {
+        url: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345673/portfolio-cms/images/game-af196bb1.png',
+        publicId: 'portfolio-cms/images/game-af196bb1',
+        resourceType: 'image',
+      },
     },
   },
   {
@@ -417,10 +459,17 @@ const items = [
     data: {
       description:
         'Modern web calculator featuring soft neumorphic UI aesthetics, keyboard input event listening, history calculation memory, and mathematical operations.',
-      image: '/images/calculator.png',
+      image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345674/portfolio-cms/images/calculator-6211083a.png',
       stack: ['HTML5', 'CSS3', 'JavaScript'],
       liveUrl: '',
       githubUrl: 'https://github.com/zaid154',
+    },
+    media: {
+      image: {
+        url: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345674/portfolio-cms/images/calculator-6211083a.png',
+        publicId: 'portfolio-cms/images/calculator-6211083a',
+        resourceType: 'image',
+      },
     },
   },
 
@@ -614,6 +663,73 @@ const items = [
     },
   },
 
+  // ── Testimonials ─────────────────────────────────────────────────────────────
+  {
+    type: 'testimonial',
+    title: 'Mohd Nihal',
+    order: 1,
+    data: {
+      name: 'Mohd Nihal',
+      role: 'MERN Developer',
+      quote:
+        'Worked with Zaid on a couple of MERN projects and API integrations. Whenever we got stuck on backend logic or state management, he figured out a clean fix fast. Solid guy to build with.',
+      profileUrl: '',
+      avatar: '',
+    },
+  },
+  {
+    type: 'testimonial',
+    title: 'Mohd Kaif',
+    order: 2,
+    data: {
+      name: 'Mohd Kaif',
+      role: 'Digital Specialist Engineer',
+      quote:
+        'Zaid writes clean, readable code and actually understands how the frontend and backend fit together. He’s reliable, quick to debug, and takes ownership of whatever he builds.',
+      profileUrl: '',
+      avatar: '',
+    },
+  },
+  {
+    type: 'testimonial',
+    title: 'Abdullah',
+    order: 3,
+    data: {
+      name: 'Abdullah',
+      role: 'SDE at LTIMindtree',
+      quote:
+        'I’ve seen Zaid’s progress in React and Node.js up close. He doesn’t just copy-paste tutorials—he understands core concepts, asks the right questions, and builds proper end-to-end apps.',
+      profileUrl: '',
+      avatar: '',
+    },
+  },
+  {
+    type: 'testimonial',
+    title: 'Mueed',
+    order: 4,
+    data: {
+      name: 'Mueed',
+      role: 'Sr. Designer at Parragon Publishing India',
+      quote:
+        'Most developers miss the small UI spacing and responsiveness details, but Zaid pays real attention to how the final interface looks and feels. Handing off designs to him is always smooth.',
+      profileUrl: '',
+      avatar: '',
+    },
+  },
+  {
+    type: 'testimonial',
+    title: 'Amir',
+    order: 5,
+    data: {
+      name: 'Amir',
+      role: 'Full Stack Developer',
+      quote:
+        'Zaid knows his way around both frontend and backend. Whenever we discuss full-stack architecture or debug an issue, his approach is practical and straight to the point.',
+      profileUrl: '',
+      avatar: '',
+    },
+  },
+
   // ── Contact ──────────────────────────────────────────────────────────────────
   {
     type: 'contactInfo',
@@ -627,7 +743,17 @@ const items = [
     type: 'resume',
     title: 'Resume',
     order: 1,
-    data: { url: '/resume.pdf', label: 'Download Resume' },
+    data: {
+      url: 'https://res.cloudinary.com/uvxhwkuo/raw/upload/v1797345675/portfolio-cms/resumes/resume-8e982252.pdf',
+      label: 'Download Resume',
+    },
+    media: {
+      url: {
+        url: 'https://res.cloudinary.com/uvxhwkuo/raw/upload/v1797345675/portfolio-cms/resumes/resume-8e982252.pdf',
+        publicId: 'portfolio-cms/resumes/resume-8e982252.pdf',
+        resourceType: 'raw',
+      },
+    },
   },
 
   // ── Social links ─────────────────────────────────────────────────────────────
@@ -670,8 +796,9 @@ const items = [
       educationColTitle: 'Education & Certifications',
       aboutEyebrow: 'Background',
       aboutTitle: 'Engineering Background & Experience',
-      testimonialsEyebrow: 'Testimonials',
-      testimonialsTitle: 'Recommendations',
+      testimonialsEyebrow: 'What they Think?',
+      testimonialsTitle: 'Testimonials',
+      testimonialsSubtitle: 'What do my friends and clients say about me.',
       blogEyebrow: 'Articles',
       blogTitle: 'Technical Articles',
       contactEyebrow: 'Contact',
@@ -731,14 +858,24 @@ async function seed() {
   assertEnv()
   await connectDb()
 
-  const existingAdmin = await User.findOne({ email: admin.email })
-  if (!existingAdmin) {
-    await User.create(admin)
-    console.log(`Created admin: ${admin.email}`)
+  const adminCount = await User.countDocuments({ role: 'admin' })
+  if (admin.email && admin.password) {
+    const existingAdmin = await User.findOne({ email: admin.email })
+    if (!existingAdmin) {
+      await User.create(admin)
+      console.log(`Created admin: ${admin.email}`)
+    } else if (process.env.SEED_RESET_ADMIN === 'true' || process.argv.includes('--reset-admin')) {
+      existingAdmin.password = admin.password
+      existingAdmin.tokenVersion = (existingAdmin.tokenVersion || 0) + 1
+      await existingAdmin.save()
+      console.log(`Admin password updated (sessions revoked): ${admin.email}`)
+    } else {
+      console.log(`Admin already exists: ${admin.email} (password unchanged)`)
+    }
+  } else if (adminCount === 0) {
+    throw new Error('No admin user exists yet. Set ADMIN_EMAIL and ADMIN_PASSWORD in .env before running seed.')
   } else {
-    existingAdmin.password = admin.password
-    await existingAdmin.save()
-    console.log(`Admin password updated: ${admin.email}`)
+    console.log('Admin account already present; skipping credential setup.')
   }
 
   // Wipe every content type present in `items`, then reinsert fresh — so the DB

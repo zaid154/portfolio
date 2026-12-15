@@ -10,6 +10,7 @@ import About from './public/About'
 import Skills from './public/Skills'
 import Timeline from './public/Timeline'
 import Projects from './public/Projects'
+import Testimonials from './public/Testimonials'
 import Contact from './public/Contact'
 import Footer from './public/Footer'
 import Modal from './public/Modal'
@@ -51,6 +52,7 @@ export default function PublicSite({ site, loading, syncing, theme, toggleTheme 
         <Skills site={site} />
         <Timeline site={site} />
         <Projects site={site} onOpen={openProject} />
+        <Testimonials site={site} />
         <Contact site={site} />
       </main>
       <Footer site={site} />

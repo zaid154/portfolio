@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
+import { sanitizeHref } from '../../lib/url'
 import Img from '../Img'
 
 // Shared reader popup for both projects and blog posts.
@@ -41,11 +42,15 @@ export default function Modal({ item, onClose }) {
               {item.body && <p style={{ whiteSpace: 'pre-line' }}>{item.body}</p>}
               {item.actions?.length > 0 && (
                 <div className="modal-actions">
-                  {item.actions.map((a) => (
-                    <a key={a.label} href={a.href} target="_blank" rel="noreferrer" className={a.primary ? 'btn primary' : 'btn ghost'}>
-                      {a.icon}{a.label}
-                    </a>
-                  ))}
+                  {item.actions.map((a) => {
+                    const href = sanitizeHref(a.href, { allowMailto: false })
+                    if (!href) return null
+                    return (
+                      <a key={a.label} href={href} target="_blank" rel="noopener noreferrer" className={a.primary ? 'btn primary' : 'btn ghost'}>
+                        {a.icon}{a.label}
+                      </a>
+                    )
+                  })}
                 </div>
               )}
             </div>

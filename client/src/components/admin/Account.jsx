@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from 'react-hot-toast'
 import { UserCog, KeyRound, Save, Info } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
+import { TOKEN_KEY } from './constants'
 
 export default function Account() {
   const [profile, setProfile] = useState({ name: '', email: '' })
@@ -37,7 +38,8 @@ export default function Account() {
     if (pw.newPassword !== pw.confirm) { toast.error('New passwords do not match'); return }
     setSavingPw(true)
     try {
-      await api.put('/auth/password', { currentPassword: pw.currentPassword, newPassword: pw.newPassword })
+      const { data } = await api.put('/auth/password', { currentPassword: pw.currentPassword, newPassword: pw.newPassword })
+      if (data?.token) localStorage.setItem(TOKEN_KEY, data.token)
       toast.success('Password changed')
       setPw({ currentPassword: '', newPassword: '', confirm: '' })
     } catch (err) {

@@ -1,8 +1,8 @@
 import { ZodError } from 'zod'
 import { env } from '../config/env.js'
 
-export function notFound(req, _res, next) {
-  const error = new Error(`Route not found: ${req.originalUrl}`)
+export function notFound(_req, _res, next) {
+  const error = new Error('Resource not found')
   error.statusCode = 404
   next(error)
 }

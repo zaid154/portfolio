@@ -20,7 +20,7 @@ export const TYPE_ICONS = {
 export const TYPE_TO_ANCHOR = {
   hero: 'home', stat: 'home', about: 'about', skill: 'skills', project: 'work',
   experience: 'about', education: 'about', certificate: 'about', blog: 'blog',
-  service: 'services', testimonial: '', contactInfo: 'contact', resume: 'home',
+  service: 'services', testimonial: 'testimonials', contactInfo: 'contact', resume: 'home',
   socialLink: 'contact', seo: '', siteText: 'work', siteSetting: 'home',
 }
 
@@ -56,10 +56,11 @@ export const FIELD_META = {
   link: { label: 'External link', hint: 'If set, the card opens this URL instead of the reader' },
   coverImage: { label: 'Cover image', hint: 'Upload a file or paste a URL' },
   icon: { label: 'Icon name', hint: 'A Lucide icon — Layers, Server, Code2' },
-  quote: { label: 'Quote' },
-  name: { label: 'Person name' },
-  role: { label: 'Role / title' },
-  avatar: { label: 'Avatar', hint: 'Upload a file or paste a URL' },
+  quote: { label: 'Review Message', placeholder: 'What they shared about working with you…' },
+  name: { label: 'Name', placeholder: 'e.g. Mohd Nihal' },
+  role: { label: 'Role / Designation', placeholder: 'e.g. MERN Developer' },
+  profileUrl: { label: 'Profile Link', hint: 'Auto-fetches GitHub avatar', placeholder: 'https://github.com/username or linkedin.com/in/...' },
+  avatar: { label: 'Avatar / Photo URL', hint: 'Optional (falls back to initials)', placeholder: 'Auto-filled from GitHub, or paste / upload photo URL' },
   email: { label: 'Email' },
   phone: { label: 'Phone' },
   location: { label: 'Location' },

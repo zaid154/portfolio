@@ -13,15 +13,14 @@
 // after `/upload/`, so the CDN does the resizing and format negotiation. Nothing
 // in the database is rewritten, and (2)/(3) are passed through untouched.
 
+import { sanitizeImageSrc } from '../lib/url'
+
 const TRANSFORM = 'f_auto,q_auto,dpr_auto,c_limit'
 const DEFAULT_WIDTH = 1280
 const WIDTH_LADDER = [480, 800, 1280]
 
 // https://res.cloudinary.com/<cloud>/image/upload/<rest>
 const CLOUDINARY_RE = /^(https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/i
-
-// Local raster we ship in client/public/images — a .webp sibling exists for each.
-const LOCAL_RASTER_RE = /^(\/images\/[^?#]+)\.(?:png|jpe?g)$/i
 
 // A Cloudinary transformation segment is a comma-joined list of short `key_value`
 // tokens (`f_auto,q_auto,w_800`, or a lone `w_800`). The two things that are NOT
@@ -76,7 +75,8 @@ function ladderFor(width) {
  * - `width`/`height` are always forwarded so the browser can reserve space (no CLS).
  */
 export default function Img({ src, alt = '', width, height, priority = false, className, sizes, ...rest }) {
-  if (!src || typeof src !== 'string') return null
+  const safeSrc = sanitizeImageSrc(src)
+  if (!safeSrc) return null
 
   const attrs = {
     className,
@@ -93,29 +93,16 @@ export default function Img({ src, alt = '', width, height, priority = false, cl
     ...rest,
   }
 
-  const local = LOCAL_RASTER_RE.exec(src.trim())
-  if (local) {
-    // `display: contents` keeps the <picture> out of the box tree entirely, so
-    // the <img> stays the real flex/grid item for rules like
-    // `.timeline-item h4 { display: flex }` + `.tl-logo { flex: none }`.
-    return (
-      <picture style={{ display: 'contents' }}>
-        <source type="image/webp" srcSet={`${local[1]}.webp`} />
-        <img src={src} sizes={sizes} {...attrs} />
-      </picture>
-    )
-  }
-
   const widths = ladderFor(width)
-  const optimized = cld(src, { width: widths[widths.length - 1] })
+  const optimized = cld(safeSrc, { width: widths[widths.length - 1] })
   // Only build a srcSet when cld() actually rewrote the URL — otherwise every
   // candidate would be the same file.
-  const responsive = optimized !== src
+  const responsive = optimized !== safeSrc
 
   return (
     <img
       src={optimized}
-      srcSet={responsive ? widths.map((w) => `${cld(src, { width: w })} ${w}w`).join(', ') : undefined}
+      srcSet={responsive ? widths.map((w) => `${cld(safeSrc, { width: w })} ${w}w`).join(', ') : undefined}
       sizes={responsive ? sizes || (width ? `${width}px` : '100vw') : sizes}
       {...attrs}
     />

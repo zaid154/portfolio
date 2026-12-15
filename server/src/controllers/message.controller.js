@@ -3,7 +3,7 @@ import { asyncHandler } from '../utils/asyncHandler.js'
 import { ApiError } from '../utils/apiError.js'
 
 export const listMessages = asyncHandler(async (_req, res) => {
-  const items = await Message.find().sort({ createdAt: -1 })
+  const items = await Message.find().sort({ createdAt: -1 }).limit(500).lean()
   res.json({ success: true, items })
 })
 

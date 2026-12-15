@@ -43,6 +43,15 @@ export const SHARED_TYPES = [
 
 export const ALL_TYPES = [...Object.keys(STANDALONE_COLLECTIONS), ...SHARED_TYPES]
 
+const mediaAssetSchema = new mongoose.Schema(
+  {
+    url: { type: String, required: true, trim: true },
+    publicId: { type: String, required: true, trim: true },
+    resourceType: { type: String, enum: ['image', 'raw', 'video'], default: 'image' },
+  },
+  { _id: false }
+)
+
 function baseSchemaDef() {
   return {
     // Always stored so API responses and the shared collection can tell types
@@ -54,6 +63,7 @@ function baseSchemaDef() {
     order: { type: Number, default: 0 },
     featured: { type: Boolean, default: false },
     data: { type: mongoose.Schema.Types.Mixed, default: {} },
+    media: { type: Map, of: mediaAssetSchema, default: {} },
   }
 }
 

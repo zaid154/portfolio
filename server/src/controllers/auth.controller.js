@@ -4,7 +4,8 @@ import { asyncHandler } from '../utils/asyncHandler.js'
 import { signToken } from '../utils/token.js'
 
 export const login = asyncHandler(async (req, res) => {
-  const { email, password } = req.body
+  const email = String(req.body.email || '').trim().toLowerCase()
+  const { password } = req.body
   const user = await User.findOne({ email }).select('+password')
 
   if (!user || !(await user.comparePassword(password))) {
@@ -16,6 +17,11 @@ export const login = asyncHandler(async (req, res) => {
     token: signToken(user),
     user: { id: user._id, name: user.name, email: user.email, role: user.role },
   })
+})
+
+export const logout = asyncHandler(async (req, res) => {
+  await User.findByIdAndUpdate(req.user._id, { $inc: { tokenVersion: 1 } })
+  res.json({ success: true, message: 'Signed out' })
 })
 
 export const me = (req, res) => {
@@ -55,6 +61,8 @@ export const changePassword = asyncHandler(async (req, res) => {
   }
 
   user.password = newPassword
+  user.passwordChangedAt = new Date()
+  user.tokenVersion = Number(user.tokenVersion || 0) + 1
   await user.save()
-  res.json({ success: true, message: 'Password updated' })
+  res.json({ success: true, message: 'Password updated', token: signToken(user) })
 })

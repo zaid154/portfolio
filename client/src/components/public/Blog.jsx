@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { text } from '../../lib/site'
+import { sanitizeHref } from '../../lib/url'
 import { Reveal, StaggerGroup, StaggerItem } from '../ui'
 import Img from '../Img'
 import { Heading } from './shared'
@@ -17,8 +18,9 @@ export default function Blog({ site, onOpen }) {
         </Reveal>
         <StaggerGroup className="blog-grid">
           {posts.map((post) => {
+            const safeLink = sanitizeHref(post.data.link, { allowMailto: false })
             const open = () => {
-              if (post.data.link) window.open(post.data.link, '_blank', 'noreferrer')
+              if (safeLink) window.open(safeLink, '_blank', 'noopener,noreferrer')
               else onOpen(post)
             }
             return (

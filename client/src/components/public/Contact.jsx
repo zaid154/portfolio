@@ -3,12 +3,16 @@ import { toast } from 'react-hot-toast'
 import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
 import { first, text } from '../../lib/site'
+import { sanitizeHref } from '../../lib/url'
 import { GithubIcon, InstagramIcon, LinkedinIcon, Reveal } from '../ui'
 import { SectionHeader } from './shared'
 
 export default function Contact({ site }) {
   const contact = first(site, 'contactInfo').data
-  const socials = (site.socialLink || []).filter((s) => s.data?.url && !s.data.url.startsWith('mailto:'))
+  const mailHref = sanitizeHref(contact.email ? `mailto:${contact.email}` : '', { allowRelative: false, allowMailto: true })
+  const socials = (site.socialLink || [])
+    .map((s) => ({ ...s, safeUrl: sanitizeHref(s.data?.url, { allowMailto: false }) }))
+    .filter((s) => s.safeUrl)
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' })
   const [sending, setSending] = useState(false)
 
@@ -51,10 +55,10 @@ export default function Contact({ site }) {
 
         <Reveal delay={0.08}>
           <div className="vj-contact-wrap">
-            {(contact.email || contact.phone || contact.location || socials.length > 0) && (
+            {(mailHref || contact.phone || contact.location || socials.length > 0) && (
               <div className="vj-contact-chips">
-                {contact.email && (
-                  <a href={`mailto:${contact.email}`} className="vj-contact-chip">
+                {mailHref && (
+                  <a href={mailHref} className="vj-contact-chip">
                     <Mail size={14} /> {contact.email}
                   </a>
                 )}
@@ -71,9 +75,9 @@ export default function Contact({ site }) {
                 {socials.map((s) => (
                   <a
                     key={s._id}
-                    href={s.data.url}
+                    href={s.safeUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="vj-contact-chip"
                   >
                     {socialIcon(s.data.platform)} {s.data.platform || s.title}

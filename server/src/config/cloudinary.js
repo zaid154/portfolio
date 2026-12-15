@@ -1,32 +1,20 @@
-import { v2 as cloudinary } from 'cloudinary'
-import { CloudinaryStorage } from 'multer-storage-cloudinary'
 import multer from 'multer'
-import { env } from './env.js'
+import { ApiError } from '../utils/apiError.js'
+import { isSupportedMimeOrExt, MAX_DOC_BYTES } from '../utils/cloudinary.js'
 
-cloudinary.config({
-  cloud_name: env.cloudinary.cloudName,
-  api_key: env.cloudinary.apiKey,
-  api_secret: env.cloudinary.apiSecret,
-})
-
-const storage = new CloudinaryStorage({
-  cloudinary,
-  params: async (_req, file) => {
-    const isPdf = file.mimetype === 'application/pdf'
-
-    return {
-      folder: env.cloudinary.folder,
-      resource_type: isPdf ? 'raw' : 'image',
-      allowed_formats: isPdf
-        ? ['pdf']
-        : ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'],
-    }
-  },
-})
+const storage = multer.memoryStorage()
 
 export const upload = multer({
   storage,
-  limits: { fileSize: 8 * 1024 * 1024 },
+  limits: {
+    fileSize: MAX_DOC_BYTES,
+    files: 1,
+    fields: 10,
+  },
+  fileFilter: (_req, file, cb) => {
+    if (!isSupportedMimeOrExt(file.mimetype, file.originalname)) {
+      return cb(new ApiError(400, 'Unsupported file type. Upload JPG, PNG, WEBP, GIF, PDF, DOC, or DOCX.'))
+    }
+    return cb(null, true)
+  },
 })
-
-export { cloudinary }

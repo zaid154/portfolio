@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowUpRight, ChevronDown, ChevronUp, Code2, Image as ImageIcon } from 'lucide-react'
 import { asArray, text } from '../../lib/site'
+import { sanitizeHref } from '../../lib/url'
 import { GithubIcon, Reveal } from '../ui'
 import Img from '../Img'
 import { SectionHeader } from './shared'
@@ -49,9 +50,11 @@ export default function Projects({ site, onOpen }) {
           <AnimatePresence mode="popLayout">
             {displayed.map((p, i) => {
               const stack = asArray(p.data.stack)
-              const hasLive = Boolean(p.data.liveUrl && p.data.liveUrl !== '#')
-              const hasCode = Boolean(p.data.githubUrl && p.data.githubUrl !== '#')
-              const titleHref = hasLive ? p.data.liveUrl : hasCode ? p.data.githubUrl : null
+              const liveHref = sanitizeHref(p.data.liveUrl, { allowMailto: false })
+              const codeHref = sanitizeHref(p.data.githubUrl, { allowMailto: false })
+              const hasLive = Boolean(liveHref && liveHref !== '#')
+              const hasCode = Boolean(codeHref && codeHref !== '#')
+              const titleHref = hasLive ? liveHref : hasCode ? codeHref : null
 
               return (
                 <motion.article
@@ -92,9 +95,9 @@ export default function Projects({ site, onOpen }) {
                     <div className="vj-card-actions">
                       {hasLive && (
                         <a
-                          href={p.data.liveUrl}
+                          href={liveHref}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="vj-visit-btn"
                           title="Open live site"
                         >
@@ -103,9 +106,9 @@ export default function Projects({ site, onOpen }) {
                       )}
                       {hasCode && (
                         <a
-                          href={p.data.githubUrl}
+                          href={codeHref}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className={hasLive ? 'vj-code-icon-btn' : 'vj-visit-btn'}
                           aria-label={`${p.title} source code`}
                           title="Source Code"

@@ -2,41 +2,52 @@ import { upload } from '../config/cloudinary.js'
 import { env } from '../config/env.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { ApiError } from '../utils/apiError.js'
+import { deleteFromCloudinary, uploadBufferToCloudinary } from '../utils/cloudinary.js'
 
 // Fail early with a clear message if Cloudinary isn't configured.
 export function ensureCloudinary(_req, _res, next) {
   const c = env.cloudinary
   if (!c.cloudName || !c.apiKey || !c.apiSecret) {
-    return next(new ApiError(503, 'Image uploads are not set up. Add your CLOUDINARY_* keys to the .env file.'))
+    return next(new ApiError(503, 'Uploads are not set up. Add CLOUDINARY_* keys to .env.'))
   }
   next()
 }
 
-// Turn multer/cloudinary errors into clean API errors instead of opaque 500s.
+// Turn multer errors into clean API errors instead of opaque 500s.
 export function uploadSingle(req, res, next) {
   upload.single('file')(req, res, (err) => {
     if (err) {
-      const msg = err.code === 'LIMIT_FILE_SIZE' ? 'File too large (max 8MB).' : err.message || 'Upload failed'
-      return next(new ApiError(400, msg))
+      const msg = err.code === 'LIMIT_FILE_SIZE' ? 'File too large (max 10MB).' : err.message || 'Upload failed'
+      return next(new ApiError(err.statusCode || 400, msg))
     }
     next()
   })
 }
 
-// NOTE: no invalidateSite() here on purpose. This route only pushes bytes to
-// Cloudinary and hands the URL back to the admin form — it writes no content
-// document, so the public payload cannot have changed yet. The URL only becomes
-// site content when the form is saved through /api/admin/content, and THAT
-// controller invalidates the cache.
 export const uploadFile = asyncHandler(async (req, res) => {
   if (!req.file) throw new ApiError(400, 'No file uploaded')
 
+  const uploaded = await uploadBufferToCloudinary(req.file.buffer, {
+    category: req.body?.category,
+    mimetype: req.file.mimetype,
+    originalname: req.file.originalname,
+  })
+
   res.status(201).json({
     success: true,
-    file: {
-      url: req.file.path,
-      publicId: req.file.filename,
-      type: req.file.mimetype,
-    },
+    file: uploaded,
   })
+})
+
+export const deleteUploadedFile = asyncHandler(async (req, res) => {
+  const publicId = String(req.body?.publicId || '').trim()
+  const resourceType = req.body?.resourceType || 'image'
+  const baseFolder = String(env.cloudinary.folder || 'portfolio-cms').replace(/\/+$/g, '')
+
+  if (!publicId || !publicId.startsWith(`${baseFolder}/`)) {
+    throw new ApiError(400, 'Invalid Cloudinary publicId')
+  }
+
+  await deleteFromCloudinary(publicId, resourceType)
+  res.json({ success: true })
 })

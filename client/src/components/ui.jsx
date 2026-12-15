@@ -233,6 +233,14 @@ export function InstagramIcon({ size = 18 }) {
     </svg>
   )
 }
+export function NaukriIcon({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="7" r="4" />
+      <path d="M6 21v-2a6 6 0 0 1 12 0v2" />
+    </svg>
+  )
+}
 
 /* Infinite marquee of tech words */
 export function Marquee({ items }) {

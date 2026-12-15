@@ -9,8 +9,9 @@ export const env = {
   port: process.env.PORT || 5000,
   mongoUri: process.env.MONGO_URI || '',
   jwtSecret: process.env.JWT_SECRET || 'change-this-secret',
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '12h',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientPreviewPattern: process.env.CLIENT_PREVIEW_PATTERN || '^zaid-pro(-[a-z0-9-]+)?\\.vercel\\.app$',
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
     apiKey: process.env.CLOUDINARY_API_KEY || '',

@@ -30,6 +30,13 @@ const clientAllowList = env.clientUrl
   .map((s) => s.trim().replace(/\/$/, ''))
   .filter(Boolean)
 
+let clientPreviewRe = null
+try {
+  if (env.clientPreviewPattern) clientPreviewRe = new RegExp(env.clientPreviewPattern, 'i')
+} catch {
+  clientPreviewRe = null
+}
+
 function corsOrigin(origin, callback) {
   if (!origin) return callback(null, true)
 
@@ -37,17 +44,18 @@ function corsOrigin(origin, callback) {
   try {
     host = new URL(origin).hostname
   } catch {
-    return callback(new Error(`Invalid Origin: ${origin}`))
+    return callback(new Error('Invalid Origin'))
   }
 
   const isLocalhost = host === 'localhost' || host === '127.0.0.1' || host === '::1'
   if (env.nodeEnv !== 'production' && isLocalhost) return callback(null, true)
 
   const normalized = origin.replace(/\/$/, '')
-  const allowed = clientAllowList.includes(normalized) || /\.vercel\.app$/i.test(host)
+  const allowed =
+    clientAllowList.includes(normalized) || (clientPreviewRe ? clientPreviewRe.test(host) : false)
   if (allowed) return callback(null, true)
 
-  return callback(new Error(`Origin not allowed by CORS: ${origin}`))
+  return callback(new Error('Origin not allowed by CORS'))
 }
 
 // Behind a reverse proxy in production (e.g. Render) the socket IP is the proxy, not
@@ -59,12 +67,19 @@ if (env.nodeEnv === 'production') app.set('trust proxy', 1)
 
 app.use(
   helmet({
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    frameguard: { action: 'deny' },
     contentSecurityPolicy: {
       useDefaults: true,
       directives: {
-        // The CMS renders uploaded images from Cloudinary, and admins can paste any
-        // https image URL. Helmet's default `img-src 'self' data:` would block them
-        // all in the single-service production deploy, breaking the core feature.
+        // The CMS renders uploaded images from Cloudinary, GitHub avatars, and
+        // curated HTTPS links while keeping active execution strictly same-origin.
+        'default-src': ["'self'"],
+        'script-src': ["'self'"],
+        'object-src': ["'none'"],
+        'base-uri': ["'self'"],
+        'frame-ancestors': ["'none'"],
         'img-src': ["'self'", 'data:', 'https:'],
       },
     },
@@ -88,15 +103,33 @@ app.use(
   })
 )
 
-// Tighter limits on the two abuse-prone endpoints (brute-force / spam).
-const strict = (limit, windowMs, message) =>
-  rateLimit({ windowMs, limit, standardHeaders: true, legacyHeaders: false, message: { success: false, message } })
-app.use('/api/auth/login', strict(15, 15 * 60 * 1000, 'Too many login attempts. Please try again later.'))
-app.use('/api/public/contact', strict(8, 60 * 60 * 1000, 'Too many messages sent. Please try again later.'))
-app.use(express.json({ limit: '1mb' }))
-app.use(express.urlencoded({ extended: true }))
+// Tight body size limit for unauthenticated / auth routes before global JSON parsing.
+app.use(['/api/auth', '/api/public'], express.json({ limit: '32kb' }))
+app.use(express.json({ limit: '256kb' }))
+app.use(express.urlencoded({ extended: true, limit: '32kb' }))
 app.use(sanitize)
 app.use(cookieParser())
+
+// Tighter limits on abuse-prone endpoints (brute-force, password rotation, uploads, spam).
+const strict = (limit, windowMs, message, extra = {}) =>
+  rateLimit({
+    windowMs,
+    limit,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, message },
+    ...extra,
+  })
+app.use(
+  '/api/auth/login',
+  strict(10, 15 * 60 * 1000, 'Too many login attempts. Please try again later.', {
+    skipSuccessfulRequests: true,
+    keyGenerator: (req) => `${req.ip}:${String(req.body?.email || '').trim().toLowerCase().slice(0, 120)}`,
+  })
+)
+app.use('/api/auth/password', strict(10, 60 * 60 * 1000, 'Too many password change attempts. Please try again later.'))
+app.use('/api/public/contact', strict(8, 60 * 60 * 1000, 'Too many messages sent. Please try again later.'))
+app.use('/api/upload', strict(30, 15 * 60 * 1000, 'Upload rate limit reached. Please wait a few minutes.'))
 app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'))
 
 // Liveness probe, and the endpoint an EXTERNAL keep-warm cron (UptimeRobot,

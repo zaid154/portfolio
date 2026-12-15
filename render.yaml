@@ -28,14 +28,6 @@ services:
       # the server has no native dependencies, so this is safe to bump.
       - key: NODE_VERSION
         value: "22"
-      # server/.npmrc sets legacy-peer-deps because multer-storage-cloudinary@4 still
-      # pins peer cloudinary@^1 while the app uses cloudinary@2. The build runs
-      # `npm install --prefix server` from the repo ROOT, and npm resolves its
-      # project .npmrc relative to the working directory — not to --prefix — so
-      # state it here as well and the install can never fail with ERESOLVE.
-      # Redundant (harmless) if the .npmrc is picked up anyway.
-      - key: NPM_CONFIG_LEGACY_PEER_DEPS
-        value: "true"
       #
       # Deliberately NOT set here:
       #   NODE_OPTIONS  — nothing to tune. The API is a small Express app; the

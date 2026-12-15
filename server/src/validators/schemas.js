@@ -1,33 +1,104 @@
 import { z } from 'zod'
 
+const URL_FIELDS = new Set([
+  'liveUrl',
+  'githubUrl',
+  'credentialUrl',
+  'profileUrl',
+  'link',
+  'url',
+  'image',
+  'coverImage',
+  'avatar',
+  'logoImage',
+])
+
+const isSafeUrl = (value, { allowMailto = false } = {}) => {
+  if (typeof value !== 'string') return false
+  const trimmed = value.trim()
+  if (!trimmed || trimmed === '#') return true
+  if (trimmed.length > 2048) return false
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true
+  if (allowMailto && /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(trimmed)) return true
+  return /^https?:\/\/[^\s]+$/i.test(trimmed)
+}
+
+const dataValueSchema = z.union([
+  z.string().max(12000),
+  z.number().finite(),
+  z.boolean(),
+  z.null(),
+  z.array(z.string().max(500)).max(100),
+])
+
+const contentDataSchema = z
+  .record(z.string().min(1).max(60), dataValueSchema)
+  .default({})
+  .superRefine((obj, ctx) => {
+    const keys = Object.keys(obj)
+    if (keys.length > 60) {
+      ctx.addIssue({ code: 'custom', message: 'Too many data fields (max 60).' })
+      return
+    }
+    for (const key of keys) {
+      if (URL_FIELDS.has(key) && typeof obj[key] === 'string') {
+        if (!isSafeUrl(obj[key], { allowMailto: key === 'url' })) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [key],
+            message: `Invalid or unsafe URL scheme in "${key}". Only http(s), relative "/", or mailto URLs are permitted.`,
+          })
+        }
+      }
+    }
+  })
+
+const mediaAssetSchema = z.object({
+  url: z
+    .string()
+    .trim()
+    .max(2048)
+    .refine((u) => /^https:\/\/res\.cloudinary\.com\/[^\s]+$/i.test(u) || /^https?:\/\/[^\s]+$/i.test(u), {
+      message: 'Media URL must use HTTP(S)',
+    }),
+  publicId: z.string().trim().min(1).max(260),
+  resourceType: z.enum(['image', 'raw', 'video']).default('image'),
+})
+
+const contentMediaSchema = z
+  .record(z.string().min(1).max(40), mediaAssetSchema)
+  .refine((m) => Object.keys(m).length <= 10, 'Too many media entries')
+  .optional()
+
 const contentBody = z.object({
-  type: z.string().min(2).max(60),
-  title: z.string().min(1).max(180),
-  slug: z.string().max(220).optional().or(z.literal('')),
+  type: z.string().trim().min(2).max(60),
+  title: z.string().trim().min(1).max(180),
+  slug: z.string().trim().max(220).optional().or(z.literal('')),
   status: z.enum(['draft', 'published']).default('published'),
-  order: z.coerce.number().default(0),
+  order: z.coerce.number().min(0).max(10000).default(0),
   featured: z.coerce.boolean().default(false),
-  data: z.record(z.string(), z.any()).default({}),
+  data: contentDataSchema,
+  media: contentMediaSchema,
 })
 
 export const loginSchema = z.object({
   body: z.object({
-    email: z.string().email(),
-    password: z.string().min(8),
+    email: z.string().trim().email().max(160),
+    password: z.string().min(8).max(128),
   }),
 })
 
 export const profileSchema = z.object({
   body: z.object({
-    name: z.string().min(2).max(100),
-    email: z.string().email(),
+    name: z.string().trim().min(2).max(100),
+    email: z.string().trim().email().max(160),
   }),
 })
 
 export const passwordSchema = z.object({
   body: z.object({
-    currentPassword: z.string().min(1, 'Current password is required'),
-    newPassword: z.string().min(8, 'New password must be at least 8 characters'),
+    currentPassword: z.string().min(1, 'Current password is required').max(128),
+    newPassword: z.string().min(8, 'New password must be at least 8 characters').max(128),
   }),
 })
 
@@ -35,17 +106,18 @@ export const contentSchema = z.object({ body: contentBody })
 
 export const contentUpdateSchema = z.object({
   body: contentBody.partial().extend({
-    data: z.record(z.string(), z.any()).optional(),
+    data: contentDataSchema.optional(),
+    media: contentMediaSchema,
   }),
 })
 
 export const messageSchema = z.object({
   body: z.object({
-    name: z.string().min(2).max(100),
-    email: z.string().email(),
-    subject: z.string().min(2).max(160),
-    message: z.string().min(10).max(4000),
-    website: z.string().optional(), // honeypot — real users leave this empty
+    name: z.string().trim().min(2).max(100),
+    email: z.string().trim().email().max(160),
+    subject: z.string().trim().min(2).max(160),
+    message: z.string().trim().min(10).max(4000),
+    website: z.string().max(200).optional(), // honeypot — real users leave this empty
   }),
 })
 

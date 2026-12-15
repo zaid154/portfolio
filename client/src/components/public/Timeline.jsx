@@ -1,5 +1,6 @@
 import { ExternalLink } from 'lucide-react'
 import { asArray, text } from '../../lib/site'
+import { sanitizeHref } from '../../lib/url'
 import { Reveal } from '../ui'
 import { SectionHeader } from './shared'
 
@@ -64,13 +65,15 @@ export default function Timeline({ site }) {
           <Reveal className="vj-timeline-card glass vj-certs-card" delay={0.12}>
             <h3 className="col-title">Certifications</h3>
             <div className="vj-certs-grid">
-              {certs.map((c) => (
+              {certs.map((c) => {
+                const safeCredUrl = sanitizeHref(c.data.credentialUrl, { allowMailto: false })
+                return (
                 <div className="vj-cert-pill" key={c._id}>
                   <div className="vj-cert-head">
                     <span className="vj-cert-title">{c.title}</span>
-                    {c.data.credentialUrl && (
+                    {safeCredUrl && (
                       <a
-                        href={c.data.credentialUrl}
+                        href={safeCredUrl}
                         target="_blank"
                         rel="noreferrer"
                         className="vj-cert-link"
@@ -85,7 +88,8 @@ export default function Timeline({ site }) {
                     {c.data.issuer} · {c.data.date}
                   </span>
                 </div>
-              ))}
+                )
+              })}
             </div>
           </Reveal>
         )}

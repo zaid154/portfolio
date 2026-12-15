@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
 import {
-  LayoutDashboard, LogOut, Mail, Menu, Plus, Search, X,
+  LayoutDashboard, LogOut, Mail, Menu, Plus, Search, X, Quote,
   FileStack, Info, Sun, MoonStar, ChevronUp, ChevronDown, Eye, EyeOff, UserCog, ArrowUpRight,
 } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
@@ -72,13 +72,29 @@ export default function Dashboard({ theme, toggleTheme }) {
     sections: new Set(items.map((i) => i.type)).size,
     entries: items.length,
     unread: messages.filter((m) => m.status === 'new').length,
+    testimonials: items.filter((i) => i.type === 'testimonial').length,
   }), [items, messages])
 
   function logout() {
-    guard(() => { localStorage.removeItem(TOKEN_KEY); navigate('/admin') })
+    guard(async () => {
+      try {
+        await api.post('/auth/logout')
+      } catch {
+        // Ignore network errors so local logout always succeeds.
+      }
+      localStorage.removeItem(TOKEN_KEY)
+      navigate('/admin')
+    })
   }
   function goView(v) {
-    guard(() => { setView(v); setEditing(null); setQuery(''); setSideOpen(false); dirtyRef.current = false })
+    guard(() => {
+      if (v === 'testimonials') setActiveType('testimonial')
+      setView(v)
+      setEditing(null)
+      setQuery('')
+      setSideOpen(false)
+      dirtyRef.current = false
+    })
   }
   function selectType(key) {
     guard(() => { setActiveType(key); setView('content'); setEditing(null); setQuery(''); setSideOpen(false); dirtyRef.current = false })
@@ -142,6 +158,10 @@ export default function Dashboard({ theme, toggleTheme }) {
               })}
             </div>
           )}
+          <button className={view === 'testimonials' ? 'active' : ''} onClick={() => goView('testimonials')}>
+            <Quote size={17} /> <span className="nav-lbl">Testimonials</span>
+            {stats.testimonials > 0 && <span className="nav-count">{stats.testimonials}</span>}
+          </button>
           <button className={view === 'messages' ? 'active' : ''} onClick={() => goView('messages')}>
             <Mail size={17} /> <span className="nav-lbl">Messages</span>
             {stats.unread > 0 && <span className="nav-count alert">{stats.unread}</span>}
@@ -158,8 +178,8 @@ export default function Dashboard({ theme, toggleTheme }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <button className="icon-btn side-close" style={{ position: 'static' }} onClick={() => setSideOpen(true)} aria-label="Open menu"><Menu size={20} /></button>
             <div>
-              <span className="theme-button admin-eyebrow"><span className="theme-text">{view === 'overview' ? 'Dashboard' : view === 'messages' ? 'Inbox' : view === 'account' ? 'Account' : 'Content'}</span></span>
-              <h1>{view === 'overview' ? 'Welcome back' : view === 'messages' ? 'Contact messages' : view === 'account' ? 'Account settings' : (active?.label || 'Content')}</h1>
+              <span className="theme-button admin-eyebrow"><span className="theme-text">{view === 'overview' ? 'Dashboard' : view === 'messages' ? 'Inbox' : view === 'account' ? 'Account' : view === 'testimonials' ? 'Reviews' : 'Content'}</span></span>
+              <h1>{view === 'overview' ? 'Welcome back' : view === 'messages' ? 'Contact messages' : view === 'account' ? 'Account settings' : view === 'testimonials' ? 'Manage Testimonials' : (active?.label || 'Content')}</h1>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -179,7 +199,7 @@ export default function Dashboard({ theme, toggleTheme }) {
 
         {view === 'overview' && <Overview stats={stats} messages={messages} loading={loading} goView={goView} />}
 
-        {view === 'content' && (
+        {(view === 'content' || view === 'testimonials') && (
         <div className="workspace">
           <section className="panel glass">
             <div className="panel-head">
@@ -200,13 +220,23 @@ export default function Dashboard({ theme, toggleTheme }) {
               {visible.map((item, i) => {
                 const img = rowThumb(item)
                 const isDraft = item.status !== 'published'
+                const isTst = item.type === 'testimonial'
+                const rowInitials = isTst
+                  ? String(item.data?.name || item.title || '?').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+                  : ''
                 return (
                   <div key={item._id} className={`${editing?._id === item._id ? 'row active' : 'row'} ${isDraft ? 'row-hidden' : ''}`}>
                     <button className="row-main" onClick={() => selectEntry(item)}>
-                      {img ? <img className="row-thumb" src={img} alt="" /> : <span className="row-thumb ph"><FileStack size={14} /></span>}
+                      {img ? (
+                        <img className={`row-thumb${isTst ? ' round' : ''}`} src={img} alt="" />
+                      ) : isTst ? (
+                        <span className="row-thumb ph round initials">{rowInitials}</span>
+                      ) : (
+                        <span className="row-thumb ph"><FileStack size={14} /></span>
+                      )}
                       <span className="row-text">
                         <span className="row-title">{item.title || '(untitled)'}</span>
-                        <small>{isDraft ? 'hidden (draft)' : `order ${item.order}`}</small>
+                        <small>{isDraft ? 'hidden (draft)' : isTst && item.data?.role ? `${item.data.role} · #${item.order}` : `order ${item.order}`}</small>
                       </span>
                     </button>
                     <div className="row-tools">

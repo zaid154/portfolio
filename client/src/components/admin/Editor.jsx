@@ -1,21 +1,97 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'react-hot-toast'
-import { FileStack, Plus, Info, ExternalLink, Copy, Trash2, Save, Upload } from 'lucide-react'
+import { FileStack, Plus, Info, ExternalLink, Copy, Trash2, Save, Upload, Sparkles, X } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
 import { contentTypes } from '../../lib/contentTypes'
+import { sanitizeHref, sanitizeImageSrc } from '../../lib/url'
 import { TYPE_ICONS, TYPE_TO_ANCHOR, FIELD_META, MULTILINE, UPLOADABLE, IMAGE_FIELDS } from './constants'
 
+const RASTER_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+const RESUME_MIME_TYPES = new Set([
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+])
+const RESUME_EXT_RE = /\.(pdf|doc|docx)$/i
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024
+const MAX_RESUME_BYTES = 10 * 1024 * 1024
+
+const GITHUB_RESERVED = new Set(['orgs', 'topics', 'features', 'settings', 'marketplace', 'explore', 'apps', 'collections', 'sponsors', 'about', 'pricing'])
+
+function extractGitHubUsername(rawUrl = '') {
+  const match = /^https?:\/\/(?:www\.)?github\.com\/([a-zA-Z0-9-]+)(?:[/?#]|$)/i.exec(String(rawUrl).trim())
+  if (!match) return null
+  return GITHUB_RESERVED.has(match[1].toLowerCase()) ? null : match[1]
+}
+
 export default function Editor({ item, activeType, onSaved, onDeleted, onNew, onDirty, askConfirm }) {
-  const typeConfig = contentTypes.find((t) => t.key === (item?.type || activeType))
+  const typeKey = item?.type || activeType
+  const typeConfig = contentTypes.find((t) => t.key === typeKey)
   const [draft, setDraft] = useState(item)
   const [uploading, setUploading] = useState('')
+  const [fetchingGh, setFetchingGh] = useState(false)
   const [busy, setBusy] = useState(false)
   const originalRef = useRef()
+  const lastFetchedUserRef = useRef('')
+  const pendingUploadsRef = useRef(new Map())
 
-  useEffect(() => { setDraft(item); originalRef.current = JSON.stringify(item) }, [item])
+  useEffect(() => {
+    setDraft(item)
+    originalRef.current = JSON.stringify(item)
+    lastFetchedUserRef.current = ''
+    pendingUploadsRef.current = new Map()
+  }, [item])
   useEffect(() => {
     onDirty?.(originalRef.current !== undefined && JSON.stringify(draft) !== originalRef.current)
   }, [draft, onDirty])
+
+  const fetchGitHubAvatar = useCallback(async (username, { silent = false, signal } = {}) => {
+    if (!username) return
+    setFetchingGh(true)
+    try {
+      const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, { signal })
+      if (!res.ok) throw new Error('GitHub user not found')
+      const profile = await res.json()
+      if (!profile?.avatar_url) throw new Error('No GitHub avatar found')
+      setDraft((prev) => {
+        if (!prev) return prev
+        const nextData = { ...(prev.data || {}), avatar: profile.avatar_url }
+        const nextName = prev.type === 'testimonial' && !prev.data?.name && profile.name ? profile.name : prev.data?.name
+        if (nextName && nextName !== prev.data?.name) nextData.name = nextName
+        const nextTitle = prev.type === 'testimonial' && !prev.title ? (nextName || username) : prev.title
+        return { ...prev, title: nextTitle, data: nextData }
+      })
+      if (!silent) toast.success(`Fetched avatar for @${username}`)
+    } catch (err) {
+      if (err?.name !== 'AbortError' && !silent) {
+        toast.error(err.message || 'Could not fetch GitHub avatar')
+      }
+    } finally {
+      setFetchingGh(false)
+    }
+  }, [])
+
+  const profileUrl = draft?.data?.profileUrl || ''
+  useEffect(() => {
+    if (!draft || typeKey !== 'testimonial') return undefined
+    const username = extractGitHubUsername(profileUrl)
+    if (!username) return undefined
+
+    const curAvatar = String(draft.data?.avatar || '')
+    const canAutoFill = !curAvatar || curAvatar.includes('avatars.githubusercontent.com')
+    if (!canAutoFill || lastFetchedUserRef.current.toLowerCase() === username.toLowerCase()) return undefined
+
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      lastFetchedUserRef.current = username
+      fetchGitHubAvatar(username, { silent: true, signal: controller.signal })
+    }, 550)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [draft, typeKey, profileUrl, fetchGitHubAvatar])
 
   const anchor = TYPE_TO_ANCHOR[activeType]
   const viewHref = anchor ? `/#${anchor}` : '/'
@@ -34,23 +110,50 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
   }
 
   const setField = (k, v) => setDraft({ ...draft, [k]: v })
-  const setData = (k, v) => setDraft({ ...draft, data: { ...(draft.data || {}), [k]: v } })
+  const setData = (k, v, mediaAsset) => setDraft((prev) => {
+    if (!prev) return prev
+    const nextData = { ...(prev.data || {}), [k]: v }
+    const nextMedia = { ...(prev.media || {}) }
+    if (mediaAsset) {
+      nextMedia[k] = mediaAsset
+    } else if (nextMedia[k] && nextMedia[k].url !== v) {
+      delete nextMedia[k]
+    }
+    const shouldSyncTitle = typeKey === 'testimonial' && k === 'name' && (!prev.title || prev.title === prev.data?.name)
+    return { ...prev, title: shouldSyncTitle ? v : prev.title, data: nextData, media: nextMedia }
+  })
+
+  async function cleanupPendingUpload(field) {
+    const pending = pendingUploadsRef.current.get(field)
+    if (!pending) return
+    pendingUploadsRef.current.delete(field)
+    try {
+      await api.delete('/upload', {
+        data: { publicId: pending.publicId, resourceType: pending.resourceType },
+      })
+    } catch {
+      // Best-effort cleanup of uncommitted upload.
+    }
+  }
 
   async function save() {
     if (busy) return
-    if (!draft.title || !draft.title.trim()) { toast.error('Please add a title first'); return }
+    const resolvedTitle = (draft.title || (typeKey === 'testimonial' ? draft.data?.name : '') || '').trim()
+    if (!resolvedTitle) { toast.error(typeKey === 'testimonial' ? 'Please add a Name or Title first' : 'Please add a title first'); return }
     setBusy(true)
     const payload = {
       type: draft.type || activeType,
-      title: draft.title,
+      title: resolvedTitle,
       status: draft.status || 'published',
       order: Number(draft.order || 0),
       featured: Boolean(draft.featured),
       data: draft.data || {},
+      media: draft.media || {},
     }
     try {
       if (draft._id) await api.put(`/admin/content/${draft._id}`, payload)
       else await api.post('/admin/content', payload)
+      pendingUploadsRef.current.clear()
       originalRef.current = JSON.stringify(draft)
       toast.success('Saved')
       onSaved()
@@ -92,18 +195,164 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
 
   async function uploadFile(field, file) {
     if (!file) return
+    const isResumeField = field === 'url'
+    const maxBytes = isResumeField ? MAX_RESUME_BYTES : MAX_IMAGE_BYTES
+    if (file.size > maxBytes) {
+      toast.error(`File is too large (max ${isResumeField ? '10MB' : '8MB'}).`)
+      return
+    }
+    if (isResumeField) {
+      const validMime = file.type ? RESUME_MIME_TYPES.has(file.type) : true
+      if (!validMime || !RESUME_EXT_RE.test(file.name)) {
+        toast.error('Please choose a PDF, DOC, or DOCX file.')
+        return
+      }
+    } else if (!RASTER_MIME_TYPES.has(file.type)) {
+      toast.error('Please choose a JPG, PNG, WEBP, or GIF image (SVG is not allowed).')
+      return
+    }
+
     const body = new FormData()
+    body.append('category', isResumeField ? 'resume' : 'image')
     body.append('file', file)
     setUploading(field)
     try {
+      await cleanupPendingUpload(field)
       const { data } = await api.post('/upload', body)
-      setData(field, data.file.url)
-      toast.success('Uploaded')
+      const asset = {
+        url: data.file.url,
+        publicId: data.file.publicId,
+        resourceType: data.file.resourceType,
+      }
+      pendingUploadsRef.current.set(field, asset)
+      setData(field, asset.url, asset)
+      toast.success('Uploaded to Cloudinary')
     } catch (err) {
       toast.error(getErrorMessage(err))
     } finally {
       setUploading('')
     }
+  }
+
+  const isTestimonial = typeKey === 'testimonial'
+  const fields = typeConfig?.fields || []
+
+  const renderField = (field) => {
+    const meta = FIELD_META[field] || {}
+    const value = draft.data?.[field] || ''
+    const isImg = IMAGE_FIELDS.includes(field)
+    const isPdf = field === 'url'
+    const inputId = `field-${typeKey}-${field}`
+    const uploadId = `upload-${typeKey}-${field}`
+    const placeholder = meta.placeholder || meta.hint || ''
+    const previewInitials = isTestimonial
+      ? String(draft.data?.name || draft.title || '?').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+      : ''
+
+    return (
+      <div className="editor-field" key={field}>
+        <label htmlFor={inputId} className="field-label">
+          <span>{meta.label || field}</span>
+          {meta.hint && <em className="field-hint">{meta.hint}</em>}
+        </label>
+
+        {MULTILINE.includes(field) ? (
+          <textarea
+            id={inputId}
+            rows={isTestimonial ? 3 : 4}
+            value={Array.isArray(value) ? value.join(', ') : value}
+            onChange={(e) => setData(field, e.target.value)}
+            placeholder={placeholder}
+          />
+        ) : (
+          <input
+            id={inputId}
+            value={value}
+            onChange={(e) => setData(field, e.target.value)}
+            placeholder={placeholder}
+          />
+        )}
+
+        {field === 'profileUrl' && extractGitHubUsername(value) && (
+          <button
+            type="button"
+            className="gh-fetch-btn"
+            disabled={fetchingGh}
+            onClick={() => {
+              const user = extractGitHubUsername(value)
+              if (user) {
+                lastFetchedUserRef.current = user
+                fetchGitHubAvatar(user)
+              }
+            }}
+          >
+            <Sparkles size={13} />
+            {fetchingGh ? 'Fetching GitHub avatar…' : `Auto-fetch avatar for @${extractGitHubUsername(value)}`}
+          </button>
+        )}
+
+        {UPLOADABLE.includes(field) && (
+          <div className="upload-bar">
+            {isImg && (sanitizeImageSrc(value) ? (
+              <img className={`upload-preview${field === 'avatar' ? ' round' : ''}`} src={sanitizeImageSrc(value)} alt="preview" />
+            ) : field === 'avatar' && previewInitials ? (
+              <span className="upload-preview round initials">{previewInitials}</span>
+            ) : null)}
+
+            {isPdf && sanitizeHref(value, { allowMailto: false }) && (
+              <a
+                href={sanitizeHref(value, { allowMailto: false })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn ghost sm"
+              >
+                <ExternalLink size={13} /> View current resume
+              </a>
+            )}
+
+            <div className="upload-actions">
+              <label htmlFor={uploadId} className={`upload-btn${uploading === field ? ' busy' : ''}`}>
+                <Upload size={14} />
+                <span>{uploading === field ? 'Uploading…' : isPdf ? 'Upload Resume' : 'Upload Photo'}</span>
+                <input
+                  id={uploadId}
+                  type="file"
+                  className="sr-only"
+                  disabled={uploading === field}
+                  accept={
+                    isPdf
+                      ? '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                      : '.jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif'
+                  }
+                  onChange={(e) => {
+                    uploadFile(field, e.target.files?.[0])
+                    e.target.value = ''
+                  }}
+                />
+              </label>
+
+              {value && (
+                <button
+                  type="button"
+                  className="field-clear-btn"
+                  onClick={() => {
+                    cleanupPendingUpload(field)
+                    setData(field, '')
+                  }}
+                  title="Clear"
+                >
+                  <X size={12} /> Remove
+                </button>
+              )}
+
+              <span className="upload-meta">
+                {isPdf ? 'PDF, DOC, DOCX · max 10 MB' : 'JPG, PNG, WEBP, GIF · max 8 MB'}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
@@ -121,39 +370,34 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
         </div>
       </div>
 
-      <div className="grid2">
-        <label><span className="field-label">Title</span><input value={draft.title || ''} onChange={(e) => setField('title', e.target.value)} placeholder="A short name for this entry" /></label>
-        <label><span className="field-label">Status</span><select value={draft.status || 'published'} onChange={(e) => setField('status', e.target.value)}><option value="published">published (visible)</option><option value="draft">draft (hidden)</option></select></label>
-        <label><span className="field-label">Order</span><input type="number" value={draft.order || 0} onChange={(e) => setField('order', e.target.value)} /></label>
-        <label className="toggle"><input type="checkbox" checked={Boolean(draft.featured)} onChange={(e) => setField('featured', e.target.checked)} /> Featured</label>
-      </div>
+      {isTestimonial ? (
+        <div className="grid-meta">
+          <label><span className="field-label">Status</span><select value={draft.status || 'published'} onChange={(e) => setField('status', e.target.value)}><option value="published">published (visible)</option><option value="draft">draft (hidden)</option></select></label>
+          <label><span className="field-label">Order</span><input type="number" value={draft.order || 0} onChange={(e) => setField('order', e.target.value)} /></label>
+          <label className="toggle"><input type="checkbox" checked={Boolean(draft.featured)} onChange={(e) => setField('featured', e.target.checked)} /> Featured</label>
+        </div>
+      ) : (
+        <div className="grid2">
+          <label><span className="field-label">Title</span><input value={draft.title || ''} onChange={(e) => setField('title', e.target.value)} placeholder="A short name for this entry" /></label>
+          <label><span className="field-label">Status</span><select value={draft.status || 'published'} onChange={(e) => setField('status', e.target.value)}><option value="published">published (visible)</option><option value="draft">draft (hidden)</option></select></label>
+          <label><span className="field-label">Order</span><input type="number" value={draft.order || 0} onChange={(e) => setField('order', e.target.value)} /></label>
+          <label className="toggle"><input type="checkbox" checked={Boolean(draft.featured)} onChange={(e) => setField('featured', e.target.checked)} /> Featured</label>
+        </div>
+      )}
 
-      <div className="fields">
-        {typeConfig?.fields.map((field) => {
-          const meta = FIELD_META[field] || {}
-          const value = draft.data?.[field] || ''
-          const isImg = IMAGE_FIELDS.includes(field)
-          return (
-            <label key={field}>
-              <span className="field-label">
-                {meta.label || field}
-                {meta.hint && <em className="field-hint">{meta.hint}</em>}
-              </span>
-              {MULTILINE.includes(field)
-                ? <textarea value={Array.isArray(value) ? value.join(', ') : value} onChange={(e) => setData(field, e.target.value)} placeholder={meta.hint || ''} />
-                : <input value={value} onChange={(e) => setData(field, e.target.value)} placeholder={meta.hint || ''} />}
-              {UPLOADABLE.includes(field) && (
-                <span className="upload-line">
-                  <Upload size={14} />
-                  <input type="file" accept={field === 'url' ? '.pdf,application/pdf' : 'image/*'} onChange={(e) => uploadFile(field, e.target.files?.[0])} />
-                  {uploading === field ? 'Uploading…' : 'Upload to Cloudinary'}
-                </span>
-              )}
-              {isImg && value && <img className="field-thumb" src={value} alt="preview" />}
-            </label>
-          )
-        })}
-      </div>
+      {isTestimonial ? (
+        <div className="fields">
+          <div className="grid2" style={{ marginBottom: 0 }}>
+            {renderField('name')}
+            {renderField('role')}
+          </div>
+          {fields.filter((f) => f !== 'name' && f !== 'role').map(renderField)}
+        </div>
+      ) : (
+        <div className="fields">
+          {fields.map(renderField)}
+        </div>
+      )}
     </form>
   )
 }
