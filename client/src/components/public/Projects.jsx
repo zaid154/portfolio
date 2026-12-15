@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowUpRight, ChevronDown, ChevronUp, Code2, Image as ImageIcon } from 'lucide-react'
 import { asArray, text } from '../../lib/site'
-import { Reveal } from '../ui'
+import { GithubIcon, Reveal } from '../ui'
 import Img from '../Img'
 import { SectionHeader } from './shared'
 
@@ -51,8 +51,7 @@ export default function Projects({ site, onOpen }) {
               const stack = asArray(p.data.stack)
               const hasLive = Boolean(p.data.liveUrl && p.data.liveUrl !== '#')
               const hasCode = Boolean(p.data.githubUrl && p.data.githubUrl !== '#')
-              const visitHref = hasLive ? p.data.liveUrl : hasCode ? p.data.githubUrl : null
-              const visitLabel = hasLive ? 'Visit' : hasCode ? 'Code' : 'Details'
+              const titleHref = hasLive ? p.data.liveUrl : hasCode ? p.data.githubUrl : null
 
               return (
                 <motion.article
@@ -70,9 +69,9 @@ export default function Projects({ site, onOpen }) {
                     </div>
 
                     <div className="vj-project-meta">
-                      {visitHref ? (
+                      {titleHref ? (
                         <a
-                          href={visitHref}
+                          href={titleHref}
                           target="_blank"
                           rel="noreferrer"
                           className="vj-project-title"
@@ -90,20 +89,36 @@ export default function Projects({ site, onOpen }) {
                       )}
                     </div>
 
-                    {visitHref ? (
-                      <a
-                        href={visitHref}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="vj-visit-btn"
-                      >
-                        {visitLabel} <ArrowUpRight size={13} />
-                      </a>
-                    ) : (
-                      <button className="vj-visit-btn" onClick={() => onOpen(p)}>
-                        Details <ArrowUpRight size={13} />
-                      </button>
-                    )}
+                    <div className="vj-card-actions">
+                      {hasLive && (
+                        <a
+                          href={p.data.liveUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="vj-visit-btn"
+                          title="Open live site"
+                        >
+                          Visit <ArrowUpRight size={13} />
+                        </a>
+                      )}
+                      {hasCode && (
+                        <a
+                          href={p.data.githubUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={hasLive ? 'vj-code-icon-btn' : 'vj-visit-btn'}
+                          aria-label={`${p.title} source code`}
+                          title="Source Code"
+                        >
+                          {hasLive ? <GithubIcon size={14} /> : <>Code <ArrowUpRight size={13} /></>}
+                        </a>
+                      )}
+                      {!hasLive && !hasCode && (
+                        <button className="vj-visit-btn" onClick={() => onOpen(p)}>
+                          Details <ArrowUpRight size={13} />
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <p className="vj-project-desc">{p.data.description}</p>

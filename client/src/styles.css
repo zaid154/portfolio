@@ -706,6 +706,30 @@
   border-color: var(--text);
 }
 
+.vj-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.vj-code-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(144, 81, 227, 0.45);
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  transition: var(--transition-default);
+}
+.vj-code-icon-btn:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+  transform: translateY(-1px);
+}
+
 .vj-project-desc {
   font-size: 0.85rem;
   font-weight: 300;

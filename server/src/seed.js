@@ -41,11 +41,11 @@ const items = [
     featured: true,
     data: {
       badge: 'Available for Full-Time Software Engineering Roles',
-      eyebrow: 'Mohd Zaid — Full-Stack Engineer',
-      headline: 'Full-Stack Software Engineer building reliable web applications.',
-      roles: ['Full-Stack Engineer', 'MERN Developer', 'Backend & API Engineer'],
+      eyebrow: 'Mohd Zaid — Full Stack Web Developer',
+      headline: 'Full Stack Web Developer building reliable MERN applications.',
+      roles: ['Full Stack Web Developer', 'MERN Stack Developer', 'React & Node.js Engineer'],
       description:
-        "I build high-performance web applications using React, Node.js, Express, MongoDB, and Redis. Completed my full-stack internship at Humanoid Maker and graduated with a BCA from IGNOU (70.17%). Focused on clean backend architectures, sub-second API performance, and thoughtful user interfaces.",
+        'Full Stack Web Developer with a BCA degree (73.14%, First Division) from IGNOU and 4 months of full-time internship experience at Humanoid Maker, building responsive React interfaces and integrating backend REST APIs. Independently developed and deployed 13+ full-stack MERN applications featuring JWT authentication, Redux state management, admin dashboards, and Razorpay payment integration.',
       primaryCta: 'View Selected Work',
       secondaryCta: 'Contact Me',
       floatOne: 'MERN Stack',
@@ -55,10 +55,10 @@ const items = [
   },
 
   // ── Stats ────────────────────────────────────────────────────────────────────
-  { type: 'stat', title: '60%', order: 1, data: { value: '60%', label: 'DB Load Reduction (Redis)' } },
-  { type: 'stat', title: '45%', order: 2, data: { value: '45%', label: 'API Latency Drop' } },
-  { type: 'stat', title: '11+', order: 3, data: { value: '11+', label: 'Production Web Apps' } },
-  { type: 'stat', title: '4+', order: 4, data: { value: '4+', label: 'Real-Time / Streaming Systems' } },
+  { type: 'stat', title: '73.14%', order: 1, data: { value: '73.14%', label: 'BCA Aggregate (First Division)' } },
+  { type: 'stat', title: '13+', order: 2, data: { value: '13+', label: 'MERN Web Apps Deployed' } },
+  { type: 'stat', title: '4 Months', order: 3, data: { value: '4 Months', label: 'Full-Time Paid Internship' } },
+  { type: 'stat', title: '7', order: 4, data: { value: '7', label: 'Verified Certifications' } },
 
   // ── About ────────────────────────────────────────────────────────────────────
   {
@@ -67,71 +67,69 @@ const items = [
     order: 1,
     data: {
       summary:
-        "I'm Mohd Zaid, a full-stack engineer based in New Delhi. I enjoy designing modular web systems from the database schema up to the client interface. During my internship at Humanoid Maker, I worked on real-world MERN applications where I implemented Redis caching (cutting DB load by 60%), engineered WebRTC/Socket.io real-time communication, and built HLS video streaming pipelines. I write clean, maintainable code with thorough validation and structured error handling.",
+        "I'm Mohd Zaid, a Full Stack Web Developer based in New Delhi with a Bachelor of Computer Applications (BCA) degree from IGNOU (73.14%, First Division — 2048 / 2800 marks). I completed a 4-month full-time paid MERN Stack internship at Humanoid Maker (Apr–Aug 2026), contributing to both front-end and back-end development using React.js, Node.js, Express.js, Tailwind CSS, and MongoDB. I have independently built and deployed 13+ full-stack MERN applications including Food Ninja, NexaMart, MockMate AI, NoteGenie, and ATS Resume Builder with JWT authentication, Redux state management, admin dashboards, and Razorpay payments.",
       highlights: [
-        'Full-Stack MERN Architecture',
-        'REST APIs & JWT/RBAC Auth',
-        'Redis Caching & Latency Optimization',
-        'WebRTC & Socket.io Real-Time Systems',
-        'MongoDB Schema Design & Indexing',
-        'Responsive UI Engineering with React 19',
+        'Full-Stack MERN Development',
+        'React.js & Redux Toolkit',
+        'Node.js, Express & REST APIs',
+        'MongoDB & Mongoose ODM',
+        'JWT Auth & Admin Dashboards',
+        'Razorpay Payment Integration',
       ],
     },
   },
 
   // ── Skills ───────────────────────────────────────────────────────────────────
-  // NOTE: `level` is the public site's progress-bar percentage (Number(level) ||
-  // 80). Keep it numeric so the bar renders meaningfully.
   {
     type: 'skill',
-    title: 'Frontend & UI Engineering',
+    title: 'Frontend & Languages',
     order: 1,
     data: {
       level: '95',
-      skills: ['React 19', 'JavaScript (ES6+)', 'Tailwind CSS v4', 'Redux Toolkit', 'Vite', 'React Router', 'Framer Motion', 'HTML5 & Modern CSS3', 'Responsive Design'],
+      skills: ['JavaScript (ES6+)', 'HTML5', 'CSS3', 'React.js', 'Redux Toolkit', 'React Router', 'Tailwind CSS', 'Bootstrap'],
     },
   },
   {
     type: 'skill',
-    title: 'Backend & API Architecture',
+    title: 'Backend & APIs',
     order: 2,
     data: {
       level: '90',
-      skills: ['Node.js', 'Express.js', 'RESTful APIs', 'JWT Authentication', 'Socket.io', 'WebRTC', 'Firebase Auth', 'Zod Validation', 'Bcrypt.js'],
+      skills: ['Node.js', 'Express.js', 'RESTful APIs', 'JWT Authentication', 'Razorpay API', 'Middleware', 'Zod Validation'],
     },
   },
   {
     type: 'skill',
-    title: 'AI Integration & Third-Party APIs',
+    title: 'Databases & AI Integrations',
     order: 3,
     data: {
-      level: '92',
-      skills: ['Google Gemini AI (2.5)', 'OpenAI API', 'Razorpay Payment Gateway', 'Resend Email API', 'Cloudinary Media CDN', 'Nodemailer SMTP'],
+      level: '88',
+      skills: ['MongoDB', 'Mongoose ODM', 'Google Gemini AI', 'Cloudinary', 'Nodemailer'],
     },
   },
   {
     type: 'skill',
-    title: 'Databases, Cloud & DevOps',
+    title: 'Tools & Platforms',
     order: 4,
     data: {
-      level: '88',
-      skills: ['MongoDB', 'Mongoose ODM', 'MongoDB Atlas', 'SQL Server', 'Redis Caching', 'ASP.NET Core 8', 'Git & GitHub', 'Vercel', 'Render'],
+      level: '90',
+      skills: ['Git', 'GitHub', 'Postman', 'VS Code', 'Vite', 'Parcel', 'Vercel', 'Render'],
     },
   },
 
   // ── Projects ─────────────────────────────────────────────────────────────────
   {
     type: 'project',
-    title: 'NoteGenie',
+    title: 'Food Ninja',
     order: 1,
     featured: true,
     data: {
       description:
-        'AI Study Notes Marketplace — Architected digital study resource marketplace with protected PDF reader and Razorpay checkout. Integrated Gemini 2.5 AI for automated chapter summaries, interactive flashcards, and conceptual takeaways.',
-      image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1783331196/portfolio-cms/notegenie.png',
-      stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'JWT', 'Razorpay', 'Gemini AI', 'Resend', 'Vercel', 'Render'],
-      liveUrl: '',
-      githubUrl: 'https://github.com/zaid154/NoteGenie',
+        'Food Ordering Web Application — Developed a food ordering platform with 128 dishes across 11 categories, instant search, pure-veg filters, and pagination. Built persistent cart management with Redux Toolkit and localStorage, order status tracking (Placed, Preparing, Delivered), an admin menu dashboard, and printable receipts.',
+      image: '',
+      stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB Atlas', 'Redux Toolkit', 'Tailwind CSS', 'Parcel'],
+      liveUrl: 'https://foodninja-pro.vercel.app/',
+      githubUrl: 'https://github.com/zaid154/Food-Ninja',
     },
   },
   {
@@ -141,10 +139,10 @@ const items = [
     featured: true,
     data: {
       description:
-        'Multi-Vendor E-Commerce Platform — Engineered scalable marketplace architecture with indexed MongoDB schemas, multi-filter catalog search, cart workflows, Razorpay payment gateway integration, automated GST invoicing, and merchant control panel.',
+        'Electronics E-Commerce Web Application — Built an electronics e-commerce platform with instant product search, category filtering, interactive cart, and user ratings. Implemented multi-step checkout with saved addresses, Razorpay payment gateway (UPI/Cards), Cash on Delivery, and an admin dashboard for managing products and orders.',
       image: '/images/nexamart.png',
-      stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'JWT', 'Razorpay', 'Nodemailer', 'Vercel', 'Render'],
-      liveUrl: '',
+      stack: ['React 18', 'Vite', 'Node.js', 'Express.js', 'MongoDB Atlas', 'Tailwind CSS', 'Context API', 'Razorpay'],
+      liveUrl: 'https://nexamart-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/Nexa-Mart',
     },
   },
@@ -155,53 +153,53 @@ const items = [
     featured: true,
     data: {
       description:
-        'AI Technical Interview Platform — Built resume-parsing engine that dynamically structures role-tailored technical questions using Google Gemini API. Features multi-turn prompt evaluation, live candidate scoring, and structured feedback reports.',
+        'Technical Interview Practice Platform — Built an interview practice platform across Frontend, Backend, Product, and Data tracks with voice dictation and code inputs. Implemented multi-factor rubric scoring for technical accuracy, trade-offs, and communication, along with PDF resume parsing, scorecard export, and question bookmarking.',
       image: '',
-      stack: ['React.js', 'Vite', 'Node.js', 'Express.js', 'Google Gemini AI', 'MongoDB', 'JWT', 'Vercel'],
+      stack: ['React 18', 'Vite', 'Node.js', 'Express.js', 'MongoDB Atlas', 'RESTful APIs', 'JWT', 'Tailwind CSS'],
       liveUrl: 'https://mockmate-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/Ai-Mock-Interview',
     },
   },
   {
     type: 'project',
-    title: 'ATS Resume Builder and Analyzer',
+    title: 'NoteGenie',
     order: 4,
+    featured: true,
+    data: {
+      description:
+        'AI Study Notes Marketplace — Architected digital study resource marketplace with protected PDF reader and Razorpay checkout. Integrated Gemini 2.5 AI for automated chapter summaries, interactive flashcards, and conceptual takeaways.',
+      image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1783331196/portfolio-cms/notegenie.png',
+      stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'JWT', 'Razorpay', 'Gemini AI', 'Resend', 'Vercel', 'Render'],
+      liveUrl: 'https://notegenie-pro.vercel.app/',
+      githubUrl: 'https://github.com/zaid154/NoteGenie',
+    },
+  },
+  {
+    type: 'project',
+    title: 'ATS Resume Builder and Analyzer',
+    order: 5,
     featured: true,
     data: {
       description:
         'ATS Resume Engine & Vector PDF Generator — Created real-time ATS resume editor with scoring engine, customizable typography, and client-side vector PDF generation ensuring 100% lossless layout formatting across parsers.',
       image: '',
       stack: ['React.js', 'Vite', 'Node.js', 'Express.js', 'MongoDB Atlas', 'Zod', 'Nodemailer', 'Tailwind CSS'],
-      liveUrl: '',
+      liveUrl: 'https://atsresume-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/ATS-Resume-Builder',
     },
   },
   {
     type: 'project',
     title: 'DevMeet',
-    order: 5,
+    order: 6,
     featured: true,
     data: {
       description:
         'Developer Networking & Real-Time Matchmaking — Full-stack networking platform featuring swipe-based matching, real-time Socket.io direct messaging, WebRTC 1-on-1 audio/video peer calling, tech-stack search filters, and admin moderation.',
       image: '',
       stack: ['React 19', 'Vite', 'Node.js', 'Express.js', 'Socket.io', 'WebRTC', 'MongoDB', 'Tailwind CSS'],
-      liveUrl: '',
+      liveUrl: 'https://devmeet-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/developer-meetups',
-    },
-  },
-  {
-    type: 'project',
-    title: 'NexTalk',
-    order: 6,
-    featured: false,
-    data: {
-      description:
-        'Real-Time P2P Communication Suite — Engineered instant messaging system with peer-to-peer WebRTC voice/video calls, inline voice notes, rich file transfers, pinned chats, message reactions, and live user presence indicators.',
-      image: '',
-      stack: ['React 19', 'Node.js', 'Express.js', 'MongoDB', 'Socket.io', 'WebRTC', 'Vite'],
-      liveUrl: '',
-      githubUrl: 'https://github.com/zaid154/Share-System',
     },
   },
   {
@@ -214,14 +212,28 @@ const items = [
         'Enterprise Payroll & HR System — Production workforce platform with real-time employee attendance tracking, multi-tier leave approval workflows, automated gross-to-net salary computation with deductions, and batch printable PDF payslips.',
       image: '',
       stack: ['React.js', 'Vite', 'Node.js', 'Express.js', 'MongoDB', 'JWT', 'REST API'],
-      liveUrl: '',
+      liveUrl: 'https://ems-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/Employee-Management-System',
     },
   },
   {
     type: 'project',
-    title: 'Natifix',
+    title: 'YumRun Food Delivery',
     order: 8,
+    featured: false,
+    data: {
+      description:
+        'Food Ordering & Delivery Application — Full-stack food ordering app with interactive restaurant catalogs, categorized meal filtering, cart state management, checkout with order status tracking, and mobile-optimized UI.',
+      image: '/images/yumrun.png',
+      stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Tailwind CSS'],
+      liveUrl: 'https://yumrun-pro.vercel.app/',
+      githubUrl: 'https://github.com/zaid154/YumRun',
+    },
+  },
+  {
+    type: 'project',
+    title: 'Natifix',
+    order: 9,
     featured: true,
     data: {
       description:
@@ -234,16 +246,16 @@ const items = [
   },
   {
     type: 'project',
-    title: 'YumRun Food Delivery',
-    order: 9,
+    title: 'NexTalk',
+    order: 10,
     featured: false,
     data: {
       description:
-        'Food Ordering & Delivery Application — Full-stack food ordering app with interactive restaurant catalogs, categorized meal filtering, cart state management, checkout with order status tracking, and mobile-optimized UI.',
-      image: '/images/yumrun.png',
-      stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Tailwind CSS'],
+        'Real-Time P2P Communication Suite — Engineered instant messaging system with peer-to-peer WebRTC voice/video calls, inline voice notes, rich file transfers, pinned chats, message reactions, and live user presence indicators.',
+      image: '',
+      stack: ['React 19', 'Node.js', 'Express.js', 'MongoDB', 'Socket.io', 'WebRTC', 'Vite'],
       liveUrl: '',
-      githubUrl: 'https://github.com/zaid154/YumRun',
+      githubUrl: 'https://github.com/zaid154/Share-System',
     },
   },
   {
@@ -415,18 +427,18 @@ const items = [
   // ── Experience ───────────────────────────────────────────────────────────────
   {
     type: 'experience',
-    title: 'Full Stack Developer Intern',
+    title: 'Full Stack Developer Intern – MERN Stack',
     order: 1,
     data: {
       company: 'Humanoid Maker',
-      period: 'April 2026 – August 2026 (Completed · Delhi, India)',
+      period: 'Apr 21, 2026 – Aug 21, 2026 (4 Months · Full-Time Paid · Delhi, India)',
       description:
-        'Architected scalable web applications, real-time communication systems, and video streaming pipelines with high reliability and performance.',
+        'Completed a 4-month full-time paid MERN Stack internship contributing to both front-end and back-end development using HTML, CSS, JavaScript, React.js, Node.js, and MongoDB.',
       points: [
-        'Performance & Security: Decreased database load by 60% and API latency by 45% using Redis caching; enforced JWT authentication, Role-Based Access Control (RBAC), and wrote Jest test suites.',
-        'OTT Video Streaming: Built streaming pipeline with chunked media delivery and adaptive bitrate playback (HLS), reducing initial buffering latency by 35% across active streams.',
-        'Real-Time Platform (Wisp): Implemented WebRTC for audio/video calling and Socket.IO for real-time messaging, live user presence indicators, and instant event notifications.',
-        'E-Commerce Architecture: Engineered scalable marketplace for 50+ merchants, handling dynamic product catalogs, order workflows, and admin dashboards via MERN stack.',
+        'Built responsive web interfaces and reusable components using React.js, JavaScript, and Tailwind CSS.',
+        'Integrated frontend UI with backend REST APIs using Axios, handling form validation and state updates.',
+        'Resolved UI bug tickets, tested features across browsers, and maintained clean component structure.',
+        'Collaborated with senior developers using Git and GitHub for version control and timely task delivery.',
       ],
     },
   },
@@ -440,18 +452,27 @@ const items = [
       institution: 'Indira Gandhi National Open University (IGNOU), Delhi',
       period: '2023 – 2026',
       description:
-        'Final Semester (Result Awaited) | Aggregate: 70.17%. Focused on full-stack web development, data structures, database management systems (DBMS), software engineering, and system design.',
+        'Completed with 73.14% (First Division · 2048 / 2800 marks · 99 credits). Sem 1: 70.57% | Sem 2: 64.22% | Sem 3: 68.73% | Sem 4: 74.00% | Sem 5: 80.55% | Sem 6: 80.25%.',
     },
   },
   {
     type: 'education',
-    title: 'Senior Secondary (12th) & Secondary (10th) School',
+    title: 'Senior Secondary School (Grade 12, CBSE)',
     order: 2,
     data: {
-      institution: 'SBV B1 Yamuna Vihar, Delhi',
-      period: '2021 – 2023',
-      description:
-        'Completed Grade 12 (Senior Secondary, 2023) and Grade 10 (Secondary School, 2021) with strong academic foundation in Computer Science & Science.',
+      institution: 'Govt. Sarvodaya Bal Vidyalaya No. 1, B-Block, Yamuna Vihar, Delhi',
+      period: '2023',
+      description: 'Completed CBSE Senior School Certificate Examination (May 2023).',
+    },
+  },
+  {
+    type: 'education',
+    title: 'Secondary School (Grade 10, CBSE)',
+    order: 3,
+    data: {
+      institution: 'Govt. Sarvodaya Bal Vidyalaya No. 1, B-Block, Yamuna Vihar, Delhi',
+      period: '2021',
+      description: 'Completed CBSE Secondary School Examination (August 2021).',
     },
   },
 
@@ -462,17 +483,17 @@ const items = [
     order: 1,
     data: {
       issuer: 'NASA Applied Remote Sensing Training (ARSET)',
-      date: 'Aug 2026',
+      date: 'Aug 23, 2026',
       credentialUrl: '',
     },
   },
   {
     type: 'certificate',
-    title: 'English, Digital Skills & Workplace Readiness',
+    title: 'English, Computer & Internet Skills (125 Days)',
     order: 2,
     data: {
       issuer: 'Freedom Employability Academy (FEA)',
-      date: 'Oct 2025',
+      date: 'Oct 11, 2025',
       credentialUrl: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1783509362/FEA_nbp9ft.pdf',
     },
   },
@@ -481,8 +502,8 @@ const items = [
     title: 'Artificial Intelligence for All',
     order: 3,
     data: {
-      issuer: 'Intel & Skill India Digital Hub',
-      date: 'Jul 2025',
+      issuer: 'Intel Technology India Pvt. Ltd. & Skill India Digital Hub',
+      date: 'Jul 15, 2025',
       credentialUrl: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1783509362/AI_For_All_zduudf.pdf',
     },
   },
@@ -491,8 +512,8 @@ const items = [
     title: 'Program in Cyber Awareness AI Basic',
     order: 4,
     data: {
-      issuer: 'NIIT Foundation & Skill India',
-      date: 'Jul 2025',
+      issuer: 'NIIT Foundation & Skill India Digital Hub',
+      date: 'Jul 14, 2025',
       credentialUrl: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1783509361/program_in_cyber_awareness_ai_basics_jklrqh.pdf',
     },
   },
@@ -502,17 +523,27 @@ const items = [
     order: 5,
     data: {
       issuer: 'Infosys Springboard',
-      date: 'Jul 2025',
+      date: 'Jul 14, 2025',
       credentialUrl: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1783509361/Exploring_Computers_kzlldf.pdf',
     },
   },
   {
     type: 'certificate',
-    title: 'Talent Hunt Competition',
+    title: "Speech Competition (Teachers' Day)",
     order: 6,
     data: {
+      issuer: 'PC Training Institute Limited (IGNOU Sem-5)',
+      date: 'Sep 05, 2025',
+      credentialUrl: '',
+    },
+  },
+  {
+    type: 'certificate',
+    title: 'Talent Hunt (IGNOU)',
+    order: 7,
+    data: {
       issuer: 'PC Training Institute Limited',
-      date: 'Jun 2025',
+      date: 'Jun 02, 2025',
       credentialUrl: '',
     },
   },
@@ -544,42 +575,42 @@ const items = [
   // ── Services ─────────────────────────────────────────────────────────────────
   {
     type: 'service',
-    title: 'Full-Stack Web Engineering',
+    title: 'Responsive Frontend Engineering',
     order: 1,
     data: {
       description:
-        'Architecting robust end-to-end web applications with React 19, Node.js, Express.js, and MongoDB. Modern responsive design, state management, and high-quality UX.',
+        'Building responsive web interfaces and reusable components with React.js, Redux Toolkit, React Router, Tailwind CSS, and modern JavaScript (ES6+).',
       icon: 'Code2',
     },
   },
   {
     type: 'service',
-    title: 'Scalable APIs & Backend Architecture',
+    title: 'REST APIs, Auth & Payments',
     order: 2,
     data: {
       description:
-        'Designing secure RESTful APIs with JWT authentication, RBAC authorization, MongoDB Atlas indexing, and Redis caching for 45% lower latency.',
+        'Designing structured Node.js & Express.js backend APIs with MongoDB/Mongoose, JWT authentication, validation middleware, and Razorpay checkout integration.',
       icon: 'Server',
     },
   },
   {
     type: 'service',
-    title: 'Real-Time Communication & Streaming',
+    title: 'Full-Stack MERN Products',
     order: 3,
     data: {
       description:
-        'Building WebRTC peer-to-peer audio/video calling, Socket.IO live messaging and notifications, and adaptive HLS video streaming pipelines.',
-      icon: 'Layers',
+        'Developing and deploying end-to-end MERN applications with admin dashboards, persistent cart/order state, and Google Gemini AI integrations.',
+      icon: 'Sparkles',
     },
   },
   {
     type: 'service',
-    title: 'AI Integrations & Intelligent Tools',
+    title: 'API Integration & Clean Workflows',
     order: 4,
     data: {
       description:
-        'Integrating Google Gemini AI and LLM APIs for automated resume analysis, smart summarization, conversational assistants, and prompt engineering.',
-      icon: 'Sparkles',
+        'Integrating frontend UIs with backend REST APIs via Axios, resolving UI bugs across browsers, and collaborating with Git and GitHub.',
+      icon: 'Layers',
     },
   },
 

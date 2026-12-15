@@ -1,3 +1,4 @@
+import { ExternalLink } from 'lucide-react'
 import { asArray, text } from '../../lib/site'
 import { Reveal } from '../ui'
 import { SectionHeader } from './shared'
@@ -45,6 +46,16 @@ export default function Timeline({ site }) {
                   <h4>{item.title}</h4>
                   <span className="org">{item.data.institution || item.data.issuer}</span>
                   {item.data.description && <p>{item.data.description}</p>}
+                  {item.data.credentialUrl && (
+                    <a
+                      href={item.data.credentialUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="tl-link"
+                    >
+                      {text(site, 'viewCredentialLabel', 'View credential')} <ExternalLink size={12} />
+                    </a>
+                  )}
                 </div>
               ))}
             </div>

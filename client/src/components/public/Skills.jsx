@@ -1,4 +1,4 @@
-import { Cloud, Code2, Cpu, Database, Flame, Layers, Radio, Server, ShieldCheck, Terminal, Wrench } from 'lucide-react'
+import { Box, Cloud, Code2, Cpu, Database, Flame, Layers, Package, Radio, Send, Server, ShieldCheck, Wrench } from 'lucide-react'
 import { asArray } from '../../lib/site'
 import { Reveal, StaggerGroup, StaggerItem } from '../ui'
 import { SectionHeader } from './shared'
@@ -109,7 +109,7 @@ function RedisSvg() {
   )
 }
 
-const TOOL_KEYWORDS = ['git', 'github', 'vercel', 'render', 'gemini', 'openai', 'chatgpt', 'cloudinary', 'razorpay', 'resend', 'nodemailer', 'figma', 'canva', 'vscode']
+const TOOL_KEYWORDS = ['git', 'github', 'vercel', 'render', 'gemini', 'openai', 'chatgpt', 'cloudinary', 'razorpay', 'resend', 'nodemailer', 'figma', 'canva', 'vscode', 'vs code', 'postman', 'parcel', 'vite']
 
 function isToolItem(name) {
   const lower = name.toLowerCase()
@@ -134,19 +134,23 @@ function renderTechVisual(rawName) {
   if (n.includes('python')) return <img className="skill-image" src={SKILL_SVG.python.src} alt={rawName} />
   if (n.includes('gemini')) return <img className="skill-image" src={SKILL_SVG.gemini.src} alt={rawName} />
   if (n.includes('openai') || n.includes('chatgpt')) return <img className="skill-image" src={SKILL_SVG.openai.src} alt={rawName} />
-  if (n.includes('github') || n.includes('git')) return <img className="skill-image" src={SKILL_SVG.github.src} alt={rawName} />
-  if (n.includes('vscode')) return <img className="skill-image" src={SKILL_SVG.vscode.src} alt={rawName} />
+  if (n.includes('github')) return <img className="skill-image" src={SKILL_SVG.github.src} alt={rawName} />
+  if (n === 'git' || n.includes('git ')) return <img className="skill-image" src={SKILL_SVG.git.src} alt={rawName} />
+  if (n.includes('vscode') || n.includes('vs code')) return <img className="skill-image" src={SKILL_SVG.vscode.src} alt={rawName} />
   if (n.includes('figma')) return <img className="skill-image" src={SKILL_SVG.figma.src} alt={rawName} />
   if (n.includes('canva')) return <img className="skill-image" src={SKILL_SVG.canva.src} alt={rawName} />
+  if (n.includes('postman')) return <Send size={40} color="#ff6c37" />
+  if (n.includes('parcel')) return <Package size={40} color="#e6a15c" />
   if (n.includes('firebase')) return <Flame size={42} color="#f59e0b" />
   if (n.includes('socket') || n.includes('webrtc')) return <Radio size={42} color="#12c2e9" />
   if (n.includes('jwt') || n.includes('bcrypt') || n.includes('zod')) return <ShieldCheck size={42} color="#e64157" />
   if (n.includes('sql')) return <Database size={42} color="#415de6" />
   if (n.includes('cloud') || n.includes('render')) return <Cloud size={42} color="#12c2e9" />
-  if (n.includes('api') || n.includes('rest')) return <Server size={42} color="#c471ed" />
+  if (n.includes('api') || n.includes('rest') || n.includes('middleware')) return <Server size={42} color="#c471ed" />
   if (n.includes('asp.net')) return <Cpu size={42} color="#850dd5" />
   if (n.includes('framer') || n.includes('router')) return <Layers size={42} color="#e64157" />
   if (n.includes('razorpay') || n.includes('resend') || n.includes('nodemailer')) return <Wrench size={40} color="#415de6" />
+  if (n.includes('npm')) return <Box size={40} color="#cb3837" />
   return <Code2 size={42} color="#415de6" />
 }
 

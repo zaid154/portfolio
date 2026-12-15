@@ -4,21 +4,21 @@ import { SectionHeader } from './shared'
 
 const DEFAULT_CARDS = [
   {
-    title: 'Performance & Scaling',
+    title: 'Responsive Frontend Engineering',
     description:
-      'Decreased database load by 60% and API latency by 45% using Redis caching, indexed MongoDB schemas, and modular REST services.',
-    icon: Zap,
-  },
-  {
-    title: 'Full-Stack Developing',
-    description:
-      'Architecting end-to-end web products with React 19, Node.js, Express, and MongoDB — from clean API design and JWT/RBAC to responsive UIs.',
+      'Building responsive web interfaces and reusable components with React.js, Redux Toolkit, React Router, Tailwind CSS, and modern JavaScript (ES6+).',
     icon: Code2,
   },
   {
-    title: 'Real-Time & AI Systems',
+    title: 'REST APIs, Auth & Payments',
     description:
-      'Engineering WebRTC audio/video calling, Socket.io live events, adaptive HLS streaming, and Google Gemini AI integrations.',
+      'Designing structured Node.js & Express.js backend APIs with MongoDB/Mongoose, JWT authentication, validation middleware, and Razorpay integration.',
+    icon: Server,
+  },
+  {
+    title: 'Full-Stack MERN Products',
+    description:
+      'Developing and deploying complete MERN applications with admin dashboards, persistent state management, and Google Gemini AI integrations.',
     icon: Sparkles,
   },
 ]
