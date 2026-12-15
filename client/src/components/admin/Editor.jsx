@@ -3,6 +3,7 @@ import { toast } from 'react-hot-toast'
 import { FileStack, Plus, Info, ExternalLink, Copy, Trash2, Save, Upload, Sparkles, X } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
 import { contentTypes } from '../../lib/contentTypes'
+import { initials } from '../../lib/site'
 import { sanitizeHref, sanitizeImageSrc } from '../../lib/url'
 import { TYPE_ICONS, TYPE_TO_ANCHOR, FIELD_META, MULTILINE, UPLOADABLE, IMAGE_FIELDS } from './constants'
 
@@ -246,7 +247,7 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
     const uploadId = `upload-${typeKey}-${field}`
     const placeholder = meta.placeholder || meta.hint || ''
     const previewInitials = isTestimonial
-      ? String(draft.data?.name || draft.title || '?').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+      ? initials(draft.data?.name || draft.title || '?')
       : ''
 
     return (

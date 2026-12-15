@@ -144,11 +144,11 @@ export function Reveal({ children, delay = 0, y = 16, className, as = 'div' }) {
 }
 
 /* Staggered container + item helpers */
-export const stagger = {
+const stagger = {
   hidden: {},
   show: { transition: { staggerChildren: 0.09 } },
 }
-export const fadeUp = {
+const fadeUp = {
   hidden: { opacity: 0, y: 24 },
   show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.2, 0.8, 0.2, 1] } },
 }
@@ -239,19 +239,5 @@ export function NaukriIcon({ size = 14 }) {
       <circle cx="12" cy="7" r="4" />
       <path d="M6 21v-2a6 6 0 0 1 12 0v2" />
     </svg>
-  )
-}
-
-/* Infinite marquee of tech words */
-export function Marquee({ items }) {
-  const loop = [...items, ...items]
-  return (
-    <div className="marquee">
-      <div className="marquee-track">
-        {loop.map((item, i) => (
-          <span key={i}>{item}</span>
-        ))}
-      </div>
-    </div>
   )
 }

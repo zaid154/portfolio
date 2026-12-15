@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { LogIn, Menu, MoonStar, Sun, X } from 'lucide-react'
-import { text } from '../../lib/site'
+import { NAV, NAV_IDS, text } from '../../lib/site'
 import { useScrollSpy } from '../../lib/hooks'
-import { NAV, NAV_IDS } from './shared'
 
 export default function Navbar({ site, settings, theme, toggleTheme }) {
   const [open, setOpen] = useState(false)

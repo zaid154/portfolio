@@ -1,5 +1,3 @@
-/* eslint-disable react-refresh/only-export-components -- `cld` is a pure URL helper that ships with this component */
-
 // Image delivery for CMS-supplied URLs.
 //
 // The CMS stores whatever the admin pasted. In practice that is one of:
@@ -39,7 +37,7 @@ const hasTransformSegment = (segment) =>
  * delivery URL. Returns anything else — non-Cloudinary hosts, URLs that already
  * carry a transformation, empty/malformed values — exactly as given. Never throws.
  */
-export function cld(url, opts = {}) {
+function cld(url, opts = {}) {
   if (!url || typeof url !== 'string') return url
   try {
     const match = CLOUDINARY_RE.exec(url.trim())

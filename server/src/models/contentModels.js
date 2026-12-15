@@ -16,7 +16,7 @@ import slugify from 'slugify'
  */
 
 // One collection each — these hold lists that keep growing.
-export const STANDALONE_COLLECTIONS = {
+const STANDALONE_COLLECTIONS = {
   project: 'projects',
   skill: 'skills',
   stat: 'stats',
@@ -93,7 +93,7 @@ export function isKnownType(type) {
   return ALL_TYPES.includes(type)
 }
 
-export function isShared(type) {
+function isShared(type) {
   return SHARED_TYPES.includes(type)
 }
 

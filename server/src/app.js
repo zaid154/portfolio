@@ -4,9 +4,8 @@ import fs from 'fs'
 import { fileURLToPath } from 'url'
 import cors from 'cors'
 import helmet from 'helmet'
-import rateLimit from 'express-rate-limit'
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit'
 import compression from 'compression'
-import cookieParser from 'cookie-parser'
 import morgan from 'morgan'
 import { env } from './config/env.js'
 import { hasEverConnected } from './config/db.js'
@@ -108,7 +107,6 @@ app.use(['/api/auth', '/api/public'], express.json({ limit: '32kb' }))
 app.use(express.json({ limit: '256kb' }))
 app.use(express.urlencoded({ extended: true, limit: '32kb' }))
 app.use(sanitize)
-app.use(cookieParser())
 
 // Tighter limits on abuse-prone endpoints (brute-force, password rotation, uploads, spam).
 const strict = (limit, windowMs, message, extra = {}) =>
@@ -124,7 +122,8 @@ app.use(
   '/api/auth/login',
   strict(10, 15 * 60 * 1000, 'Too many login attempts. Please try again later.', {
     skipSuccessfulRequests: true,
-    keyGenerator: (req) => `${req.ip}:${String(req.body?.email || '').trim().toLowerCase().slice(0, 120)}`,
+    keyGenerator: (req) =>
+      `${ipKeyGenerator(req.ip || '127.0.0.1')}:${String(req.body?.email || '').trim().toLowerCase().slice(0, 120)}`,
   })
 )
 app.use('/api/auth/password', strict(10, 60 * 60 * 1000, 'Too many password change attempts. Please try again later.'))

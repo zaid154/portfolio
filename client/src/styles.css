@@ -1360,8 +1360,7 @@ a.vj-contact-chip:hover {
 .editor select,
 .editor textarea,
 .grid2 input,
-.grid2 select,
-.msg-actions select {
+.grid2 select {
   width: 100%;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
@@ -1383,8 +1382,7 @@ a.vj-contact-chip:hover {
 :root[data-theme='light'] .editor select,
 :root[data-theme='light'] .editor textarea,
 :root[data-theme='light'] .grid2 input,
-:root[data-theme='light'] .grid2 select,
-:root[data-theme='light'] .msg-actions select {
+:root[data-theme='light'] .grid2 select {
   background-color: rgba(255, 255, 255, 0.58);
 }
 .field input:focus, .field textarea:focus, .field select:focus,
@@ -1608,7 +1606,6 @@ a.vj-contact-chip:hover {
 .astat strong { font-family: var(--font-display); font-size: 1.8rem; display: block; color: var(--text); }
 .astat span { color: var(--muted); font-size: 0.85rem; }
 
-.side-label { font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.16em; color: var(--muted); padding: 4px 10px 10px; }
 .admin-nav button svg { color: var(--muted); transition: color 0.2s; flex: none; }
 .admin-nav button.active svg, .admin-nav button:hover svg { color: var(--primary-color); }
 
@@ -1814,11 +1811,10 @@ a.vj-contact-chip:hover {
 .badge.new { color: var(--success); border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1); }
 
 .editor textarea { min-height: 104px; resize: vertical; }
-.editor select, .grid2 select, .msg-actions select {
+.editor select, .grid2 select {
   cursor: pointer;
 }
 .editor input[type=file] { padding: 6px; font-size: 0.82rem; }
-.field-thumb { display: block; margin-top: 10px; max-height: 130px; width: auto; max-width: 100%; border-radius: 12px; border: 1px solid rgba(144, 81, 227, 0.3); object-fit: cover; }
 
 .admin-nav button:focus-visible, .row:focus-within, .icon-danger:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
 .icon-danger:hover { background: rgba(255, 90, 103, 0.16); border-color: var(--danger); }

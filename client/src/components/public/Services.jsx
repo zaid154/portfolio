@@ -1,7 +1,9 @@
-import { Layers } from 'lucide-react'
+import { Layers, MonitorSmartphone, Server, LayoutDashboard, Code2, Sparkles, Rocket, Zap, Radio } from 'lucide-react'
 import { text } from '../../lib/site'
 import { Reveal, StaggerGroup, StaggerItem } from '../ui'
-import { Heading, SERVICE_ICONS } from './shared'
+import { Heading } from './shared'
+
+const SERVICE_ICONS = { Layers, MonitorSmartphone, Server, LayoutDashboard, Code2, Code: Code2, Sparkles, Rocket, Zap, Radio }
 
 export default function Services({ site }) {
   const services = site.service || []

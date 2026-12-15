@@ -317,19 +317,6 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 600; line-
   border-radius: 999px;
 }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text);
-  font-size: 0.74rem;
-  white-space: nowrap;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
@@ -340,5 +327,5 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 600; line-
     scroll-behavior: auto !important;
   }
   html { scroll-behavior: auto; }
-  .marquee-track, .scroll-progress { will-change: auto !important; }
+  .scroll-progress { will-change: auto !important; }
 }

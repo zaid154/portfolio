@@ -23,7 +23,7 @@ import crypto from 'crypto'
  */
 
 // How long a built payload is served before it is rebuilt from MongoDB.
-export const SITE_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
+const SITE_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
 
 // { site, json, etag, builtAt } — the last successfully built payload.
 let cached = null

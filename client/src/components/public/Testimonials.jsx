@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react'
-import { text } from '../../lib/site'
+import { initials, text } from '../../lib/site'
 import { sanitizeHref } from '../../lib/url'
 import { GithubIcon, LinkedinIcon, NaukriIcon, Reveal } from '../ui'
 import Img from '../Img'
-import { initials, SectionHeader } from './shared'
+import { SectionHeader } from './shared'
 
 function useVisibleCards() {
   const getCount = () => {

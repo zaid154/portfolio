@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
 import { contentTypes } from '../../lib/contentTypes'
+import { initials } from '../../lib/site'
 import { TOKEN_KEY, TYPE_ICONS, rowThumb } from './constants'
 import Overview from './Overview'
 import Editor from './Editor'
@@ -221,9 +222,7 @@ export default function Dashboard({ theme, toggleTheme }) {
                 const img = rowThumb(item)
                 const isDraft = item.status !== 'published'
                 const isTst = item.type === 'testimonial'
-                const rowInitials = isTst
-                  ? String(item.data?.name || item.title || '?').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
-                  : ''
+                const rowInitials = isTst ? initials(item.data?.name || item.title || '?') : ''
                 return (
                   <div key={item._id} className={`${editing?._id === item._id ? 'row active' : 'row'} ${isDraft ? 'row-hidden' : ''}`}>
                     <button className="row-main" onClick={() => selectEntry(item)}>

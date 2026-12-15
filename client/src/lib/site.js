@@ -20,3 +20,24 @@ export const asArray = (value) =>
         .split(',')
         .map((item) => item.trim())
         .filter(Boolean)
+
+export const initials = (name = '') =>
+  String(name || '')
+    .split(' ')
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+
+// Nav section anchors match the exact section order on the public page.
+export const NAV = [
+  { id: 'home', key: 'navHome', label: 'Home' },
+  { id: 'about', key: 'navAbout', label: 'About' },
+  { id: 'skills', key: 'navSkills', label: 'Skills' },
+  { id: 'experience', key: 'navExperience', label: 'Experience' },
+  { id: 'work', key: 'navWork', label: 'Projects' },
+  { id: 'contact', key: 'navContact', label: 'Contact' },
+]
+
+export const NAV_IDS = NAV.map((n) => n.id)

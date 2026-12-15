@@ -10,7 +10,7 @@ cloudinary.config({
   api_secret: env.cloudinary.apiSecret,
 })
 
-export const IMAGE_MIME_TYPES = new Set([
+const IMAGE_MIME_TYPES = new Set([
   'image/jpeg',
   'image/jpg',
   'image/png',
@@ -18,7 +18,7 @@ export const IMAGE_MIME_TYPES = new Set([
   'image/gif',
 ])
 
-export const DOC_MIME_TYPES = new Set([
+const DOC_MIME_TYPES = new Set([
   'application/pdf',
   'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

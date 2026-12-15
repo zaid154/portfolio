@@ -1,7 +1,7 @@
 import {
   Mail, Search, Home, User, Code2, FolderGit2, Briefcase,
   GraduationCap, Award, PenLine, LayoutGrid, Quote, FileText, Share2, Settings, Type,
-  BarChart3, FileStack,
+  BarChart3,
 } from 'lucide-react'
 
 export const TOKEN_KEY = 'portfolio_admin_token'
