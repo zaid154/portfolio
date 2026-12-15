@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { ArrowUpRight, Download, Mail, Sparkles } from 'lucide-react'
 import { asArray, first } from '../../lib/site'
 import Img from '../Img'
-import { GithubIcon, LinkedinIcon } from '../ui'
+import { GithubIcon, InstagramIcon, LinkedinIcon } from '../ui'
 
 export default function Hero({ site }) {
   const hero = first(site, 'hero')
@@ -10,9 +10,11 @@ export default function Hero({ site }) {
   const socials = site.socialLink || []
   const roleLabel = asArray(hero.data.roles)[0] || hero.data.badge || 'Full-Stack Software Engineer'
 
-  const socialIcon = (p) => {
-    if (p === 'GitHub') return <GithubIcon size={18} />
-    if (p === 'LinkedIn') return <LinkedinIcon size={18} />
+  const socialIcon = (p = '') => {
+    const key = p.toLowerCase()
+    if (key.includes('github')) return <GithubIcon size={18} />
+    if (key.includes('linkedin')) return <LinkedinIcon size={18} />
+    if (key.includes('instagram')) return <InstagramIcon size={18} />
     return <Mail size={18} />
   }
 
@@ -26,7 +28,7 @@ export default function Hero({ site }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
           >
-            <span className="vj-greeting">Namasté, I&apos;m</span>
+            <span className="vj-greeting">{hero.data.greeting || "Hello, I'm"}</span>
             <h1 className="vj-hero-name">{hero.title || 'Mohd Zaid'}</h1>
 
             <div className="vj-badge-wrap">

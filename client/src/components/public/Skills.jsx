@@ -126,7 +126,28 @@ function renderTechVisual(rawName) {
   if (n.includes('vercel')) return <VercelSvg />
   if (n.includes('html')) return <img className="skill-image" src={SKILL_SVG.html.src} alt={rawName} />
   if (n.includes('css')) return <img className="skill-image" src={SKILL_SVG.css.src} alt={rawName} />
-  if (n.includes('javascript') || n === 'js') return <img className="skill-image" src={SKILL_SVG.javascript.src} alt={rawName} />
+  if (n.includes('javascript') || n === 'js') {
+    return (
+      <span
+        style={{
+          display: 'inline-grid',
+          placeItems: 'center',
+          width: 46,
+          height: 46,
+          borderRadius: 6,
+          background: '#111827',
+          overflow: 'hidden',
+        }}
+      >
+        <img
+          className="skill-image"
+          style={{ width: '100%', height: '100%', padding: 0, transform: 'scale(1.04)' }}
+          src={SKILL_SVG.javascript.src}
+          alt={rawName}
+        />
+      </span>
+    )
+  }
   if (n.includes('node')) return <img className="skill-image" src={SKILL_SVG.nodejs.src} alt={rawName} />
   if (n.includes('express')) return <img className="skill-image invert-dark" src={SKILL_SVG.express.src} alt={rawName} />
   if (n.includes('mongo')) return <img className="skill-image" src={SKILL_SVG.mongodb.src} alt={rawName} />
@@ -160,8 +181,8 @@ export default function Skills({ site }) {
 
   const coreSkills = allItems.filter((item) => !isToolItem(item))
   const toolItems = allItems.filter((item) => isToolItem(item))
-  // Include VSCode & Git so the Tools row mirrors the reference completeness if omitted in CMS
-  if (!toolItems.some((t) => t.toLowerCase().includes('vscode'))) toolItems.push('VSCode')
+  // Include VS Code so the Tools row mirrors the reference completeness if omitted in CMS
+  if (!toolItems.some((t) => t.toLowerCase().replace(/\s+/g, '').includes('vscode'))) toolItems.push('VS Code')
 
   return (
     <>

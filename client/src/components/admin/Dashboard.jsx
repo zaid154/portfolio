@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
 import {
-  LayoutDashboard, LogOut, Mail, Menu, Plus, Search, Trash2, X,
-  FileStack, Info, Sun, Moon, ChevronUp, ChevronDown, Eye, EyeOff, UserCog,
+  LayoutDashboard, LogOut, Mail, Menu, Plus, Search, X,
+  FileStack, Info, Sun, MoonStar, ChevronUp, ChevronDown, Eye, EyeOff, UserCog, ArrowUpRight,
 } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
 import { contentTypes } from '../../lib/contentTypes'
@@ -109,10 +109,17 @@ export default function Dashboard({ theme, toggleTheme }) {
   }
 
   return (
-    <div className="admin">
+    <div className="admin grid-bg">
       {sideOpen && <div className="side-overlay" onClick={() => setSideOpen(false)} />}
       <aside className={sideOpen ? 'admin-side open' : 'admin-side'}>
-        <div className="brand"><span className="logo"><img src="/favicon.png" alt="MZ" /></span>Portfolio CMS</div>
+        <div className="admin-brand-wrap">
+          <Link to="/" className="vj-brand">
+            <span>&lt;</span>
+            <span className="logo-name">Mohd Zaid</span>
+            <span>/&gt;</span>
+          </Link>
+          <span className="theme-button admin-cms-tag"><span className="theme-text">CMS</span></span>
+        </div>
         <button className="icon-btn side-close" onClick={() => setSideOpen(false)} aria-label="Close menu"><X size={18} /></button>
         <nav className="admin-nav">
           <button className={view === 'overview' ? 'active' : ''} onClick={() => goView('overview')}>
@@ -150,15 +157,23 @@ export default function Dashboard({ theme, toggleTheme }) {
         <div className="admin-top">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <button className="icon-btn side-close" style={{ position: 'static' }} onClick={() => setSideOpen(true)} aria-label="Open menu"><Menu size={20} /></button>
-            <div><span className="eyebrow">{view === 'overview' ? 'Dashboard' : view === 'messages' ? 'Inbox' : view === 'account' ? 'Account' : 'Content'}</span><h1>{view === 'overview' ? 'Welcome back' : view === 'messages' ? 'Contact messages' : view === 'account' ? 'Account settings' : (active?.label || 'Content')}</h1></div>
+            <div>
+              <span className="theme-button admin-eyebrow"><span className="theme-text">{view === 'overview' ? 'Dashboard' : view === 'messages' ? 'Inbox' : view === 'account' ? 'Account' : 'Content'}</span></span>
+              <h1>{view === 'overview' ? 'Welcome back' : view === 'messages' ? 'Contact messages' : view === 'account' ? 'Account settings' : (active?.label || 'Content')}</h1>
+            </div>
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             {toggleTheme && (
-              <button className="icon-btn" onClick={toggleTheme} aria-label="Toggle theme">
-                {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+              <button
+                className="icon-btn"
+                onClick={toggleTheme}
+                aria-label="Toggle theme"
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {theme === 'dark' ? <Sun size={18} /> : <MoonStar size={18} />}
               </button>
             )}
-            <Link className="btn ghost compact" to="/">View Site</Link>
+            <Link className="btn ghost compact" to="/">View Site <ArrowUpRight size={14} /></Link>
           </div>
         </div>
 

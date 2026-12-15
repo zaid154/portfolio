@@ -5,9 +5,15 @@ import { SectionHeader } from './shared'
 
 export default function Timeline({ site }) {
   const exp = site.experience || []
-  const edu = [...(site.education || []), ...(site.certificate || [])]
+  const edu = site.education || []
+  const certs = site.certificate || []
 
-  if (!exp.length && !edu.length) return null
+  const rawEduTitle = text(site, 'educationColTitle') || 'Education'
+  const eduTitle = certs.length > 0
+    ? rawEduTitle.replace(/\s*&\s*Certifications/i, '').trim() || 'Education'
+    : rawEduTitle
+
+  if (!exp.length && !edu.length && !certs.length) return null
 
   return (
     <section id="experience" className="section">
@@ -37,30 +43,52 @@ export default function Timeline({ site }) {
             </div>
           </Reveal>
 
-          <Reveal className="vj-timeline-card glass" delay={0.08}>
-            <h3 className="col-title">{text(site, 'educationColTitle') || 'Education & Certifications'}</h3>
-            <div className="timeline">
-              {edu.map((item) => (
-                <div className="timeline-item" key={item._id}>
-                  <span className="period">{item.data.period || item.data.date}</span>
-                  <h4>{item.title}</h4>
-                  <span className="org">{item.data.institution || item.data.issuer}</span>
-                  {item.data.description && <p>{item.data.description}</p>}
-                  {item.data.credentialUrl && (
-                    <a
-                      href={item.data.credentialUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="tl-link"
-                    >
-                      {text(site, 'viewCredentialLabel', 'View credential')} <ExternalLink size={12} />
-                    </a>
-                  )}
+          {edu.length > 0 && (
+            <Reveal className="vj-timeline-card glass" delay={0.08}>
+              <h3 className="col-title">{eduTitle}</h3>
+              <div className="timeline">
+                {edu.map((item) => (
+                  <div className="timeline-item compact" key={item._id}>
+                    <span className="period">{item.data.period}</span>
+                    <h4>{item.title}</h4>
+                    <span className="org">{item.data.institution}</span>
+                    {item.data.description && <p>{item.data.description}</p>}
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+          )}
+        </div>
+
+        {certs.length > 0 && (
+          <Reveal className="vj-timeline-card glass vj-certs-card" delay={0.12}>
+            <h3 className="col-title">Certifications</h3>
+            <div className="vj-certs-grid">
+              {certs.map((c) => (
+                <div className="vj-cert-pill" key={c._id}>
+                  <div className="vj-cert-head">
+                    <span className="vj-cert-title">{c.title}</span>
+                    {c.data.credentialUrl && (
+                      <a
+                        href={c.data.credentialUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="vj-cert-link"
+                        aria-label={`View ${c.title} credential`}
+                        title={text(site, 'viewCredentialLabel', 'View credential')}
+                      >
+                        <ExternalLink size={13} />
+                      </a>
+                    )}
+                  </div>
+                  <span className="vj-cert-meta">
+                    {c.data.issuer} · {c.data.date}
+                  </span>
                 </div>
               ))}
             </div>
           </Reveal>
-        </div>
+        )}
       </div>
     </section>
   )

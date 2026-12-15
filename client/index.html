@@ -56,8 +56,10 @@
         try {
           var t = window.localStorage.getItem('portfolio_theme') || 'dark'
           document.documentElement.dataset.theme = t
-          document.body.dataset.bsTheme = t
-          if (t === 'dark') document.body.classList.add('dark')
+          if (document.body) {
+            document.body.dataset.bsTheme = t
+            if (t === 'dark') document.body.classList.add('dark')
+          }
         } catch (e) {}
       })()
     </script>

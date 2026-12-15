@@ -64,7 +64,7 @@ export const FIELD_META = {
   phone: { label: 'Phone' },
   location: { label: 'Location' },
   url: { label: 'File / link', hint: 'Upload a PDF or paste a link' },
-  platform: { label: 'Platform', hint: 'GitHub, LinkedIn or Email' },
+  platform: { label: 'Platform', hint: 'GitHub, LinkedIn, Instagram or Email' },
   title: { label: 'Title' },
   keywords: { label: 'Keywords', hint: 'Comma separated' },
   siteName: { label: 'Site / brand name' },

@@ -3,13 +3,22 @@ import { toast } from 'react-hot-toast'
 import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
 import { first, text } from '../../lib/site'
-import { Reveal } from '../ui'
+import { GithubIcon, InstagramIcon, LinkedinIcon, Reveal } from '../ui'
 import { SectionHeader } from './shared'
 
 export default function Contact({ site }) {
   const contact = first(site, 'contactInfo').data
+  const socials = (site.socialLink || []).filter((s) => s.data?.url && !s.data.url.startsWith('mailto:'))
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' })
   const [sending, setSending] = useState(false)
+
+  const socialIcon = (p = '') => {
+    const key = p.toLowerCase()
+    if (key.includes('github')) return <GithubIcon size={14} />
+    if (key.includes('linkedin')) return <LinkedinIcon size={14} />
+    if (key.includes('instagram')) return <InstagramIcon size={14} />
+    return <ArrowUpRight size={14} />
+  }
 
   async function submit(e) {
     e.preventDefault()
@@ -42,7 +51,7 @@ export default function Contact({ site }) {
 
         <Reveal delay={0.08}>
           <div className="vj-contact-wrap">
-            {(contact.email || contact.phone || contact.location) && (
+            {(contact.email || contact.phone || contact.location || socials.length > 0) && (
               <div className="vj-contact-chips">
                 {contact.email && (
                   <a href={`mailto:${contact.email}`} className="vj-contact-chip">
@@ -59,6 +68,17 @@ export default function Contact({ site }) {
                     <MapPin size={14} /> {contact.location}
                   </span>
                 )}
+                {socials.map((s) => (
+                  <a
+                    key={s._id}
+                    href={s.data.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="vj-contact-chip"
+                  >
+                    {socialIcon(s.data.platform)} {s.data.platform || s.title}
+                  </a>
+                ))}
               </div>
             )}
 

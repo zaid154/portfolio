@@ -55,11 +55,12 @@ export default function Navbar({ site, settings, theme, toggleTheme }) {
 
             <Link
               to="/admin"
-              className="vj-theme-btn vj-admin-icon"
-              aria-label="Admin dashboard"
+              className="vj-login-btn"
+              aria-label="Admin login"
               title="Admin login"
             >
-              <LogIn size={16} />
+              <LogIn size={14} />
+              <span>Login</span>
             </Link>
 
             <button
@@ -118,7 +119,10 @@ export default function Navbar({ site, settings, theme, toggleTheme }) {
                 ))}
                 <li>
                   <Link to="/admin" className="nav-link" onClick={() => setOpen(false)}>
-                    {text(site, 'navAdmin', 'Admin')}
+                    {(() => {
+                      const label = text(site, 'navAdmin', 'Admin Login')
+                      return label === 'Admin' ? 'Admin Login' : label
+                    })()}
                   </Link>
                 </li>
               </ul>

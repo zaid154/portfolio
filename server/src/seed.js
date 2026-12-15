@@ -633,7 +633,8 @@ const items = [
   // ── Social links ─────────────────────────────────────────────────────────────
   { type: 'socialLink', title: 'GitHub', order: 1, data: { platform: 'GitHub', url: 'https://github.com/zaid154' } },
   { type: 'socialLink', title: 'LinkedIn', order: 2, data: { platform: 'LinkedIn', url: 'https://www.linkedin.com/in/mohd-zaid-794090231/' } },
-  { type: 'socialLink', title: 'Email', order: 3, data: { platform: 'Email', url: 'mailto:zaidm1323@gmail.com' } },
+  { type: 'socialLink', title: 'Instagram', order: 3, data: { platform: 'Instagram', url: 'https://www.instagram.com/zaidsiddiqui299/' } },
+  { type: 'socialLink', title: 'Email', order: 4, data: { platform: 'Email', url: 'mailto:zaidm1323@gmail.com' } },
 
   // ── SEO ──────────────────────────────────────────────────────────────────────
   {

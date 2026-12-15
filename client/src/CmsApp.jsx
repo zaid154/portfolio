@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useSite, useTheme } from './lib/hooks'
 import { ScrollProgress, Preloader, BackToTop, ErrorBoundary } from './components/ui'
 import PublicSite from './components/PublicSite'
@@ -32,6 +32,17 @@ function useAfterFirstPaint() {
   return painted
 }
 
+function PublicChrome() {
+  const { pathname } = useLocation()
+  if (pathname !== '/') return null
+  return (
+    <>
+      <ScrollProgress />
+      <BackToTop />
+    </>
+  )
+}
+
 export default function CmsApp() {
   const { theme, toggle } = useTheme()
   const { site, loading, syncing } = useSite()
@@ -40,7 +51,7 @@ export default function CmsApp() {
   return (
     <BrowserRouter>
       <Preloader mark={site?.siteSetting?.[0]?.data?.logoText || 'MZ'} ready={!loading} />
-      {painted && <ScrollProgress />}
+      {painted && <PublicChrome />}
       {/* Scoped boundary, not the app-level one: this chunk is fetched at runtime,
           so a flaky network or a mid-session deploy can make it reject. Unguarded
           that would tear down the whole root — the toast host is the least
@@ -70,18 +81,20 @@ export default function CmsApp() {
           </Routes>
         </Suspense>
       </ErrorBoundary>
-      {painted && <BackToTop />}
     </BrowserRouter>
   )
 }
 
 function NotFound() {
   return (
-    <div className="notfound">
-      <span className="nf-code gradient-text">404</span>
-      <h1>Page not found</h1>
-      <p>The page you’re looking for doesn’t exist or has moved.</p>
-      <a className="btn primary" href="/">Back home</a>
+    <div className="notfound grid-bg">
+      <div className="auth-card glass nf-card">
+        <span className="theme-button"><span className="theme-text">404 · Not Found</span></span>
+        <span className="nf-code gradient-text">404</span>
+        <h1>Page not found</h1>
+        <p>The page you’re looking for doesn’t exist or has moved.</p>
+        <a className="btn primary" href="/">Back home</a>
+      </div>
     </div>
   )
 }
