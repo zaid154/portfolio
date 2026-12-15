@@ -21,7 +21,7 @@ export default function Modal({ item, onClose }) {
       {item && (
         <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
           <motion.div
-            className="modal"
+            className="modal glass"
             style={{ position: 'relative' }}
             initial={{ opacity: 0, y: 30, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

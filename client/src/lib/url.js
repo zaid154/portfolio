@@ -38,3 +38,24 @@ export function sanitizeHref(raw, { allowRelative = true, allowMailto = true } =
 export function sanitizeImageSrc(raw) {
   return sanitizeHref(raw, { allowRelative: true, allowMailto: false })
 }
+
+export function detectProfilePlatform(raw = '') {
+  const clean = sanitizeHref(raw, { allowRelative: false, allowMailto: false })
+  if (!clean) return null
+  try {
+    const host = new URL(clean).hostname.toLowerCase().replace(/^www\./, '')
+    if (host === 'github.com' || host.endsWith('.github.com')) return { key: 'github', label: 'GitHub' }
+    if (host === 'linkedin.com' || host.endsWith('.linkedin.com')) return { key: 'linkedin', label: 'LinkedIn' }
+    if (host === 'naukri.com' || host.endsWith('.naukri.com')) return { key: 'naukri', label: 'Naukri' }
+    if (host === 'instagram.com' || host.endsWith('.instagram.com')) return { key: 'instagram', label: 'Instagram' }
+    if (host === 'facebook.com' || host.endsWith('.facebook.com') || host === 'fb.com') {
+      return { key: 'facebook', label: 'Facebook' }
+    }
+    if (host === 'x.com' || host === 'twitter.com' || host.endsWith('.twitter.com')) {
+      return { key: 'x', label: 'X' }
+    }
+    return { key: 'website', label: 'Website' }
+  } catch {
+    return null
+  }
+}

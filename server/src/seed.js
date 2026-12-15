@@ -28,9 +28,8 @@ const admin = {
   password: process.env.ADMIN_PASSWORD || '',
 }
 
-// Cloudinary-hosted profile photo (folder: portfolio-cms).
-const PROFILE_IMAGE =
-  'https://res.cloudinary.com/uvxhwkuo/image/upload/v1783331204/portfolio-cms/profile'
+// GitHub profile photo — always resolves to the current avatar on github.com/zaid154.
+const PROFILE_IMAGE = 'https://github.com/zaid154.png'
 
 const items = [
   // ── Hero ───────────────────────────────────────────────────────────────────
@@ -45,7 +44,7 @@ const items = [
       headline: 'Full Stack Web Developer building reliable MERN applications.',
       roles: ['Full Stack Web Developer', 'MERN Stack Developer', 'React & Node.js Engineer'],
       description:
-        'Full Stack Web Developer with a BCA degree (73.14%, First Division) from IGNOU and 4 months of full-time internship experience at Humanoid Maker, building responsive React interfaces and integrating backend REST APIs. Independently developed and deployed 13+ full-stack MERN applications featuring JWT authentication, Redux state management, admin dashboards, and Razorpay payment integration.',
+        'Full Stack Web Developer with a BCA degree (73.14%, First Division) from IGNOU and 4 months of full-time internship experience at Humanoid Maker, building responsive React interfaces and integrating backend REST APIs. Independently developed and deployed 18+ full-stack MERN applications featuring JWT authentication, Redux state management, admin dashboards, and Razorpay payment integration.',
       primaryCta: 'View Selected Work',
       secondaryCta: 'Contact Me',
       floatOne: 'MERN Stack',
@@ -56,7 +55,7 @@ const items = [
 
   // ── Stats ────────────────────────────────────────────────────────────────────
   { type: 'stat', title: '73.14%', order: 1, data: { value: '73.14%', label: 'BCA Aggregate (First Division)' } },
-  { type: 'stat', title: '13+', order: 2, data: { value: '13+', label: 'MERN Web Apps Deployed' } },
+  { type: 'stat', title: '18+', order: 2, data: { value: '18+', label: 'MERN Apps Built' } },
   { type: 'stat', title: '4 Months', order: 3, data: { value: '4 Months', label: 'Full-Time Paid Internship' } },
   { type: 'stat', title: '7', order: 4, data: { value: '7', label: 'Verified Certifications' } },
 
@@ -67,7 +66,7 @@ const items = [
     order: 1,
     data: {
       summary:
-        "I'm Mohd Zaid, a Full Stack Web Developer based in New Delhi with a Bachelor of Computer Applications (BCA) degree from IGNOU (73.14%, First Division — 2048 / 2800 marks). I completed a 4-month full-time paid MERN Stack internship at Humanoid Maker (Apr–Aug 2026), contributing to both front-end and back-end development using React.js, Node.js, Express.js, Tailwind CSS, and MongoDB. I have independently built and deployed 13+ full-stack MERN applications including Food Ninja, NexaMart, MockMate AI, NoteGenie, and ATS Resume Builder with JWT authentication, Redux state management, admin dashboards, and Razorpay payments.",
+        "I'm Mohd Zaid, a Full Stack Web Developer based in New Delhi with a Bachelor of Computer Applications (BCA) degree from IGNOU (73.14%, First Division — 2048 / 2800 marks). I completed a 4-month full-time paid MERN Stack internship at Humanoid Maker (Apr–Aug 2026), contributing to both front-end and back-end development using React.js, Node.js, Express.js, Tailwind CSS, and MongoDB. I have independently built and deployed 18+ full-stack MERN applications including Food Ninja, NexaMart, InfinityHub, MockMate AI, NoteGenie, and ATS Resume Builder with JWT authentication, Redux state management, admin dashboards, and Razorpay payments.",
       highlights: [
         'Full-Stack MERN Development',
         'React.js & Redux Toolkit',
@@ -117,7 +116,7 @@ const items = [
     },
   },
 
-  // ── Projects ─────────────────────────────────────────────────────────────────
+  // ── Projects (18 MERN Full-Stack Showcase + Draft Archive) ───────────────────
   {
     type: 'project',
     title: 'Food Ninja',
@@ -125,7 +124,7 @@ const items = [
     featured: true,
     data: {
       description:
-        'Food Ordering Web Application — Developed a food ordering platform with 128 dishes across 11 categories, instant search, pure-veg filters, and pagination. Built persistent cart management with Redux Toolkit and localStorage, order status tracking (Placed, Preparing, Delivered), an admin menu dashboard, and printable receipts.',
+        'Food Ordering & Delivery Application — Developed a food ordering platform with 128 dishes across 11 categories, instant keyword search, pure-veg filter, Redux Toolkit cart, order status tracking (Placed, Preparing, Delivered), admin menu dashboard, and printable receipts.',
       image: '',
       stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB Atlas', 'Redux Toolkit', 'Tailwind CSS', 'Parcel'],
       liveUrl: 'https://foodninja-pro.vercel.app/',
@@ -139,7 +138,7 @@ const items = [
     featured: true,
     data: {
       description:
-        'Electronics E-Commerce Web Application — Built an electronics e-commerce platform with instant product search, category filtering, interactive cart, and user ratings. Implemented multi-step checkout with saved addresses, Razorpay payment gateway (UPI/Cards), Cash on Delivery, and an admin dashboard for managing products and orders.',
+        'Electronics E-Commerce Platform — Built an electronics storefront with 34 products, instant search, category filtering, multi-step checkout with saved addresses, dynamic coupon engine, Razorpay payments (UPI/Cards), Cash on Delivery, and courier tracking lifecycle.',
       image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345667/portfolio-cms/images/nexamart-65f846c4.png',
       stack: ['React 18', 'Vite', 'Node.js', 'Express.js', 'MongoDB Atlas', 'Tailwind CSS', 'Context API', 'Razorpay'],
       liveUrl: 'https://nexamart-pro.vercel.app/',
@@ -155,14 +154,28 @@ const items = [
   },
   {
     type: 'project',
-    title: 'MockMate AI',
+    title: 'InfinityHub',
     order: 3,
     featured: true,
     data: {
       description:
-        'Technical Interview Practice Platform — Built an interview practice platform across Frontend, Backend, Product, and Data tracks with voice dictation and code inputs. Implemented multi-factor rubric scoring for technical accuracy, trade-offs, and communication, along with PDF resume parsing, scorecard export, and question bookmarking.',
+        'Enterprise IT Hardware & Leasing Portal — Full-stack B2B IT procurement platform featuring commercial laptop rentals with dynamic duration discounts, live RFQ dispatches, a Google Gemini AI infrastructure advisor, Razorpay checkout, Brevo transactional emails, and multi-image Cloudinary uploads.',
       image: '',
-      stack: ['React 18', 'Vite', 'Node.js', 'Express.js', 'MongoDB Atlas', 'RESTful APIs', 'JWT', 'Tailwind CSS'],
+      stack: ['React 19', 'Tailwind CSS', 'Node.js', 'Express.js', 'MongoDB', 'Razorpay', 'Gemini AI', 'Brevo', 'Cloudinary'],
+      liveUrl: 'https://infinityhub-pro.vercel.app/',
+      githubUrl: 'https://github.com/zaid154/infinityhub',
+    },
+  },
+  {
+    type: 'project',
+    title: 'MockMate AI',
+    order: 4,
+    featured: true,
+    data: {
+      description:
+        'AI Technical Interview Practice Platform — Multi-career interview simulator across Software Engineering, Product, Data Analytics, Systems/Cloud, and Leadership tracks with STAR framework guidance, multi-factor rubric scoring, Gemini/OpenAI evaluation, and candidate scorecard PDF export.',
+      image: '',
+      stack: ['React 18', 'Vite', 'Node.js', 'Express.js', 'MongoDB Atlas', 'Gemini AI', 'OpenAI API', 'Tailwind CSS'],
       liveUrl: 'https://mockmate-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/Ai-Mock-Interview',
     },
@@ -170,13 +183,13 @@ const items = [
   {
     type: 'project',
     title: 'NoteGenie',
-    order: 4,
+    order: 5,
     featured: true,
     data: {
       description:
-        'AI Study Notes Marketplace — Architected digital study resource marketplace with protected PDF reader and Razorpay checkout. Integrated Gemini 2.5 AI for automated chapter summaries, interactive flashcards, and conceptual takeaways.',
+        'University Learning & Notes Store — Study marketplace supporting IGNOU & DU SOL curricula across 7 academic programs (BCA, MCA, BA, MBA) with semester-wise subjects, sample handbook PDFs, protected reader, Razorpay checkout, and Gemini AI chapter summaries.',
       image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1783331196/portfolio-cms/notegenie.png',
-      stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'JWT', 'Razorpay', 'Gemini AI', 'Resend', 'Vercel', 'Render'],
+      stack: ['React.js', 'Vite', 'Node.js', 'Express.js', 'MongoDB', 'JWT', 'Razorpay', 'Gemini AI', 'Vercel', 'Render'],
       liveUrl: 'https://notegenie-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/NoteGenie',
     },
@@ -184,13 +197,13 @@ const items = [
   {
     type: 'project',
     title: 'ATS Resume Builder and Analyzer',
-    order: 5,
+    order: 6,
     featured: true,
     data: {
       description:
-        'ATS Resume Engine & Vector PDF Generator — Created real-time ATS resume editor with scoring engine, customizable typography, and client-side vector PDF generation ensuring 100% lossless layout formatting across parsers.',
+        'AI Resume Builder & ATS Analyzer — Real-time resume builder with live formatting preview, ATS keyword matching score, transactional email notifications, and instant lossless vector PDF download.',
       image: '',
-      stack: ['React.js', 'Vite', 'Node.js', 'Express.js', 'MongoDB Atlas', 'Zod', 'Nodemailer', 'Tailwind CSS'],
+      stack: ['React 18', 'Vite', 'Tailwind CSS', 'Lucide', 'Node.js', 'Express.js', 'MongoDB Atlas', 'Nodemailer'],
       liveUrl: 'https://atsresume-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/ATS-Resume-Builder',
     },
@@ -198,13 +211,13 @@ const items = [
   {
     type: 'project',
     title: 'DevMeet',
-    order: 6,
-    featured: true,
+    order: 7,
+    featured: false,
     data: {
       description:
-        'Developer Networking & Real-Time Matchmaking — Full-stack networking platform featuring swipe-based matching, real-time Socket.io direct messaging, WebRTC 1-on-1 audio/video peer calling, tech-stack search filters, and admin moderation.',
+        'Developer Networking & Matchmaking Platform — Full-stack developer networking app featuring swipe-based matching, real-time Socket.io 1-on-1 chat, WebRTC audio/video calling, pre-seeded developer conversations, and profile filters.',
       image: '',
-      stack: ['React 19', 'Vite', 'Node.js', 'Express.js', 'Socket.io', 'WebRTC', 'MongoDB', 'Tailwind CSS'],
+      stack: ['React 18', 'Vite', 'Node.js', 'Express.js', 'Socket.io', 'WebRTC', 'MongoDB', 'Tailwind CSS'],
       liveUrl: 'https://devmeet-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/developer-meetups',
     },
@@ -212,13 +225,13 @@ const items = [
   {
     type: 'project',
     title: 'PeoplePay HR & Payroll EMS',
-    order: 7,
+    order: 8,
     featured: false,
     data: {
       description:
-        'Enterprise Payroll & HR System — Production workforce platform with real-time employee attendance tracking, multi-tier leave approval workflows, automated gross-to-net salary computation with deductions, and batch printable PDF payslips.',
+        'EMS & Enterprise Payroll Engine — Workforce platform handling 18 employee profiles across 6 departments with role-based HR/Manager/Employee flows, automated salary & attendance calculations, leave request approvals, and performance appraisals.',
       image: '',
-      stack: ['React.js', 'Vite', 'Node.js', 'Express.js', 'MongoDB', 'JWT', 'REST API'],
+      stack: ['React 18', 'Vite', 'Node.js', 'Express.js', 'MongoDB', 'JWT', 'Tailwind CSS'],
       liveUrl: 'https://ems-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/Employee-Management-System',
     },
@@ -226,13 +239,13 @@ const items = [
   {
     type: 'project',
     title: 'YumRun Food Delivery',
-    order: 8,
+    order: 9,
     featured: false,
     data: {
       description:
-        'Food Ordering & Delivery Application — Full-stack food ordering app with interactive restaurant catalogs, categorized meal filtering, cart state management, checkout with order status tracking, and mobile-optimized UI.',
+        'Restaurant Food App & Gemini AI Assistant — Full-stack food ordering application featuring live restaurant catalogs, Redux Toolkit cart state, Gemini AI food recommendation bot, checkout status tracking, and Jest test suites.',
       image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345669/portfolio-cms/images/yumrun-7a923e40.jpg',
-      stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Tailwind CSS'],
+      stack: ['React.js', 'Redux Toolkit', 'Gemini AI', 'Node.js', 'Express.js', 'Jest', 'Tailwind CSS'],
       liveUrl: 'https://yumrun-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/YumRun',
     },
@@ -246,14 +259,56 @@ const items = [
   },
   {
     type: 'project',
-    title: 'Natifix',
-    order: 9,
-    featured: true,
+    title: 'MZ Karigar',
+    order: 10,
+    featured: false,
     data: {
       description:
-        'AI-Powered Streaming & Discovery — OTT platform with conversational Gemini AI movie assistant, real-time TMDB API catalog, categorized carousels, video trailer player, Firebase auth, and Redux Toolkit persistent watchlist state.',
+        'Local Home Services & On-Demand Technicians — Full-stack booking marketplace connecting households with verified electricians, plumbers, carpenters, and AC technicians with online booking requests, service quotes, and customer reviews.',
+      image: '',
+      stack: ['React.js', 'Tailwind CSS', 'Node.js', 'Express.js', 'MongoDB', 'REST API'],
+      liveUrl: 'https://mzkarigar-pro.vercel.app/',
+      githubUrl: 'https://github.com/zaid154/MZ-Karigar',
+    },
+  },
+  {
+    type: 'project',
+    title: 'AI Image Generator',
+    order: 11,
+    featured: false,
+    data: {
+      description:
+        'AI Text-to-Image Studio — Full-stack AI image generation app powered by Hugging Face Stable Diffusion, featuring natural-language prompt customization, metadata inspection modal, social share preview card, and high-resolution image downloads.',
+      image: '',
+      stack: ['React.js', 'Tailwind CSS', 'Node.js', 'Express.js', 'Hugging Face', 'Stable Diffusion'],
+      liveUrl: 'https://aiimagegen-pro.vercel.app/',
+      githubUrl: 'https://github.com/zaid154/AI-Image-Generator-App',
+    },
+  },
+  {
+    type: 'project',
+    title: 'Portfolio CMS',
+    order: 12,
+    featured: false,
+    data: {
+      description:
+        'Personal Developer Brand & Headless CMS — Custom frosted-glass MERN portfolio and admin dashboard with Cloudinary asset lifecycle management, dynamic testimonials carousel with profile avatar extraction, experience timeline, skills matrix, and visitor enquiry inbox.',
+      image: '',
+      stack: ['React.js', 'Vite', 'Node.js', 'Express.js', 'MongoDB', 'Cloudinary', 'JWT', 'Zod'],
+      liveUrl: 'https://zaid-pro.vercel.app/',
+      githubUrl: 'https://github.com/zaid154/portfolio',
+    },
+  },
+  {
+    type: 'project',
+    title: 'Natifix',
+    order: 13,
+    featured: false,
+    data: {
+      description:
+        'Netflix Streaming & Browse Clone — Movie discovery web app with Firebase Authentication, TMDB REST API trending movies & shows carousels, trailer modal, and responsive playback interface.',
       image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345670/portfolio-cms/images/natifix-bbae3550.png',
-      stack: ['React 19', 'Redux Toolkit', 'Firebase Auth', 'Gemini AI', 'TMDB API', 'Tailwind CSS'],
+      stack: ['React.js', 'Firebase Auth', 'TMDB API', 'Tailwind CSS'],
       liveUrl: '',
       githubUrl: 'https://github.com/zaid154/Natifix',
     },
@@ -267,44 +322,16 @@ const items = [
   },
   {
     type: 'project',
-    title: 'NexTalk',
-    order: 10,
-    featured: false,
-    data: {
-      description:
-        'Real-Time P2P Communication Suite — Engineered instant messaging system with peer-to-peer WebRTC voice/video calls, inline voice notes, rich file transfers, pinned chats, message reactions, and live user presence indicators.',
-      image: '',
-      stack: ['React 19', 'Node.js', 'Express.js', 'MongoDB', 'Socket.io', 'WebRTC', 'Vite'],
-      liveUrl: '',
-      githubUrl: 'https://github.com/zaid154/Share-System',
-    },
-  },
-  {
-    type: 'project',
-    title: 'TrendyKart .NET Store',
-    order: 10,
-    featured: false,
-    data: {
-      description:
-        'E-commerce platform developed with ASP.NET Core MVC and Entity Framework Core, featuring product catalog management, product variants, shopping cart, Razorpay payment, and order management.',
-      image: '',
-      stack: ['ASP.NET Core', 'C#', 'Entity Framework Core', 'SQL Server', 'Razorpay', 'Bootstrap'],
-      liveUrl: '',
-      githubUrl: 'https://github.com/zaid154',
-    },
-  },
-  {
-    type: 'project',
     title: 'Interactive Proposal App',
-    order: 11,
+    order: 14,
     featured: false,
     data: {
       description:
-        'Interactive and playful romantic web application built with responsive animations, interactive button behaviors, date planning flow, and celebratory particle animations.',
+        'Propose (Interactive Love Story & Date Scheduler) — Playful interactive web experience featuring animated button dodge mechanics, Framer Motion transitions, and a custom date scheduler form with Formspree email notifications.',
       image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345672/portfolio-cms/images/proposal-7d9b7d2b.png',
-      stack: ['React.js', 'Framer Motion', 'HTML5', 'CSS3', 'JavaScript'],
-      liveUrl: '',
-      githubUrl: 'https://github.com/zaid154',
+      stack: ['React 18', 'Vite', 'Tailwind CSS', 'Framer Motion', 'Formspree'],
+      liveUrl: 'https://mypropose-pro.vercel.app/',
+      githubUrl: 'https://github.com/zaid154/propose',
     },
     media: {
       image: {
@@ -314,19 +341,82 @@ const items = [
       },
     },
   },
-
-  // ── Hidden / Draft Projects (Saved in CMS but hidden from public) ───────────
   {
     type: 'project',
-    title: 'MZ Karigar',
+    title: 'Share-System (WISP)',
+    order: 15,
+    featured: false,
+    data: {
+      description:
+        'Real-Time Internal Communication App — Built for a 3-member team at Humanoid Maker using React 19, Socket.io, and WebRTC, featuring PIN-based quick auth, real-time direct messaging, file sharing, pinned chats, and message reactions.',
+      image: '',
+      stack: ['React 19', 'Vite', 'Socket.io', 'WebRTC', 'Node.js', 'Express.js', 'MongoDB'],
+      liveUrl: '',
+      githubUrl: 'https://github.com/zaid154/Share-System',
+    },
+  },
+  {
+    type: 'project',
+    title: 'QuizMaster Platform',
+    order: 16,
+    featured: false,
+    data: {
+      description:
+        'Online Test & Certification Portal — Dynamic MCQ quiz platform with timed assessments, category selection, instant score calculation, live leaderboard, Razorpay integration, and automated certificate generation.',
+      image: '',
+      stack: ['React.js', 'Vite', 'Node.js', 'Express.js', 'MongoDB', 'Razorpay', 'Tailwind CSS'],
+      liveUrl: '',
+      githubUrl: 'https://github.com/zaid154/Quiz',
+    },
+  },
+  {
+    type: 'project',
+    title: 'TaskFlow MERN Task Manager',
+    order: 17,
+    featured: false,
+    data: {
+      description:
+        'MERN Todo & Productivity Tracker — Task manager with CRUD workflows, completion toggles, color-coded categories (Work, Personal, Study, Fitness, Projects), JWT authentication, and dark/light theme support.',
+      image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345673/portfolio-cms/images/todo-af2ed982.png',
+      stack: ['React.js', 'Tailwind CSS', 'Node.js', 'Express.js', 'JWT', 'MongoDB'],
+      liveUrl: '',
+      githubUrl: 'https://github.com/zaid154/mern-todo',
+    },
+    media: {
+      image: {
+        url: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345673/portfolio-cms/images/todo-af2ed982.png',
+        publicId: 'portfolio-cms/images/todo-af2ed982',
+        resourceType: 'image',
+      },
+    },
+  },
+  {
+    type: 'project',
+    title: 'Redis Caching Lab',
+    order: 18,
+    featured: false,
+    data: {
+      description:
+        'High-Performance In-Memory Cache Lab — Interactive full-stack lab demonstrating API response caching with Redis (ioredis), TTL-based eviction, database query offloading, and cache invalidation strategies.',
+      image: '',
+      stack: ['Node.js', 'Express.js', 'Redis', 'ioredis', 'React.js', 'Vite'],
+      liveUrl: '',
+      githubUrl: 'https://github.com/zaid154/redis',
+    },
+  },
+
+  // ── Hidden / Draft Projects (Saved in CMS archive, hidden from public) ──────
+  {
+    type: 'project',
+    title: 'TrendyKart .NET Store',
     status: 'draft',
     order: 90,
     featured: false,
     data: {
       description:
-        'Hyperlocal home services gig platform connecting urban households with verified local technicians (electricians, plumbers, mechanics, carpenters) within 30 minutes. Features upfront transparent rate cards, WhatsApp-first booking UX, technician partner registration, and instant payout workflows.',
+        'E-commerce platform developed with ASP.NET Core MVC and Entity Framework Core, featuring product catalog management, product variants, shopping cart, Razorpay payment, and order management.',
       image: '',
-      stack: ['React.js', 'Vite', 'Node.js', 'Express.js', 'MongoDB', 'REST API'],
+      stack: ['ASP.NET Core', 'C#', 'Entity Framework Core', 'SQL Server', 'Razorpay', 'Bootstrap'],
       liveUrl: '',
       githubUrl: 'https://github.com/zaid154',
     },
@@ -344,58 +434,6 @@ const items = [
       stack: ['ASP.NET Core 8', 'C#', 'Clean Architecture', 'CQRS', 'MediatR', 'EF Core', 'Redis', 'React 18'],
       liveUrl: '',
       githubUrl: 'https://github.com/zaid154',
-    },
-  },
-  {
-    type: 'project',
-    title: 'AI Image Generator',
-    status: 'draft',
-    order: 92,
-    featured: false,
-    data: {
-      description:
-        'Full-stack AI image generation web application allowing users to turn natural language prompts into high-resolution images. Features prompt customization, generation history, instant image downloads, and responsive design.',
-      image: '',
-      stack: ['React.js', 'Node.js', 'Express.js', 'OpenAI API', 'REST API'],
-      liveUrl: '',
-      githubUrl: 'https://github.com/zaid154',
-    },
-  },
-  {
-    type: 'project',
-    title: 'QuizMaster Platform',
-    status: 'draft',
-    order: 93,
-    featured: false,
-    data: {
-      description:
-        'Dynamic quiz and assessment platform featuring timed questions, multi-domain categories (Frontend, Backend, Aptitude), instant score calculation, detailed solution reviews, and progress tracking.',
-      image: '',
-      stack: ['React 19', 'Node.js', 'Express.js', 'MongoDB', 'Razorpay', 'Tailwind CSS'],
-      liveUrl: '',
-      githubUrl: 'https://github.com/zaid154',
-    },
-  },
-  {
-    type: 'project',
-    title: 'TaskFlow MERN Task Manager',
-    status: 'draft',
-    order: 94,
-    featured: false,
-    data: {
-      description:
-        'Full-stack productivity tool with CRUD task capabilities, priority tags, status filtering (Active, Completed, Overdue), search, and persistent database storage with JWT authentication.',
-      image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345673/portfolio-cms/images/todo-af2ed982.png',
-      stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'JWT', 'Tailwind CSS'],
-      liveUrl: '',
-      githubUrl: 'https://github.com/zaid154',
-    },
-    media: {
-      image: {
-        url: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345673/portfolio-cms/images/todo-af2ed982.png',
-        publicId: 'portfolio-cms/images/todo-af2ed982',
-        resourceType: 'image',
-      },
     },
   },
   {
@@ -686,8 +724,9 @@ const items = [
       role: 'Digital Specialist Engineer',
       quote:
         'Zaid writes clean, readable code and actually understands how the frontend and backend fit together. He’s reliable, quick to debug, and takes ownership of whatever he builds.',
-      profileUrl: '',
-      avatar: '',
+      profileUrl: 'https://www.linkedin.com/in/mohdkaif-cs/',
+      avatar:
+        'https://media.licdn.com/dms/image/v2/D4D03AQEVjA8qQlrNAw/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1708870562338?e=1798675200&v=beta&t=yLzcPOIZztjtejlRIwcfzfy3Zx3JxhLHcjlD4jwgBIc',
     },
   },
   {
@@ -699,8 +738,9 @@ const items = [
       role: 'SDE at LTIMindtree',
       quote:
         'I’ve seen Zaid’s progress in React and Node.js up close. He doesn’t just copy-paste tutorials—he understands core concepts, asks the right questions, and builds proper end-to-end apps.',
-      profileUrl: '',
-      avatar: '',
+      profileUrl: 'https://www.linkedin.com/in/abdullah-698714177/',
+      avatar:
+        'https://media.licdn.com/dms/image/v2/D5603AQHHGUMcpKwR1g/profile-displayphoto-crop_800_800/B56Z2umP0nHgAI-/0/1776750758687?e=1798675200&v=beta&t=p_GGE7uZiltQb1AA48mmO3rwMUTPUpkPfQS0CSO4w0I',
     },
   },
   {

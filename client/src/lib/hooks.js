@@ -24,7 +24,7 @@ import { api } from './api'
 const SITE_CACHE_KEY = 'portfolio_site_cache'
 // Bump this whenever the shape of `site` changes — old envelopes are then ignored
 // rather than rendered by components that no longer understand them.
-const SITE_CACHE_VERSION = 2
+const SITE_CACHE_VERSION = 3
 // localStorage quotas sit around 5MB and throw when exceeded. Anything this big
 // isn't worth caching, so skip the write instead of risking a QuotaExceededError.
 const SITE_CACHE_MAX_CHARS = 1500000
@@ -46,6 +46,14 @@ function readSiteCache() {
   } catch {
     // Unavailable, unparseable, or written by an older schema — ignore it.
     return null
+  }
+}
+
+export function clearSiteCache() {
+  try {
+    window.localStorage.removeItem(SITE_CACHE_KEY)
+  } catch {
+    /* ignore */
   }
 }
 

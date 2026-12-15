@@ -6,6 +6,7 @@ import {
   FileStack, Info, Sun, MoonStar, ChevronUp, ChevronDown, Eye, EyeOff, UserCog, ArrowUpRight,
 } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
+import { clearSiteCache } from '../../lib/hooks'
 import { contentTypes } from '../../lib/contentTypes'
 import { initials } from '../../lib/site'
 import { TOKEN_KEY, TYPE_ICONS, rowThumb } from './constants'
@@ -105,6 +106,11 @@ export default function Dashboard({ theme, toggleTheme }) {
     guard(() => setEditing({ type: activeType, title: '', status: 'published', order: typed.length, featured: false, data: {} }))
   }
 
+  function reloadAfterMutation() {
+    clearSiteCache()
+    load()
+  }
+
   async function move(entry, dir) {
     const list = [...typed]
     const idx = list.findIndex((x) => x._id === entry._id)
@@ -113,7 +119,7 @@ export default function Dashboard({ theme, toggleTheme }) {
     ;[list[idx], list[j]] = [list[j], list[idx]]
     try {
       await Promise.all(list.map((x, i) => (x.order === i ? null : api.put(`/admin/content/${x._id}`, { order: i }))).filter(Boolean))
-      load()
+      reloadAfterMutation()
     } catch (err) { toast.error(getErrorMessage(err)) }
   }
   async function toggleStatus(entry) {
@@ -121,7 +127,7 @@ export default function Dashboard({ theme, toggleTheme }) {
       const nextStatus = entry.status === 'published' ? 'draft' : 'published'
       await api.put(`/admin/content/${entry._id}`, { status: nextStatus })
       toast.success(nextStatus === 'published' ? 'Published' : 'Hidden (moved to bottom)')
-      load()
+      reloadAfterMutation()
     } catch (err) { toast.error(getErrorMessage(err)) }
   }
 
@@ -264,8 +270,8 @@ export default function Dashboard({ theme, toggleTheme }) {
           <Editor
             item={editing}
             activeType={activeType}
-            onSaved={() => { dirtyRef.current = false; setEditing(null); load() }}
-            onDeleted={() => { dirtyRef.current = false; setEditing(null); load() }}
+            onSaved={() => { dirtyRef.current = false; setEditing(null); reloadAfterMutation() }}
+            onDeleted={() => { dirtyRef.current = false; setEditing(null); reloadAfterMutation() }}
             onNew={newEntry}
             onDirty={setDirty}
             askConfirm={askConfirm}

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { LogIn, Menu, MoonStar, Sun, X } from 'lucide-react'
+import { Menu, MoonStar, Sun, X } from 'lucide-react'
 import { NAV, NAV_IDS, text } from '../../lib/site'
 import { useScrollSpy } from '../../lib/hooks'
 
@@ -51,16 +50,6 @@ export default function Navbar({ site, settings, theme, toggleTheme }) {
             >
               {theme === 'dark' ? <Sun size={18} /> : <MoonStar size={18} />}
             </button>
-
-            <Link
-              to="/admin"
-              className="vj-login-btn"
-              aria-label="Admin login"
-              title="Admin login"
-            >
-              <LogIn size={14} />
-              <span>Login</span>
-            </Link>
 
             <button
               className="vj-theme-btn vj-burger"
@@ -116,14 +105,6 @@ export default function Navbar({ site, settings, theme, toggleTheme }) {
                     </a>
                   </li>
                 ))}
-                <li>
-                  <Link to="/admin" className="nav-link" onClick={() => setOpen(false)}>
-                    {(() => {
-                      const label = text(site, 'navAdmin', 'Admin Login')
-                      return label === 'Admin' ? 'Admin Login' : label
-                    })()}
-                  </Link>
-                </li>
               </ul>
             </motion.aside>
           </motion.div>

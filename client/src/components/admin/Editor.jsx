@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'react-hot-toast'
-import { FileStack, Plus, Info, ExternalLink, Copy, Trash2, Save, Upload, Sparkles, X } from 'lucide-react'
+import { FileStack, Plus, Info, ExternalLink, Copy, Trash2, Save, Upload, Sparkles, Loader2, CheckCircle2, AlertCircle, X } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
 import { contentTypes } from '../../lib/contentTypes'
 import { initials } from '../../lib/site'
-import { sanitizeHref, sanitizeImageSrc } from '../../lib/url'
+import { detectProfilePlatform, sanitizeHref, sanitizeImageSrc } from '../../lib/url'
 import { TYPE_ICONS, TYPE_TO_ANCHOR, FIELD_META, MULTILINE, UPLOADABLE, IMAGE_FIELDS } from './constants'
 
 const RASTER_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
@@ -17,12 +17,14 @@ const RESUME_EXT_RE = /\.(pdf|doc|docx)$/i
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024
 const MAX_RESUME_BYTES = 10 * 1024 * 1024
 
-const GITHUB_RESERVED = new Set(['orgs', 'topics', 'features', 'settings', 'marketplace', 'explore', 'apps', 'collections', 'sponsors', 'about', 'pricing'])
-
-function extractGitHubUsername(rawUrl = '') {
-  const match = /^https?:\/\/(?:www\.)?github\.com\/([a-zA-Z0-9-]+)(?:[/?#]|$)/i.exec(String(rawUrl).trim())
-  if (!match) return null
-  return GITHUB_RESERVED.has(match[1].toLowerCase()) ? null : match[1]
+function normalizeProfileInputUrl(raw = '') {
+  const trimmed = String(raw || '').trim()
+  if (!trimmed || trimmed.length < 4) return ''
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) {
+    return /^https?:\/\/[^/\s]+\.[^/\s]+/i.test(trimmed) ? trimmed : ''
+  }
+  const candidate = `https://${trimmed.replace(/^\/+/, '')}`
+  return /^https?:\/\/[^/\s]+\.[^/\s]+/i.test(candidate) ? candidate : ''
 }
 
 export default function Editor({ item, activeType, onSaved, onDeleted, onNew, onDirty, askConfirm }) {
@@ -30,69 +32,101 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
   const typeConfig = contentTypes.find((t) => t.key === typeKey)
   const [draft, setDraft] = useState(item)
   const [uploading, setUploading] = useState('')
-  const [fetchingGh, setFetchingGh] = useState(false)
+  const [fetchingAvatar, setFetchingAvatar] = useState(false)
+  const [avatarStatus, setAvatarStatus] = useState(null)
   const [busy, setBusy] = useState(false)
   const originalRef = useRef()
-  const lastFetchedUserRef = useRef('')
+  const lastFetchedUrlRef = useRef('')
+  const lastAutoAvatarRef = useRef('')
   const pendingUploadsRef = useRef(new Map())
 
   useEffect(() => {
     setDraft(item)
     originalRef.current = JSON.stringify(item)
-    lastFetchedUserRef.current = ''
+    lastFetchedUrlRef.current = ''
+    lastAutoAvatarRef.current = ''
+    setAvatarStatus(null)
     pendingUploadsRef.current = new Map()
   }, [item])
   useEffect(() => {
     onDirty?.(originalRef.current !== undefined && JSON.stringify(draft) !== originalRef.current)
   }, [draft, onDirty])
 
-  const fetchGitHubAvatar = useCallback(async (username, { silent = false, signal } = {}) => {
-    if (!username) return
-    setFetchingGh(true)
+  const fetchProfileAvatar = useCallback(async (rawUrl, { silent = false, force = false, signal } = {}) => {
+    const normalized = normalizeProfileInputUrl(rawUrl)
+    if (!normalized) return
+
+    setFetchingAvatar(true)
+    setAvatarStatus({ tone: 'loading', text: 'Fetching profile photo...' })
     try {
-      const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, { signal })
-      if (!res.ok) throw new Error('GitHub user not found')
-      const profile = await res.json()
-      if (!profile?.avatar_url) throw new Error('No GitHub avatar found')
-      setDraft((prev) => {
-        if (!prev) return prev
-        const nextData = { ...(prev.data || {}), avatar: profile.avatar_url }
-        const nextName = prev.type === 'testimonial' && !prev.data?.name && profile.name ? profile.name : prev.data?.name
-        if (nextName && nextName !== prev.data?.name) nextData.name = nextName
-        const nextTitle = prev.type === 'testimonial' && !prev.title ? (nextName || username) : prev.title
-        return { ...prev, title: nextTitle, data: nextData }
-      })
-      if (!silent) toast.success(`Fetched avatar for @${username}`)
-    } catch (err) {
-      if (err?.name !== 'AbortError' && !silent) {
-        toast.error(err.message || 'Could not fetch GitHub avatar')
+      const { data } = await api.post('/testimonials/fetch-avatar', { profileUrl: normalized }, { signal })
+      if (data?.success && data?.avatarUrl) {
+        const prevAuto = lastAutoAvatarRef.current
+        lastAutoAvatarRef.current = data.avatarUrl
+        setDraft((prev) => {
+          if (!prev) return prev
+          const curAvatar = String(prev.data?.avatar || '').trim()
+          const canApply =
+            force || !curAvatar || (prevAuto && curAvatar === prevAuto) || curAvatar.includes('avatars.githubusercontent.com')
+          const nextData = { ...(prev.data || {}) }
+          if (canApply) nextData.avatar = data.avatarUrl
+          const nextMedia = { ...(prev.media || {}) }
+          if (canApply && nextMedia.avatar && nextMedia.avatar.url !== data.avatarUrl) {
+            delete nextMedia.avatar
+          }
+          if (prev.type === 'testimonial' && !prev.data?.name && data.name) {
+            nextData.name = data.name
+          }
+          const nextTitle = prev.type === 'testimonial' && !prev.title ? (nextData.name || prev.title) : prev.title
+          return { ...prev, title: nextTitle, data: nextData, media: nextMedia }
+        })
+        setAvatarStatus({
+          tone: 'ok',
+          text: `Avatar synced from ${data.platform || 'profile'}`,
+        })
+        if (!silent) toast.success(`Fetched avatar from ${data.platform || 'profile'}`)
+      } else {
+        setAvatarStatus({
+          tone: 'warn',
+          text: 'Auto-fetch blocked by platform — please upload photo or paste image URL manually',
+        })
       }
+    } catch (err) {
+      if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED' || err?.name === 'AbortError') return
+      setAvatarStatus({
+        tone: 'warn',
+        text: 'Auto-fetch blocked by platform — please upload photo or paste image URL manually',
+      })
+      if (!silent) toast.error(getErrorMessage(err))
     } finally {
-      setFetchingGh(false)
+      setFetchingAvatar(false)
     }
   }, [])
 
   const profileUrl = draft?.data?.profileUrl || ''
   useEffect(() => {
     if (!draft || typeKey !== 'testimonial') return undefined
-    const username = extractGitHubUsername(profileUrl)
-    if (!username) return undefined
+    const normalized = normalizeProfileInputUrl(profileUrl)
+    if (!normalized) {
+      setAvatarStatus(null)
+      return undefined
+    }
 
-    const curAvatar = String(draft.data?.avatar || '')
-    const canAutoFill = !curAvatar || curAvatar.includes('avatars.githubusercontent.com')
-    if (!canAutoFill || lastFetchedUserRef.current.toLowerCase() === username.toLowerCase()) return undefined
+    const curAvatar = String(draft.data?.avatar || '').trim()
+    const canAutoFill = !curAvatar || curAvatar === lastAutoAvatarRef.current
+    if (!canAutoFill || lastFetchedUrlRef.current === normalized) return undefined
 
     const controller = new AbortController()
     const timer = setTimeout(() => {
-      lastFetchedUserRef.current = username
-      fetchGitHubAvatar(username, { silent: true, signal: controller.signal })
-    }, 550)
+      lastFetchedUrlRef.current = normalized
+      fetchProfileAvatar(normalized, { silent: true, force: true, signal: controller.signal })
+    }, 600)
 
     return () => {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [draft, typeKey, profileUrl, fetchGitHubAvatar])
+  }, [draft, typeKey, profileUrl, fetchProfileAvatar])
 
   const anchor = TYPE_TO_ANCHOR[activeType]
   const viewHref = anchor ? `/#${anchor}` : '/'
@@ -111,18 +145,29 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
   }
 
   const setField = (k, v) => setDraft({ ...draft, [k]: v })
-  const setData = (k, v, mediaAsset) => setDraft((prev) => {
-    if (!prev) return prev
-    const nextData = { ...(prev.data || {}), [k]: v }
-    const nextMedia = { ...(prev.media || {}) }
-    if (mediaAsset) {
-      nextMedia[k] = mediaAsset
-    } else if (nextMedia[k] && nextMedia[k].url !== v) {
-      delete nextMedia[k]
+  const setData = (k, v, mediaAsset) => {
+    if (k === 'avatar') {
+      if (sanitizeImageSrc(v)) {
+        setAvatarStatus((cur) => (cur?.tone === 'warn' ? null : cur))
+      } else if (!String(v || '').trim()) {
+        lastFetchedUrlRef.current = ''
+        lastAutoAvatarRef.current = ''
+        setAvatarStatus(null)
+      }
     }
-    const shouldSyncTitle = typeKey === 'testimonial' && k === 'name' && (!prev.title || prev.title === prev.data?.name)
-    return { ...prev, title: shouldSyncTitle ? v : prev.title, data: nextData, media: nextMedia }
-  })
+    setDraft((prev) => {
+      if (!prev) return prev
+      const nextData = { ...(prev.data || {}), [k]: v }
+      const nextMedia = { ...(prev.media || {}) }
+      if (mediaAsset) {
+        nextMedia[k] = mediaAsset
+      } else if (nextMedia[k] && nextMedia[k].url !== v) {
+        delete nextMedia[k]
+      }
+      const shouldSyncTitle = typeKey === 'testimonial' && k === 'name' && (!prev.title || prev.title === prev.data?.name)
+      return { ...prev, title: shouldSyncTitle ? v : prev.title, data: nextData, media: nextMedia }
+    })
+  }
 
   async function cleanupPendingUpload(field) {
     const pending = pendingUploadsRef.current.get(field)
@@ -249,11 +294,24 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
     const previewInitials = isTestimonial
       ? initials(draft.data?.name || draft.title || '?')
       : ''
+    const hasValidAvatar = Boolean(sanitizeImageSrc(draft.data?.avatar))
+    const normalizedProfile = field === 'profileUrl' ? normalizeProfileInputUrl(value) : ''
+    const detectedPlatform = normalizedProfile ? detectProfilePlatform(normalizedProfile) : null
+    const showFetchBtn = field === 'profileUrl' && Boolean(normalizedProfile) && (!hasValidAvatar || fetchingAvatar)
+    const showStatus =
+      field === 'profileUrl' &&
+      Boolean(avatarStatus) &&
+      (avatarStatus.tone === 'loading' ||
+        avatarStatus.tone === 'ok' ||
+        (avatarStatus.tone === 'warn' && !hasValidAvatar))
 
     return (
       <div className="editor-field" key={field}>
         <label htmlFor={inputId} className="field-label">
           <span>{meta.label || field}</span>
+          {detectedPlatform && (
+            <span className="fetch-platform-tag">{detectedPlatform.label}</span>
+          )}
           {meta.hint && <em className="field-hint">{meta.hint}</em>}
         </label>
 
@@ -265,6 +323,51 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
             onChange={(e) => setData(field, e.target.value)}
             placeholder={placeholder}
           />
+        ) : showFetchBtn ? (
+          <div className="input-with-btn">
+            <input
+              id={inputId}
+              value={value}
+              onChange={(e) => setData(field, e.target.value)}
+              placeholder={placeholder}
+            />
+            <button
+              type="button"
+              className="avatar-fetch-btn"
+              disabled={fetchingAvatar}
+              onClick={() => {
+                if (normalizedProfile) {
+                  lastFetchedUrlRef.current = normalizedProfile
+                  fetchProfileAvatar(normalizedProfile, { force: true })
+                }
+              }}
+              title="Fetch profile picture from URL"
+            >
+              {fetchingAvatar ? <Loader2 size={13} className="spin" /> : <Sparkles size={13} />}
+              <span>{fetchingAvatar ? 'Fetching…' : 'Fetch'}</span>
+            </button>
+          </div>
+        ) : UPLOADABLE.includes(field) && value ? (
+          <div className="input-clear-wrap">
+            <input
+              id={inputId}
+              value={value}
+              onChange={(e) => setData(field, e.target.value)}
+              placeholder={placeholder}
+            />
+            <button
+              type="button"
+              className="input-clear-x"
+              aria-label={`Clear ${meta.label || field}`}
+              title="Clear URL"
+              onClick={() => {
+                cleanupPendingUpload(field)
+                setData(field, '')
+              }}
+            >
+              <X size={14} />
+            </button>
+          </div>
         ) : (
           <input
             id={inputId}
@@ -274,83 +377,69 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
           />
         )}
 
-        {field === 'profileUrl' && extractGitHubUsername(value) && (
-          <button
-            type="button"
-            className="gh-fetch-btn"
-            disabled={fetchingGh}
-            onClick={() => {
-              const user = extractGitHubUsername(value)
-              if (user) {
-                lastFetchedUserRef.current = user
-                fetchGitHubAvatar(user)
-              }
-            }}
-          >
-            <Sparkles size={13} />
-            {fetchingGh ? 'Fetching GitHub avatar…' : `Auto-fetch avatar for @${extractGitHubUsername(value)}`}
-          </button>
+        {showStatus && (
+          <div className="fetch-status-row">
+            <span className={`fetch-status ${avatarStatus.tone}`}>
+              {avatarStatus.tone === 'loading' && <Loader2 size={12} className="spin" />}
+              {avatarStatus.tone === 'ok' && <CheckCircle2 size={12} />}
+              {avatarStatus.tone === 'warn' && <AlertCircle size={12} />}
+              <span>{avatarStatus.text}</span>
+            </span>
+          </div>
         )}
 
         {UPLOADABLE.includes(field) && (
-          <div className="upload-bar">
-            {isImg && (sanitizeImageSrc(value) ? (
-              <img className={`upload-preview${field === 'avatar' ? ' round' : ''}`} src={sanitizeImageSrc(value)} alt="preview" />
-            ) : field === 'avatar' && previewInitials ? (
-              <span className="upload-preview round initials">{previewInitials}</span>
-            ) : null)}
-
-            {isPdf && sanitizeHref(value, { allowMailto: false }) && (
-              <a
-                href={sanitizeHref(value, { allowMailto: false })}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn ghost sm"
-              >
-                <ExternalLink size={13} /> View current resume
-              </a>
-            )}
-
-            <div className="upload-actions">
-              <label htmlFor={uploadId} className={`upload-btn${uploading === field ? ' busy' : ''}`}>
-                <Upload size={14} />
-                <span>{uploading === field ? 'Uploading…' : isPdf ? 'Upload Resume' : 'Upload Photo'}</span>
-                <input
-                  id={uploadId}
-                  type="file"
-                  className="sr-only"
-                  disabled={uploading === field}
-                  accept={
-                    isPdf
-                      ? '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-                      : '.jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif'
-                  }
-                  onChange={(e) => {
-                    uploadFile(field, e.target.files?.[0])
-                    e.target.value = ''
-                  }}
-                />
-              </label>
-
-              {value && (
-                <button
-                  type="button"
-                  className="field-clear-btn"
-                  onClick={() => {
-                    cleanupPendingUpload(field)
-                    setData(field, '')
-                  }}
-                  title="Clear"
+          value ? (
+            isImg && sanitizeImageSrc(value) ? (
+              <div className="media-preview-strip">
+                <img className={`upload-preview${field === 'avatar' ? ' round' : ''}`} src={sanitizeImageSrc(value)} alt="preview" />
+                <span>{field === 'avatar' ? 'Avatar preview ready' : 'Image preview ready'}</span>
+              </div>
+            ) : isPdf && sanitizeHref(value, { allowMailto: false }) ? (
+              <div className="media-preview-strip">
+                <a
+                  href={sanitizeHref(value, { allowMailto: false })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn ghost sm"
                 >
-                  <X size={12} /> Remove
-                </button>
+                  <ExternalLink size={13} /> Open current resume
+                </a>
+              </div>
+            ) : null
+          ) : (
+            <div className="upload-bar">
+              {isImg && field === 'avatar' && previewInitials && (
+                <span className="upload-preview round initials">{previewInitials}</span>
               )}
 
-              <span className="upload-meta">
-                {isPdf ? 'PDF, DOC, DOCX · max 10 MB' : 'JPG, PNG, WEBP, GIF · max 8 MB'}
-              </span>
+              <div className="upload-actions">
+                <label htmlFor={uploadId} className={`upload-btn${uploading === field ? ' busy' : ''}`}>
+                  <Upload size={14} />
+                  <span>{uploading === field ? 'Uploading…' : isPdf ? 'Upload Resume' : 'Upload Photo'}</span>
+                  <input
+                    id={uploadId}
+                    type="file"
+                    className="sr-only"
+                    disabled={uploading === field}
+                    accept={
+                      isPdf
+                        ? '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                        : '.jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif'
+                    }
+                    onChange={(e) => {
+                      uploadFile(field, e.target.files?.[0])
+                      e.target.value = ''
+                    }}
+                  />
+                </label>
+
+                <span className="upload-meta">
+                  {isPdf ? 'PDF, DOC, DOCX · max 10 MB' : 'JPG, PNG, WEBP, GIF · max 8 MB'}
+                </span>
+              </div>
             </div>
-          </div>
+          )
         )}
       </div>
     )

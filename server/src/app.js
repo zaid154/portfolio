@@ -13,6 +13,7 @@ import authRoutes from './routes/auth.routes.js'
 import contentRoutes from './routes/content.routes.js'
 import messageRoutes from './routes/message.routes.js'
 import publicRoutes from './routes/public.routes.js'
+import testimonialRoutes from './routes/testimonial.routes.js'
 import uploadRoutes from './routes/upload.routes.js'
 import { errorHandler, notFound } from './middleware/error.js'
 import { sanitize } from './middleware/sanitize.js'
@@ -129,6 +130,7 @@ app.use(
 app.use('/api/auth/password', strict(10, 60 * 60 * 1000, 'Too many password change attempts. Please try again later.'))
 app.use('/api/public/contact', strict(8, 60 * 60 * 1000, 'Too many messages sent. Please try again later.'))
 app.use('/api/upload', strict(30, 15 * 60 * 1000, 'Upload rate limit reached. Please wait a few minutes.'))
+app.use('/api/testimonials', strict(30, 15 * 60 * 1000, 'Avatar lookup limit reached. Please wait a few minutes.'))
 app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'))
 
 // Liveness probe, and the endpoint an EXTERNAL keep-warm cron (UptimeRobot,
@@ -157,6 +159,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/admin/content', contentRoutes)
 app.use('/api/admin/messages', messageRoutes)
 app.use('/api/upload', uploadRoutes)
+app.use('/api/testimonials', testimonialRoutes)
 app.use('/api/public', publicRoutes)
 
 // Serve the built React frontend if it exists (so `npm run build` + `npm start`

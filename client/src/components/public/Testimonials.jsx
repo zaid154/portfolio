@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Globe } from 'lucide-react'
 import { initials, text } from '../../lib/site'
-import { sanitizeHref } from '../../lib/url'
-import { GithubIcon, LinkedinIcon, NaukriIcon, Reveal } from '../ui'
+import { detectProfilePlatform, sanitizeHref } from '../../lib/url'
+import { FacebookIcon, GithubIcon, InstagramIcon, LinkedinIcon, NaukriIcon, Reveal, XIcon } from '../ui'
 import Img from '../Img'
 import { SectionHeader } from './shared'
 
@@ -26,12 +26,20 @@ function useVisibleCards() {
   return count
 }
 
+const PLATFORM_ICON = {
+  github: <GithubIcon size={13} />,
+  linkedin: <LinkedinIcon size={13} />,
+  naukri: <NaukriIcon size={13} />,
+  instagram: <InstagramIcon size={12} />,
+  facebook: <FacebookIcon size={12} />,
+  x: <XIcon size={11} />,
+  website: <Globe size={12} />,
+}
+
 function detectPlatform(url) {
-  const lower = (url || '').toLowerCase()
-  if (lower.includes('github.com')) return { key: 'github', label: 'GitHub', icon: <GithubIcon size={13} /> }
-  if (lower.includes('linkedin.com')) return { key: 'linkedin', label: 'LinkedIn', icon: <LinkedinIcon size={13} /> }
-  if (lower.includes('naukri.com')) return { key: 'naukri', label: 'Naukri', icon: <NaukriIcon size={13} /> }
-  return { key: 'web', label: 'Profile', icon: <ExternalLink size={12} /> }
+  const info = detectProfilePlatform(url)
+  if (!info) return { key: 'website', label: 'Profile', icon: <Globe size={12} /> }
+  return { ...info, icon: PLATFORM_ICON[info.key] || <Globe size={12} /> }
 }
 
 function TestimonialAvatar({ avatar, name }) {

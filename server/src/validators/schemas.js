@@ -126,3 +126,9 @@ export const messageUpdateSchema = z.object({
     status: z.enum(['new', 'read', 'archived']),
   }),
 })
+
+export const fetchAvatarSchema = z.object({
+  body: z.object({
+    profileUrl: z.string().trim().min(3, 'Profile URL is required').max(2048),
+  }),
+})
