@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Globe } from 'lucide-react'
 import { initials, text } from '../../lib/site'
 import { detectProfilePlatform, sanitizeHref } from '../../lib/url'
-import { FacebookIcon, GithubIcon, InstagramIcon, LinkedinIcon, NaukriIcon, Reveal, XIcon } from '../ui'
+import { FacebookIcon, GithubIcon, InstagramIcon, LinkedinIcon, NaukriIcon, Reveal, ThreadsIcon, XIcon } from '../ui'
 import Img from '../Img'
 import { SectionHeader } from './shared'
 
@@ -31,6 +31,7 @@ const PLATFORM_ICON = {
   linkedin: <LinkedinIcon size={13} />,
   naukri: <NaukriIcon size={13} />,
   instagram: <InstagramIcon size={12} />,
+  threads: <ThreadsIcon size={12} />,
   facebook: <FacebookIcon size={12} />,
   x: <XIcon size={11} />,
   website: <Globe size={12} />,

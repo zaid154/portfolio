@@ -8,6 +8,7 @@ import rateLimit, { ipKeyGenerator } from 'express-rate-limit'
 import compression from 'compression'
 import morgan from 'morgan'
 import { env } from './config/env.js'
+import { corsOrigin } from './config/cors.js'
 import { hasEverConnected } from './config/db.js'
 import authRoutes from './routes/auth.routes.js'
 import contentRoutes from './routes/content.routes.js'
@@ -19,44 +20,6 @@ import { errorHandler, notFound } from './middleware/error.js'
 import { sanitize } from './middleware/sanitize.js'
 
 const app = express()
-
-// CORS allow-list. Requests with no Origin (curl, health checks, same-origin) always
-// pass. In development any localhost/127.0.0.1 origin is allowed, so the client can
-// run on 5173, 5174, … without CORS breaking. In production we allow the origins in
-// CLIENT_URL (comma-separated) plus any *.vercel.app host, covering the production
-// Vercel domain and its preview deployments.
-const clientAllowList = env.clientUrl
-  .split(',')
-  .map((s) => s.trim().replace(/\/$/, ''))
-  .filter(Boolean)
-
-let clientPreviewRe = null
-try {
-  if (env.clientPreviewPattern) clientPreviewRe = new RegExp(env.clientPreviewPattern, 'i')
-} catch {
-  clientPreviewRe = null
-}
-
-function corsOrigin(origin, callback) {
-  if (!origin) return callback(null, true)
-
-  let host = ''
-  try {
-    host = new URL(origin).hostname
-  } catch {
-    return callback(new Error('Invalid Origin'))
-  }
-
-  const isLocalhost = host === 'localhost' || host === '127.0.0.1' || host === '::1'
-  if (env.nodeEnv !== 'production' && isLocalhost) return callback(null, true)
-
-  const normalized = origin.replace(/\/$/, '')
-  const allowed =
-    clientAllowList.includes(normalized) || (clientPreviewRe ? clientPreviewRe.test(host) : false)
-  if (allowed) return callback(null, true)
-
-  return callback(new Error('Origin not allowed by CORS'))
-}
 
 // Behind a reverse proxy in production (e.g. Render) the socket IP is the proxy, not
 // the visitor. Trust the first hop so req.ip is the real client IP — otherwise every
@@ -89,6 +52,8 @@ app.use(
   cors({
     origin: corsOrigin,
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   })
 )
 // Compress everything, so it sits above the routers AND the static client build

@@ -1,7 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { MotionConfig } from 'framer-motion'
 import { useSite, useTheme } from './lib/hooks'
+import { useAuthSession } from './lib/authSession'
 import { ScrollProgress, Preloader, BackToTop, ErrorBoundary } from './components/ui'
+import { AdminDashboardSkeleton } from './components/Skeletons'
 import PublicSite from './components/PublicSite'
 
 // Admin code is only loaded when someone actually visits /admin (keeps the public bundle small).
@@ -15,10 +18,12 @@ const Dashboard = lazy(() => import('./components/Admin').then((m) => ({ default
 const Toaster = lazy(() => import('react-hot-toast').then((m) => ({ default: m.Toaster })))
 
 function RequireAuth({ children }) {
-  return localStorage.getItem('portfolio_admin_token') ? children : <Navigate to="/admin" />
+  const session = useAuthSession()
+  if (!session.checked) return <AdminFallback />
+  return session.authenticated ? children : <Navigate to="/admin" replace />
 }
 
-const AdminFallback = () => <div className="admin-loading">Loading dashboard…</div>
+const AdminFallback = () => <AdminDashboardSkeleton />
 
 // Pure chrome (scroll progress bar, back-to-top) is invisible at scroll 0 on every
 // route, so it is mounted one frame after the first paint. Nothing is lost and the
@@ -49,6 +54,7 @@ export default function CmsApp() {
   const painted = useAfterFirstPaint()
 
   return (
+    <MotionConfig reducedMotion="user">
     <BrowserRouter>
       <Preloader mark={site?.siteSetting?.[0]?.data?.logoText || 'MZ'} ready={!loading} />
       {painted && <PublicChrome />}
@@ -82,6 +88,7 @@ export default function CmsApp() {
         </Suspense>
       </ErrorBoundary>
     </BrowserRouter>
+    </MotionConfig>
   )
 }
 

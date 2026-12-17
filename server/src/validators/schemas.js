@@ -19,7 +19,7 @@ const isSafeUrl = (value, { allowMailto = false } = {}) => {
   if (!trimmed || trimmed === '#') return true
   if (trimmed.length > 2048) return false
   if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true
-  if (allowMailto && /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(trimmed)) return true
+  if (allowMailto && /^(mailto:)?[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(trimmed)) return true
   return /^https?:\/\/[^\s]+$/i.test(trimmed)
 }
 
@@ -130,5 +130,12 @@ export const messageUpdateSchema = z.object({
 export const fetchAvatarSchema = z.object({
   body: z.object({
     profileUrl: z.string().trim().min(3, 'Profile URL is required').max(2048),
+  }),
+})
+
+export const deleteUploadSchema = z.object({
+  body: z.object({
+    publicId: z.string().trim().min(1, 'publicId is required').max(260),
+    resourceType: z.enum(['image', 'raw', 'video']).optional(),
   }),
 })

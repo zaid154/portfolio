@@ -1,37 +1,50 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { toast } from 'react-hot-toast'
-import { ArrowLeft, MoonStar, Sun } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Loader2, MoonStar, Sun } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
-import { TOKEN_KEY } from './constants'
+import { setAuthUser, useAuthSession } from '../../lib/authSession'
+import { useColdStartHint, wakeBackendOnce } from '../../lib/hooks'
+import { PasswordInput } from '../ui'
 
 export function Login({ theme, toggleTheme }) {
   const [form, setForm] = useState({ email: '', password: '' })
+  const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const session = useAuthSession()
+  const isSlowWake = useColdStartHint(!session.checked || busy, 1800)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    wakeBackendOnce()
+  }, [])
 
   async function submit(e) {
     e.preventDefault()
+    setError('')
     setBusy(true)
     try {
       const { data } = await api.post('/auth/login', form)
-      localStorage.setItem(TOKEN_KEY, data.token)
+      setAuthUser(data?.user || { role: 'admin' })
       toast.success('Welcome back!')
       navigate('/admin/dashboard')
     } catch (err) {
-      toast.error(getErrorMessage(err))
+      const msg = getErrorMessage(err)
+      setError(msg)
+      toast.error(msg)
     } finally {
       setBusy(false)
     }
   }
 
-  if (localStorage.getItem(TOKEN_KEY)) return <Navigate to="/admin/dashboard" />
+  if (session.checked && session.authenticated) return <Navigate to="/admin/dashboard" replace />
 
   return (
     <div className="auth-page grid-bg">
       {toggleTheme && (
         <button
+          type="button"
           className="icon-btn auth-theme"
           onClick={toggleTheme}
           aria-label="Toggle theme"
@@ -51,9 +64,50 @@ export function Login({ theme, toggleTheme }) {
         </div>
         <h1>Manage your <span className="heading-highlight">portfolio</span></h1>
         <p className="sub">Sign in to edit projects, skills, timelines, and messages.</p>
-        <div className="field"><label>Email</label><input type="email" required placeholder="admin@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-        <div className="field"><label>Password</label><input type="password" required minLength={8} placeholder="••••••••" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
-        <button className="btn primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign In'}</button>
+        {error && (
+          <div className="auth-alert" role="alert">
+            <AlertCircle size={15} />
+            <span>{error}</span>
+          </div>
+        )}
+        <div className="field">
+          <label htmlFor="login-email">Email</label>
+          <input
+            id="login-email"
+            type="email"
+            required
+            autoFocus
+            autoComplete="email"
+            placeholder="admin@example.com"
+            value={form.email}
+            onChange={(e) => {
+              setError('')
+              setForm({ ...form, email: e.target.value })
+            }}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="login-password">Password</label>
+          <PasswordInput
+            id="login-password"
+            required
+            minLength={8}
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            value={form.password}
+            onChange={(e) => {
+              setError('')
+              setForm({ ...form, password: e.target.value })
+            }}
+          />
+        </div>
+        {isSlowWake && (
+          <div className="wake-pill" role="status">
+            <Loader2 size={13} className="spin" />
+            <span>Waking backend server (free-tier cold start)…</span>
+          </div>
+        )}
+        <button type="submit" className="btn primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign In'}</button>
         <div className="auth-back"><Link to="/"><ArrowLeft size={13} style={{ display: 'inline', verticalAlign: 'middle' }} /> Back to portfolio</Link></div>
       </motion.form>
     </div>
@@ -61,6 +115,8 @@ export function Login({ theme, toggleTheme }) {
 }
 
 export function RequireAuth({ children }) {
-  if (!localStorage.getItem(TOKEN_KEY)) return <Navigate to="/admin" />
+  const session = useAuthSession()
+  if (!session.checked) return <div className="admin-loading">Checking session…</div>
+  if (!session.authenticated) return <Navigate to="/admin" replace />
   return children
 }

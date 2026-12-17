@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'react-hot-toast'
-import { UserCog, KeyRound, Save, Info } from 'lucide-react'
+import { UserCog, KeyRound, Save, Info, CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
-import { TOKEN_KEY } from './constants'
+import { setAuthUser } from '../../lib/authSession'
+import { initials } from '../../lib/site'
+import { PasswordInput } from '../ui'
 
 export default function Account() {
   const [profile, setProfile] = useState({ name: '', email: '' })
@@ -23,7 +25,8 @@ export default function Account() {
     e.preventDefault()
     setSavingProfile(true)
     try {
-      await api.put('/auth/profile', { name: profile.name, email: profile.email })
+      const { data } = await api.put('/auth/profile', { name: profile.name, email: profile.email })
+      if (data?.user) setAuthUser(data.user)
       toast.success('Profile updated')
     } catch (err) {
       toast.error(getErrorMessage(err))
@@ -38,8 +41,7 @@ export default function Account() {
     if (pw.newPassword !== pw.confirm) { toast.error('New passwords do not match'); return }
     setSavingPw(true)
     try {
-      const { data } = await api.put('/auth/password', { currentPassword: pw.currentPassword, newPassword: pw.newPassword })
-      if (data?.token) localStorage.setItem(TOKEN_KEY, data.token)
+      await api.put('/auth/password', { currentPassword: pw.currentPassword, newPassword: pw.newPassword })
       toast.success('Password changed')
       setPw({ currentPassword: '', newPassword: '', confirm: '' })
     } catch (err) {
@@ -62,6 +64,14 @@ export default function Account() {
           </button>
         </div>
         <div className="fields">
+          <div className="account-identity">
+            <span className="account-avatar">{initials(profile.name || 'MZ')}</span>
+            <div className="account-id-text">
+              <strong>{profile.name || 'Administrator'}</strong>
+              <span>{profile.email || 'Loading account…'}</span>
+            </div>
+            <span className="badge new"><ShieldCheck size={12} /> Admin</span>
+          </div>
           <label>
             <span className="field-label">Name</span>
             <input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} placeholder="Your name" required minLength={2} />
@@ -86,15 +96,47 @@ export default function Account() {
         <div className="fields">
           <label>
             <span className="field-label">Current password</span>
-            <input type="password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} placeholder="••••••••" required autoComplete="current-password" />
+            <PasswordInput
+              value={pw.currentPassword}
+              onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })}
+              placeholder="Enter current password"
+              required
+              autoComplete="current-password"
+            />
           </label>
           <label>
             <span className="field-label">New password</span>
-            <input type="password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} placeholder="At least 8 characters" required minLength={8} autoComplete="new-password" />
+            <PasswordInput
+              value={pw.newPassword}
+              onChange={(e) => setPw({ ...pw, newPassword: e.target.value })}
+              placeholder="At least 8 characters"
+              required
+              minLength={8}
+              autoComplete="new-password"
+            />
+            {pw.newPassword && (
+              <span className={`pw-check ${pw.newPassword.length >= 8 ? 'ok' : 'warn'}`}>
+                {pw.newPassword.length >= 8 ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
+                <span>{pw.newPassword.length >= 8 ? 'Length OK (8+ characters)' : `${8 - pw.newPassword.length} more character(s) needed`}</span>
+              </span>
+            )}
           </label>
           <label>
             <span className="field-label">Confirm new password</span>
-            <input type="password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} placeholder="Re-enter new password" required minLength={8} autoComplete="new-password" />
+            <PasswordInput
+              value={pw.confirm}
+              onChange={(e) => setPw({ ...pw, confirm: e.target.value })}
+              placeholder="Re-enter new password"
+              required
+              minLength={8}
+              autoComplete="new-password"
+            />
+            {pw.confirm && (
+              <span className={`pw-check ${pw.newPassword === pw.confirm ? 'ok' : 'err'}`}>
+                {pw.newPassword === pw.confirm ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
+                <span>{pw.newPassword === pw.confirm ? 'Passwords match' : 'Passwords do not match'}</span>
+              </span>
+            )}
           </label>
         </div>
       </form>

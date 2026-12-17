@@ -4,17 +4,29 @@ import { toast } from 'react-hot-toast'
 import {
   LayoutDashboard, LogOut, Mail, Menu, Plus, Search, X, Quote,
   FileStack, Info, Sun, MoonStar, ChevronUp, ChevronDown, Eye, EyeOff, UserCog, ArrowUpRight,
+  User, FolderGit2, Briefcase, Share2, Settings,
 } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
+import { clearAuthSession } from '../../lib/authSession'
 import { clearSiteCache } from '../../lib/hooks'
 import { contentTypes } from '../../lib/contentTypes'
 import { initials } from '../../lib/site'
-import { TOKEN_KEY, TYPE_ICONS, rowThumb } from './constants'
+import { TYPE_ICONS, CONTENT_GROUPS, formatSocialTarget, rowThumb } from './constants'
+import { SocialIcon } from '../ui'
+import { ListRowsSkeleton } from '../Skeletons'
 import Overview from './Overview'
 import Editor from './Editor'
 import MessageManager from './MessageManager'
 import ConfirmDialog from './ConfirmDialog'
 import Account from './Account'
+
+const GROUP_ICONS = {
+  profile: User,
+  showcase: FolderGit2,
+  career: Briefcase,
+  links: Share2,
+  settings: Settings,
+}
 
 export default function Dashboard({ theme, toggleTheme }) {
   const [items, setItems] = useState([])
@@ -57,25 +69,41 @@ export default function Dashboard({ theme, toggleTheme }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const activeGroup = CONTENT_GROUPS.find((g) => g.id === view)
   const active = contentTypes.find((t) => t.key === activeType)
-  const typed = items
-    .filter((i) => i.type === activeType)
-    .sort((a, b) => {
-      const aPub = a.status === 'published' ? 0 : 1
-      const bPub = b.status === 'published' ? 0 : 1
-      if (aPub !== bPub) return aPub - bPub
-      return (a.order ?? 0) - (b.order ?? 0)
-    })
+  const typed = useMemo(
+    () =>
+      items
+        .filter((i) => i.type === activeType)
+        .sort((a, b) => {
+          const aPub = a.status === 'published' ? 0 : 1
+          const bPub = b.status === 'published' ? 0 : 1
+          if (aPub !== bPub) return aPub - bPub
+          return (a.order ?? 0) - (b.order ?? 0)
+        }),
+    [items, activeType]
+  )
   const visible = query
     ? typed.filter((i) => `${i.title} ${JSON.stringify(i.data || {})}`.toLowerCase().includes(query.toLowerCase()))
     : typed
   const singletonFull = active?.singleton && typed.length >= 1
+  const isSingletonView = Boolean(active?.singleton && typed.length === 1)
   const stats = useMemo(() => ({
     sections: new Set(items.map((i) => i.type)).size,
     entries: items.length,
     unread: messages.filter((m) => m.status === 'new').length,
     testimonials: items.filter((i) => i.type === 'testimonial').length,
   }), [items, messages])
+
+  // Auto-open singleton items (Hero, About, Resume, Contact Info, Site Settings, etc.)
+  // instead of making the admin click a 1-item list first.
+  useEffect(() => {
+    if ((activeGroup || view === 'testimonials') && active?.singleton && typed.length === 1 && !dirtyRef.current) {
+      if (!editing || editing._id !== typed[0]._id || editing.type !== activeType) {
+        setEditing(typed[0])
+      }
+    }
+  }, [activeGroup, view, active?.singleton, activeType, typed, editing])
 
   function logout() {
     guard(async () => {
@@ -84,14 +112,20 @@ export default function Dashboard({ theme, toggleTheme }) {
       } catch {
         // Ignore network errors so local logout always succeeds.
       }
-      localStorage.removeItem(TOKEN_KEY)
+      clearAuthSession()
       navigate('/admin')
     })
   }
   function goView(v) {
     guard(() => {
-      if (v === 'testimonials') setActiveType('testimonial')
-      setView(v)
+      const target = v === 'content' ? 'showcase' : v
+      const group = CONTENT_GROUPS.find((g) => g.id === target)
+      if (target === 'testimonials') {
+        setActiveType('testimonial')
+      } else if (group) {
+        setActiveType(group.keys[0])
+      }
+      setView(target)
       setEditing(null)
       setQuery('')
       setSideOpen(false)
@@ -99,7 +133,15 @@ export default function Dashboard({ theme, toggleTheme }) {
     })
   }
   function selectType(key) {
-    guard(() => { setActiveType(key); setView('content'); setEditing(null); setQuery(''); setSideOpen(false); dirtyRef.current = false })
+    guard(() => {
+      const ownerGroup = CONTENT_GROUPS.find((g) => g.keys.includes(key))
+      setActiveType(key)
+      setView(key === 'testimonial' ? 'testimonials' : (ownerGroup?.id || 'showcase'))
+      setEditing(null)
+      setQuery('')
+      setSideOpen(false)
+      dirtyRef.current = false
+    })
   }
   function selectEntry(item) { guard(() => setEditing(item)) }
   function newEntry() {
@@ -117,18 +159,33 @@ export default function Dashboard({ theme, toggleTheme }) {
     const j = idx + dir
     if (j < 0 || j >= list.length) return
     ;[list[idx], list[j]] = [list[j], list[idx]]
+    const updates = list
+      .map((x, i) => [x._id, i])
+      .filter(([id, i]) => items.find((it) => it._id === id)?.order !== i)
+    if (!updates.length) return
+    const orderMap = new Map(updates)
+    const prevItems = items
+    setItems((cur) => cur.map((x) => (orderMap.has(x._id) ? { ...x, order: orderMap.get(x._id) } : x)))
     try {
-      await Promise.all(list.map((x, i) => (x.order === i ? null : api.put(`/admin/content/${x._id}`, { order: i }))).filter(Boolean))
-      reloadAfterMutation()
-    } catch (err) { toast.error(getErrorMessage(err)) }
+      await Promise.all(updates.map(([id, order]) => api.put(`/admin/content/${id}`, { order })))
+      clearSiteCache()
+    } catch (err) {
+      setItems(prevItems)
+      toast.error(getErrorMessage(err))
+    }
   }
   async function toggleStatus(entry) {
+    const nextStatus = entry.status === 'published' ? 'draft' : 'published'
+    const prevItems = items
+    setItems((cur) => cur.map((x) => (x._id === entry._id ? { ...x, status: nextStatus } : x)))
+    toast.success(nextStatus === 'published' ? 'Published' : 'Hidden (moved to bottom)')
     try {
-      const nextStatus = entry.status === 'published' ? 'draft' : 'published'
       await api.put(`/admin/content/${entry._id}`, { status: nextStatus })
-      toast.success(nextStatus === 'published' ? 'Published' : 'Hidden (moved to bottom)')
-      reloadAfterMutation()
-    } catch (err) { toast.error(getErrorMessage(err)) }
+      clearSiteCache()
+    } catch (err) {
+      setItems(prevItems)
+      toast.error(getErrorMessage(err))
+    }
   }
 
   return (
@@ -148,27 +205,34 @@ export default function Dashboard({ theme, toggleTheme }) {
           <button className={view === 'overview' ? 'active' : ''} onClick={() => goView('overview')}>
             <LayoutDashboard size={17} /> <span className="nav-lbl">Overview</span>
           </button>
-          <button className={view === 'content' ? 'active' : ''} onClick={() => goView('content')}>
-            <FileStack size={17} /> <span className="nav-lbl">Content</span>
-          </button>
-          {view === 'content' && (
-            <div className="nav-sub">
-              {contentTypes.map((t) => {
-                const Icon = TYPE_ICONS[t.key] || FileStack
-                const count = items.filter((i) => i.type === t.key).length
-                return (
-                  <button key={t.key} className={activeType === t.key ? 'active' : ''} title={t.desc} onClick={() => selectType(t.key)}>
-                    <Icon size={15} /> <span className="nav-lbl">{t.label}</span>
-                    {count > 0 && <span className="nav-count">{count}</span>}
-                  </button>
-                )
-              })}
-            </div>
-          )}
+
+          <div className="admin-nav-divider" />
+
+          {CONTENT_GROUPS.slice(0, 3).map((grp) => {
+            const Icon = GROUP_ICONS[grp.id] || FileStack
+            return (
+              <button key={grp.id} className={view === grp.id ? 'active' : ''} onClick={() => goView(grp.id)}>
+                <Icon size={17} /> <span className="nav-lbl">{grp.label}</span>
+              </button>
+            )
+          })}
+
           <button className={view === 'testimonials' ? 'active' : ''} onClick={() => goView('testimonials')}>
             <Quote size={17} /> <span className="nav-lbl">Testimonials</span>
             {stats.testimonials > 0 && <span className="nav-count">{stats.testimonials}</span>}
           </button>
+
+          {CONTENT_GROUPS.slice(3).map((grp) => {
+            const Icon = GROUP_ICONS[grp.id] || FileStack
+            return (
+              <button key={grp.id} className={view === grp.id ? 'active' : ''} onClick={() => goView(grp.id)}>
+                <Icon size={17} /> <span className="nav-lbl">{grp.label}</span>
+              </button>
+            )
+          })}
+
+          <div className="admin-nav-divider" />
+
           <button className={view === 'messages' ? 'active' : ''} onClick={() => goView('messages')}>
             <Mail size={17} /> <span className="nav-lbl">Messages</span>
             {stats.unread > 0 && <span className="nav-count alert">{stats.unread}</span>}
@@ -185,8 +249,30 @@ export default function Dashboard({ theme, toggleTheme }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <button className="icon-btn side-close" style={{ position: 'static' }} onClick={() => setSideOpen(true)} aria-label="Open menu"><Menu size={20} /></button>
             <div>
-              <span className="theme-button admin-eyebrow"><span className="theme-text">{view === 'overview' ? 'Dashboard' : view === 'messages' ? 'Inbox' : view === 'account' ? 'Account' : view === 'testimonials' ? 'Reviews' : 'Content'}</span></span>
-              <h1>{view === 'overview' ? 'Welcome back' : view === 'messages' ? 'Contact messages' : view === 'account' ? 'Account settings' : view === 'testimonials' ? 'Manage Testimonials' : (active?.label || 'Content')}</h1>
+              <span className="theme-button admin-eyebrow">
+                <span className="theme-text">
+                  {view === 'overview'
+                    ? 'Dashboard'
+                    : view === 'messages'
+                      ? 'Inbox'
+                      : view === 'account'
+                        ? 'Account'
+                        : view === 'testimonials'
+                          ? 'Reviews'
+                          : (activeGroup?.eyebrow || 'Content')}
+                </span>
+              </span>
+              <h1>
+                {view === 'overview'
+                  ? 'Welcome back'
+                  : view === 'messages'
+                    ? 'Contact messages'
+                    : view === 'account'
+                      ? 'Account settings'
+                      : view === 'testimonials'
+                        ? 'Manage Testimonials'
+                        : (activeGroup?.title || active?.label || 'Content')}
+              </h1>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -206,8 +292,35 @@ export default function Dashboard({ theme, toggleTheme }) {
 
         {view === 'overview' && <Overview stats={stats} messages={messages} loading={loading} goView={goView} />}
 
-        {(view === 'content' || view === 'testimonials') && (
-        <div className="workspace">
+        {activeGroup && (
+          <div className="section-tabs" role="tablist" aria-label={`${activeGroup.label} sections`}>
+            {activeGroup.keys.map((key) => {
+              const cfg = contentTypes.find((t) => t.key === key)
+              if (!cfg) return null
+              const Icon = TYPE_ICONS[key] || FileStack
+              const count = items.filter((i) => i.type === key).length
+              const isSelected = activeType === key
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={isSelected ? 'section-tab active' : 'section-tab'}
+                  onClick={() => selectType(key)}
+                >
+                  <Icon size={15} />
+                  <span>{cfg.label}</span>
+                  {!cfg.singleton && count > 0 && <span className="tab-count">{count}</span>}
+                </button>
+              )
+            })}
+          </div>
+        )}
+
+        {(Boolean(activeGroup) || view === 'testimonials') && (
+        <div className={isSingletonView ? 'workspace singleton' : 'workspace'}>
+          {!isSingletonView && (
           <section className="panel glass">
             <div className="panel-head">
               <div className="panel-title-wrap">
@@ -228,20 +341,23 @@ export default function Dashboard({ theme, toggleTheme }) {
                 const img = rowThumb(item)
                 const isDraft = item.status !== 'published'
                 const isTst = item.type === 'testimonial'
+                const isSocial = item.type === 'socialLink'
                 const rowInitials = isTst ? initials(item.data?.name || item.title || '?') : ''
                 return (
                   <div key={item._id} className={`${editing?._id === item._id ? 'row active' : 'row'} ${isDraft ? 'row-hidden' : ''}`}>
                     <button className="row-main" onClick={() => selectEntry(item)}>
                       {img ? (
-                        <img className={`row-thumb${isTst ? ' round' : ''}`} src={img} alt="" />
+                        <img className={`row-thumb${isTst ? ' round' : ''}`} src={img} alt="" width={40} height={40} loading="lazy" decoding="async" />
                       ) : isTst ? (
                         <span className="row-thumb ph round initials">{rowInitials}</span>
+                      ) : isSocial ? (
+                        <span className="row-thumb ph social-ic"><SocialIcon platform={item.data?.platform || item.title} size={17} /></span>
                       ) : (
                         <span className="row-thumb ph"><FileStack size={14} /></span>
                       )}
                       <span className="row-text">
                         <span className="row-title">{item.title || '(untitled)'}</span>
-                        <small>{isDraft ? 'hidden (draft)' : isTst && item.data?.role ? `${item.data.role} · #${item.order}` : `order ${item.order}`}</small>
+                        <small>{isDraft ? 'hidden (draft)' : isSocial ? `${formatSocialTarget(item.data?.url)} · #${item.order}` : isTst && item.data?.role ? `${item.data.role} · #${item.order}` : `order ${item.order}`}</small>
                       </span>
                     </button>
                     <div className="row-tools">
@@ -263,14 +379,19 @@ export default function Dashboard({ theme, toggleTheme }) {
                   {query ? <>No matches for “{query}”.</> : <>No entries yet in <b>{active?.label}</b>.<br />Click <b>New</b> to add the first one.</>}
                 </div>
               )}
-              {loading && <div className="empty">Loading…</div>}
+              {loading && <ListRowsSkeleton count={4} />}
             </div>
           </section>
+          )}
 
           <Editor
             item={editing}
             activeType={activeType}
-            onSaved={() => { dirtyRef.current = false; setEditing(null); reloadAfterMutation() }}
+            onSaved={() => {
+              dirtyRef.current = false
+              if (!active?.singleton) setEditing(null)
+              reloadAfterMutation()
+            }}
             onDeleted={() => { dirtyRef.current = false; setEditing(null); reloadAfterMutation() }}
             onNew={newEntry}
             onDirty={setDirty}
@@ -280,7 +401,7 @@ export default function Dashboard({ theme, toggleTheme }) {
         )}
 
         {view === 'messages' && (
-          <MessageManager messages={messages} loading={loading} reload={load} askConfirm={askConfirm} />
+          <MessageManager messages={messages} loading={loading} reload={load} onMessagesChange={setMessages} askConfirm={askConfirm} />
         )}
 
         {view === 'account' && <Account />}

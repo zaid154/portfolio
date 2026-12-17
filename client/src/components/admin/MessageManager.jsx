@@ -3,16 +3,23 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'react-hot-toast'
 import { Search, X, Mail, Trash2 } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
+import { OverviewMsgsSkeleton } from '../Skeletons'
 
-export default function MessageManager({ messages, loading, reload, askConfirm }) {
+export default function MessageManager({ messages, loading, reload, onMessagesChange, askConfirm }) {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(null)
   const filtered = messages.filter((m) => `${m.name} ${m.email} ${m.subject} ${m.message}`.toLowerCase().includes(q.toLowerCase()))
   const unread = messages.filter((m) => m.status === 'new').length
 
   async function update(id, status) {
-    try { await api.put(`/admin/messages/${id}`, { status }); reload() }
-    catch (err) { toast.error(getErrorMessage(err)) }
+    const prev = messages
+    onMessagesChange?.((cur) => cur.map((m) => (m._id === id ? { ...m, status } : m)))
+    try {
+      await api.put(`/admin/messages/${id}`, { status })
+    } catch (err) {
+      onMessagesChange?.(prev)
+      toast.error(getErrorMessage(err))
+    }
   }
   function openMsg(m) {
     if (m.status === 'new') { update(m._id, 'read'); setOpen({ ...m, status: 'read' }) }
@@ -54,7 +61,7 @@ export default function MessageManager({ messages, loading, reload, askConfirm }
           </button>
         ))}
         {!loading && !filtered.length && <div className="empty">{q ? 'No matching messages.' : 'No messages yet — enquiries from your contact form will appear here.'}</div>}
-        {loading && <div className="empty">Loading…</div>}
+        {loading && <OverviewMsgsSkeleton count={4} />}
       </div>
 
       <AnimatePresence>

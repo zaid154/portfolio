@@ -4,8 +4,9 @@ import { FileStack, Plus, Info, ExternalLink, Copy, Trash2, Save, Upload, Sparkl
 import { api, getErrorMessage } from '../../lib/api'
 import { contentTypes } from '../../lib/contentTypes'
 import { initials } from '../../lib/site'
-import { detectProfilePlatform, sanitizeHref, sanitizeImageSrc } from '../../lib/url'
-import { TYPE_ICONS, TYPE_TO_ANCHOR, FIELD_META, MULTILINE, UPLOADABLE, IMAGE_FIELDS } from './constants'
+import { detectProfilePlatform, isEmailAddress, sanitizeHref, sanitizeImageSrc, stripMailto } from '../../lib/url'
+import { SOCIAL_PLATFORMS, TYPE_ICONS, TYPE_TO_ANCHOR, FIELD_META, MULTILINE, IMAGE_FIELDS } from './constants'
+import { SocialIcon } from '../ui'
 
 const RASTER_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
 const RESUME_MIME_TYPES = new Set([
@@ -186,6 +187,15 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
     if (busy) return
     const resolvedTitle = (draft.title || (typeKey === 'testimonial' ? draft.data?.name : '') || '').trim()
     if (!resolvedTitle) { toast.error(typeKey === 'testimonial' ? 'Please add a Name or Title first' : 'Please add a title first'); return }
+    const nextData = { ...(draft.data || {}) }
+    if (typeKey === 'socialLink' && typeof nextData.url === 'string') {
+      const rawSocialUrl = nextData.url.trim()
+      const isEmailLink =
+        String(nextData.platform || '').toLowerCase().includes('email') ||
+        /^mailto:/i.test(rawSocialUrl) ||
+        isEmailAddress(rawSocialUrl)
+      nextData.url = isEmailLink ? stripMailto(rawSocialUrl) : rawSocialUrl
+    }
     setBusy(true)
     const payload = {
       type: draft.type || activeType,
@@ -193,7 +203,7 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
       status: draft.status || 'published',
       order: Number(draft.order || 0),
       featured: Boolean(draft.featured),
-      data: draft.data || {},
+      data: nextData,
       media: draft.media || {},
     }
     try {
@@ -241,7 +251,7 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
 
   async function uploadFile(field, file) {
     if (!file) return
-    const isResumeField = field === 'url'
+    const isResumeField = typeKey === 'resume' && field === 'url'
     const maxBytes = isResumeField ? MAX_RESUME_BYTES : MAX_IMAGE_BYTES
     if (file.size > maxBytes) {
       toast.error(`File is too large (max ${isResumeField ? '10MB' : '8MB'}).`)
@@ -281,16 +291,77 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
   }
 
   const isTestimonial = typeKey === 'testimonial'
+  const isSocialLink = typeKey === 'socialLink'
+  const isSingleton = Boolean(typeConfig?.singleton)
   const fields = typeConfig?.fields || []
+
+  const selectSocialPlatform = (plat) => {
+    setDraft((prev) => {
+      if (!prev) return prev
+      const prevPlat = String(prev.data?.platform || '').trim()
+      const prevTitle = String(prev.title || '').trim()
+      const shouldSyncTitle =
+        !prevTitle ||
+        SOCIAL_PLATFORMS.some((p) => p.toLowerCase() === prevTitle.toLowerCase()) ||
+        (prevPlat && prevTitle.toLowerCase() === prevPlat.toLowerCase())
+      const nextData = { ...(prev.data || {}), platform: plat }
+      if (plat.toLowerCase() === 'email' && typeof nextData.url === 'string') {
+        nextData.url = stripMailto(nextData.url)
+      }
+      return {
+        ...prev,
+        title: shouldSyncTitle ? plat : prev.title,
+        data: nextData,
+      }
+    })
+  }
 
   const renderField = (field) => {
     const meta = FIELD_META[field] || {}
     const value = draft.data?.[field] || ''
     const isImg = IMAGE_FIELDS.includes(field)
-    const isPdf = field === 'url'
+    const isPdf = typeKey === 'resume' && field === 'url'
+    const isSocialUrl = isSocialLink && field === 'url'
+    const canUpload = isImg || isPdf
+    const isFullWidth =
+      isSingleton &&
+      (MULTILINE.includes(field) ||
+        isImg ||
+        isPdf ||
+        (typeKey === 'seo' && field === 'description') ||
+        field === 'footerText')
+    const isColorField = field === 'accentColor'
+    const swatchColor = /^#[0-9a-f]{6}$/i.test(String(value).trim()) ? String(value).trim() : '#5A63E0'
+    const isEmailSocial =
+      isSocialUrl &&
+      (String(draft.data?.platform || '').toLowerCase().includes('email') || isEmailAddress(value))
+    const displayValue = isEmailSocial ? stripMailto(value) : value
+    const resolvedLabel = isSocialUrl
+      ? (isEmailSocial ? 'Email Address' : 'Profile URL')
+      : isPdf
+        ? 'Resume file / link'
+        : (meta.label || field)
+    const resolvedHint = isSocialUrl
+      ? (isEmailSocial ? 'Enter email cleanly — mailto: is added automatically for visitors' : 'Full profile link (https://...)')
+      : isPdf
+        ? 'Upload a PDF or paste a link'
+        : meta.hint
     const inputId = `field-${typeKey}-${field}`
     const uploadId = `upload-${typeKey}-${field}`
-    const placeholder = meta.placeholder || meta.hint || ''
+    const socialPlatKey = String(draft.data?.platform || '').toLowerCase()
+    const placeholder = isSocialUrl
+      ? (isEmailSocial
+          ? 'e.g. zaidm1323@gmail.com'
+          : socialPlatKey.includes('whatsapp')
+            ? 'https://wa.me/919911946275'
+            : socialPlatKey.includes('thread')
+              ? 'https://www.threads.com/@username'
+              : socialPlatKey.includes('instagram')
+                ? 'https://www.instagram.com/username/'
+                : socialPlatKey.includes('linkedin')
+                  ? 'https://www.linkedin.com/in/username/'
+                  : 'https://github.com/username')
+      : (meta.placeholder || resolvedHint || '')
     const previewInitials = isTestimonial
       ? initials(draft.data?.name || draft.title || '?')
       : ''
@@ -306,13 +377,13 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
         (avatarStatus.tone === 'warn' && !hasValidAvatar))
 
     return (
-      <div className="editor-field" key={field}>
+      <div className={isFullWidth ? 'editor-field full' : 'editor-field'} key={field}>
         <label htmlFor={inputId} className="field-label">
-          <span>{meta.label || field}</span>
+          <span>{resolvedLabel}</span>
           {detectedPlatform && (
             <span className="fetch-platform-tag">{detectedPlatform.label}</span>
           )}
-          {meta.hint && <em className="field-hint">{meta.hint}</em>}
+          {resolvedHint && <em className="field-hint">{resolvedHint}</em>}
         </label>
 
         {MULTILINE.includes(field) ? (
@@ -347,32 +418,51 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
               <span>{fetchingAvatar ? 'Fetching…' : 'Fetch'}</span>
             </button>
           </div>
-        ) : UPLOADABLE.includes(field) && value ? (
+        ) : (canUpload || isSocialUrl) && displayValue ? (
           <div className="input-clear-wrap">
             <input
               id={inputId}
-              value={value}
-              onChange={(e) => setData(field, e.target.value)}
+              type={isEmailSocial ? 'email' : 'text'}
+              value={displayValue}
+              onChange={(e) => setData(field, isEmailSocial ? stripMailto(e.target.value) : e.target.value)}
               placeholder={placeholder}
             />
             <button
               type="button"
               className="input-clear-x"
-              aria-label={`Clear ${meta.label || field}`}
-              title="Clear URL"
+              aria-label={`Clear ${resolvedLabel}`}
+              title={`Clear ${resolvedLabel}`}
               onClick={() => {
-                cleanupPendingUpload(field)
+                if (canUpload) cleanupPendingUpload(field)
                 setData(field, '')
               }}
             >
               <X size={14} />
             </button>
           </div>
+        ) : isColorField ? (
+          <div className="color-input-wrap">
+            <input
+              type="color"
+              className="color-swatch"
+              value={swatchColor}
+              onChange={(e) => setData(field, e.target.value)}
+              aria-label="Pick accent color"
+              title="Pick color"
+            />
+            <input
+              id={inputId}
+              value={displayValue}
+              onChange={(e) => setData(field, e.target.value)}
+              placeholder={placeholder}
+            />
+          </div>
         ) : (
           <input
             id={inputId}
-            value={value}
-            onChange={(e) => setData(field, e.target.value)}
+            type={isEmailSocial ? 'email' : 'text'}
+            value={displayValue}
+            onChange={(e) => setData(field, isEmailSocial ? stripMailto(e.target.value) : e.target.value)}
             placeholder={placeholder}
           />
         )}
@@ -388,7 +478,29 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
           </div>
         )}
 
-        {UPLOADABLE.includes(field) && (
+        {isSocialUrl && displayValue && (
+          isEmailSocial ? (
+            isEmailAddress(displayValue) && (
+              <div className="social-url-meta">
+                <SocialIcon platform="Email" size={13} />
+                <span>Ready for hero mail button ({displayValue})</span>
+              </div>
+            )
+          ) : sanitizeHref(value, { allowMailto: false }) ? (
+            <div className="media-preview-strip">
+              <a
+                href={sanitizeHref(value, { allowMailto: false })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn ghost sm"
+              >
+                <ExternalLink size={13} /> Test link
+              </a>
+            </div>
+          ) : null
+        )}
+
+        {canUpload && (
           value ? (
             isImg && sanitizeImageSrc(value) ? (
               <div className="media-preview-strip">
@@ -449,18 +561,88 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
     <form className="panel editor glass" onSubmit={(e) => { e.preventDefault(); save() }}>
       <div className="panel-head">
         <div className="panel-title-wrap">
-          <h2>{draft._id ? 'Edit' : 'New'} · {typeConfig?.label}</h2>
-          <p className="section-desc"><Info size={13} /> {typeConfig?.desc}</p>
+          <h2>
+            {isSocialLink
+              ? (draft._id ? 'Edit Social Link' : 'New Social Link')
+              : isSingleton
+                ? typeConfig?.label
+                : `${draft._id ? 'Edit' : 'New'} · ${typeConfig?.label}`}
+            {isSingleton && <span className="badge" style={{ marginLeft: 8, verticalAlign: 'middle' }}>one per site</span>}
+          </h2>
+          <p className="section-desc">
+            <Info size={13} />{' '}
+            {isSocialLink ? 'Pick a platform and set the profile URL or email address.' : typeConfig?.desc}
+          </p>
         </div>
         <div className="editor-tools">
+          {isSingleton && (
+            <select
+              className="status-select-compact"
+              aria-label="Visibility status"
+              value={draft.status || 'published'}
+              onChange={(e) => setField('status', e.target.value)}
+            >
+              <option value="published">Visible</option>
+              <option value="draft">Hidden</option>
+            </select>
+          )}
           {viewHref && <a className="icon-btn sm" href={viewHref} target="_blank" rel="noreferrer" title="View on site"><ExternalLink size={16} /></a>}
-          {draft._id && <button type="button" className="icon-btn sm" onClick={duplicate} disabled={busy} title="Duplicate"><Copy size={16} /></button>}
-          <button type="button" className="icon-danger" onClick={remove} aria-label="Delete" title="Delete"><Trash2 size={17} /></button>
+          {!isSingleton && draft._id && <button type="button" className="icon-btn sm" onClick={duplicate} disabled={busy} title="Duplicate"><Copy size={16} /></button>}
+          {!isSingleton && <button type="button" className="icon-danger" onClick={remove} aria-label="Delete" title="Delete"><Trash2 size={17} /></button>}
           <button type="submit" className="btn primary compact" disabled={busy}><Save size={15} /> {busy ? 'Saving…' : 'Save'}</button>
         </div>
       </div>
 
-      {isTestimonial ? (
+      {isSingleton ? null : isSocialLink ? (
+        <div className="fields">
+          <div className="editor-field">
+            <span className="field-label">
+              <span>Quick Platform</span>
+              <em className="field-hint">Select one or customize below</em>
+            </span>
+            <div className="social-pills">
+              {SOCIAL_PLATFORMS.map((plat) => {
+                const isActive = String(draft.data?.platform || '').toLowerCase() === plat.toLowerCase()
+                return (
+                  <button
+                    key={plat}
+                    type="button"
+                    className={isActive ? 'social-pill active' : 'social-pill'}
+                    onClick={() => selectSocialPlatform(plat)}
+                  >
+                    <SocialIcon platform={plat} size={14} />
+                    <span>{plat}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="grid2" style={{ marginBottom: 0 }}>
+            <label>
+              <span className="field-label">Title</span>
+              <input value={draft.title || ''} onChange={(e) => setField('title', e.target.value)} placeholder="e.g. GitHub or Email" />
+            </label>
+            <label>
+              <span className="field-label">Platform</span>
+              <input value={draft.data?.platform || ''} onChange={(e) => setData('platform', e.target.value)} placeholder="GitHub, LinkedIn, Email…" />
+            </label>
+            <label>
+              <span className="field-label">Status</span>
+              <select value={draft.status || 'published'} onChange={(e) => setField('status', e.target.value)}>
+                <option value="published">published (visible)</option>
+                <option value="draft">draft (hidden)</option>
+              </select>
+            </label>
+            <label>
+              <span className="field-label">Order</span>
+              <input type="number" min={0} value={draft.order ?? 0} onChange={(e) => setField('order', e.target.value)} />
+            </label>
+          </div>
+
+          {renderField('url')}
+        </div>
+      ) : isTestimonial ? (
         <div className="grid-meta">
           <label><span className="field-label">Status</span><select value={draft.status || 'published'} onChange={(e) => setField('status', e.target.value)}><option value="published">published (visible)</option><option value="draft">draft (hidden)</option></select></label>
           <label><span className="field-label">Order</span><input type="number" value={draft.order || 0} onChange={(e) => setField('order', e.target.value)} /></label>
@@ -475,7 +657,7 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
         </div>
       )}
 
-      {isTestimonial ? (
+      {isSocialLink ? null : isTestimonial ? (
         <div className="fields">
           <div className="grid2" style={{ marginBottom: 0 }}>
             {renderField('name')}
@@ -484,7 +666,7 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
           {fields.filter((f) => f !== 'name' && f !== 'role').map(renderField)}
         </div>
       ) : (
-        <div className="fields">
+        <div className={isSingleton ? 'fields singleton-grid' : 'fields'}>
           {fields.map(renderField)}
         </div>
       )}

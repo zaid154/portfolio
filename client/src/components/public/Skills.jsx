@@ -116,6 +116,28 @@ function isToolItem(name) {
   return TOOL_KEYWORDS.some((kw) => lower.includes(kw))
 }
 
+function SkillImage({ src, alt, className = 'skill-image' }) {
+  return <img className={className} src={src} alt={alt} width={44} height={44} loading="lazy" decoding="async" />
+}
+
+const IMAGE_MATCHERS = [
+  ['html', 'html'],
+  ['css', 'css'],
+  ['node', 'nodejs'],
+  ['express', 'express', 'skill-image invert-dark'],
+  ['mongo', 'mongodb'],
+  ['bootstrap', 'bootstrap'],
+  ['python', 'python'],
+  ['gemini', 'gemini'],
+  ['openai', 'openai'],
+  ['chatgpt', 'openai'],
+  ['github', 'github'],
+  ['vscode', 'vscode'],
+  ['vs code', 'vscode'],
+  ['figma', 'figma'],
+  ['canva', 'canva'],
+]
+
 function renderTechVisual(rawName) {
   const n = rawName.toLowerCase()
   if (n.includes('react') && !n.includes('router')) return <ReactSvg />
@@ -124,8 +146,6 @@ function renderTechVisual(rawName) {
   if (n.includes('vite')) return <ViteSvg />
   if (n.includes('redis')) return <RedisSvg />
   if (n.includes('vercel')) return <VercelSvg />
-  if (n.includes('html')) return <img className="skill-image" src={SKILL_SVG.html.src} alt={rawName} />
-  if (n.includes('css')) return <img className="skill-image" src={SKILL_SVG.css.src} alt={rawName} />
   if (n.includes('javascript') || n === 'js') {
     return (
       <span
@@ -141,6 +161,10 @@ function renderTechVisual(rawName) {
       >
         <img
           className="skill-image"
+          width={46}
+          height={46}
+          loading="lazy"
+          decoding="async"
           style={{ width: '100%', height: '100%', padding: 0, transform: 'scale(1.04)' }}
           src={SKILL_SVG.javascript.src}
           alt={rawName}
@@ -148,18 +172,12 @@ function renderTechVisual(rawName) {
       </span>
     )
   }
-  if (n.includes('node')) return <img className="skill-image" src={SKILL_SVG.nodejs.src} alt={rawName} />
-  if (n.includes('express')) return <img className="skill-image invert-dark" src={SKILL_SVG.express.src} alt={rawName} />
-  if (n.includes('mongo')) return <img className="skill-image" src={SKILL_SVG.mongodb.src} alt={rawName} />
-  if (n.includes('bootstrap')) return <img className="skill-image" src={SKILL_SVG.bootstrap.src} alt={rawName} />
-  if (n.includes('python')) return <img className="skill-image" src={SKILL_SVG.python.src} alt={rawName} />
-  if (n.includes('gemini')) return <img className="skill-image" src={SKILL_SVG.gemini.src} alt={rawName} />
-  if (n.includes('openai') || n.includes('chatgpt')) return <img className="skill-image" src={SKILL_SVG.openai.src} alt={rawName} />
-  if (n.includes('github')) return <img className="skill-image" src={SKILL_SVG.github.src} alt={rawName} />
-  if (n === 'git' || n.includes('git ')) return <img className="skill-image" src={SKILL_SVG.git.src} alt={rawName} />
-  if (n.includes('vscode') || n.includes('vs code')) return <img className="skill-image" src={SKILL_SVG.vscode.src} alt={rawName} />
-  if (n.includes('figma')) return <img className="skill-image" src={SKILL_SVG.figma.src} alt={rawName} />
-  if (n.includes('canva')) return <img className="skill-image" src={SKILL_SVG.canva.src} alt={rawName} />
+  for (const [needle, key, cls] of IMAGE_MATCHERS) {
+    if (n.includes(needle) && SKILL_SVG[key]) {
+      return <SkillImage src={SKILL_SVG[key].src} alt={rawName} className={cls || 'skill-image'} />
+    }
+  }
+  if (n === 'git' || n.includes('git ')) return <SkillImage src={SKILL_SVG.git.src} alt={rawName} />
   if (n.includes('postman')) return <Send size={40} color="#ff6c37" />
   if (n.includes('parcel')) return <Package size={40} color="#e6a15c" />
   if (n.includes('firebase')) return <Flame size={42} color="#f59e0b" />

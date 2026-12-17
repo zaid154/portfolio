@@ -1,7 +1,7 @@
 import User from '../models/User.js'
 import { ApiError } from '../utils/apiError.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
-import { signToken } from '../utils/token.js'
+import { clearAuthCookie, setAuthCookie, signToken } from '../utils/token.js'
 
 export const login = asyncHandler(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase()
@@ -12,15 +12,16 @@ export const login = asyncHandler(async (req, res) => {
     throw new ApiError(401, 'Invalid email or password')
   }
 
+  setAuthCookie(res, req, signToken(user))
   res.json({
     success: true,
-    token: signToken(user),
     user: { id: user._id, name: user.name, email: user.email, role: user.role },
   })
 })
 
 export const logout = asyncHandler(async (req, res) => {
   await User.findByIdAndUpdate(req.user._id, { $inc: { tokenVersion: 1 } })
+  clearAuthCookie(res, req)
   res.json({ success: true, message: 'Signed out' })
 })
 
@@ -64,5 +65,6 @@ export const changePassword = asyncHandler(async (req, res) => {
   user.passwordChangedAt = new Date()
   user.tokenVersion = Number(user.tokenVersion || 0) + 1
   await user.save()
-  res.json({ success: true, message: 'Password updated', token: signToken(user) })
+  setAuthCookie(res, req, signToken(user))
+  res.json({ success: true, message: 'Password updated' })
 })

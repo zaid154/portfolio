@@ -3,11 +3,56 @@ import {
   GraduationCap, Award, PenLine, LayoutGrid, Quote, FileText, Share2, Settings, Type,
   BarChart3,
 } from 'lucide-react'
+import { stripMailto } from '../../lib/url'
 
-export const TOKEN_KEY = 'portfolio_admin_token'
 export const MULTILINE = ['description', 'summary', 'content', 'quote', 'highlights', 'points', 'skills', 'stack', 'workSubtitle', 'contactSubtitle']
-export const UPLOADABLE = ['image', 'coverImage', 'avatar', 'url', 'logoImage']
 export const IMAGE_FIELDS = ['image', 'coverImage', 'avatar', 'logoImage']
+export const UPLOADABLE = [...IMAGE_FIELDS]
+export const SOCIAL_PLATFORMS = ['GitHub', 'LinkedIn', 'Instagram', 'Threads', 'WhatsApp', 'Email', 'X', 'Website']
+
+export const CONTENT_GROUPS = [
+  {
+    id: 'profile',
+    label: 'Profile & Bio',
+    eyebrow: 'Profile',
+    title: 'Profile & Intro',
+    keys: ['hero', 'about', 'stat'],
+  },
+  {
+    id: 'showcase',
+    label: 'Projects & Skills',
+    eyebrow: 'Showcase',
+    title: 'Projects & Skills',
+    keys: ['project', 'skill', 'service', 'blog'],
+  },
+  {
+    id: 'career',
+    label: 'Career & Edu',
+    eyebrow: 'Background',
+    title: 'Experience, Education & Certificates',
+    keys: ['experience', 'education', 'certificate'],
+  },
+  {
+    id: 'links',
+    label: 'Resume & Links',
+    eyebrow: 'Connections',
+    title: 'Resume, Social Links & Contact',
+    keys: ['resume', 'socialLink', 'contactInfo'],
+  },
+  {
+    id: 'settings',
+    label: 'Site Settings',
+    eyebrow: 'Configuration',
+    title: 'Settings, Titles & SEO',
+    keys: ['siteSetting', 'siteText', 'seo'],
+  },
+]
+
+export function formatSocialTarget(raw = '') {
+  const clean = stripMailto(raw)
+  if (!clean) return 'No link set'
+  return clean.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '')
+}
 
 export const TYPE_ICONS = {
   hero: Home, stat: BarChart3, about: User, skill: Code2, project: FolderGit2,
@@ -64,8 +109,8 @@ export const FIELD_META = {
   email: { label: 'Email' },
   phone: { label: 'Phone' },
   location: { label: 'Location' },
-  url: { label: 'File / link', hint: 'Upload a PDF or paste a link' },
-  platform: { label: 'Platform', hint: 'GitHub, LinkedIn, Instagram or Email' },
+  url: { label: 'Resume file / link', hint: 'Upload a PDF or paste a link' },
+  platform: { label: 'Platform', hint: 'GitHub, LinkedIn, Instagram, Threads, WhatsApp, Email, X or Website' },
   title: { label: 'Title' },
   keywords: { label: 'Keywords', hint: 'Comma separated' },
   siteName: { label: 'Site / brand name' },

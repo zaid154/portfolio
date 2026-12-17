@@ -3,7 +3,7 @@ import { ArrowUpRight, Download, Mail, Sparkles } from 'lucide-react'
 import { asArray, first } from '../../lib/site'
 import { sanitizeHref } from '../../lib/url'
 import Img from '../Img'
-import { GithubIcon, InstagramIcon, LinkedinIcon } from '../ui'
+import { SocialIcon } from '../ui'
 
 export default function Hero({ site }) {
   const hero = first(site, 'hero')
@@ -13,14 +13,6 @@ export default function Hero({ site }) {
     .map((s) => ({ ...s, safeUrl: sanitizeHref(s.data?.url) }))
     .filter((s) => s.safeUrl)
   const roleLabel = asArray(hero.data.roles)[0] || hero.data.badge || 'Full-Stack Software Engineer'
-
-  const socialIcon = (p = '') => {
-    const key = p.toLowerCase()
-    if (key.includes('github')) return <GithubIcon size={18} />
-    if (key.includes('linkedin')) return <LinkedinIcon size={18} />
-    if (key.includes('instagram')) return <InstagramIcon size={18} />
-    return <Mail size={18} />
-  }
 
   return (
     <section id="home" className="vj-hero">
@@ -61,7 +53,7 @@ export default function Hero({ site }) {
                     aria-label={s.data.platform}
                     title={s.data.platform}
                   >
-                    {socialIcon(s.data.platform)}
+                    <SocialIcon platform={s.data.platform} size={18} />
                   </a>
                 ))}
               </div>

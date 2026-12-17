@@ -1,10 +1,11 @@
 import { BarChart3, FileStack, Mail, Info } from 'lucide-react'
+import { OverviewMsgsSkeleton } from '../Skeletons'
 
 export default function Overview({ stats, messages, loading, goView }) {
   const recent = messages.slice(0, 5)
   const cards = [
-    { icon: BarChart3, value: stats.sections, label: 'Active sections', to: 'content' },
-    { icon: FileStack, value: stats.entries, label: 'Content entries', to: 'content' },
+    { icon: BarChart3, value: stats.sections, label: 'Active sections', to: 'profile' },
+    { icon: FileStack, value: stats.entries, label: 'Content entries', to: 'showcase' },
     { icon: Mail, value: stats.unread, label: 'New messages', to: 'messages' },
   ]
   return (
@@ -40,7 +41,7 @@ export default function Overview({ stats, messages, loading, goView }) {
             </button>
           ))}
           {!loading && !recent.length && <div className="empty">No messages yet — enquiries from your contact form will show here.</div>}
-          {loading && <div className="empty">Loading…</div>}
+          {loading && <OverviewMsgsSkeleton count={3} />}
         </div>
       </section>
     </div>

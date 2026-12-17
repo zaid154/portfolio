@@ -1,7 +1,9 @@
 \documentclass[a4paper,10pt]{article}
 
 % ---------------- Packages ----------------
-\usepackage{latexsym}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage{enumitem}
 \usepackage{geometry}
 \usepackage{hyperref}
@@ -10,186 +12,131 @@
 
 % ---------------- Page Setup ----------------
 \geometry{
- top=0.45in,
- bottom=0.45in,
- left=0.55in,
- right=0.55in
+ top=0.30in,
+ bottom=0.30in,
+ left=0.45in,
+ right=0.45in
 }
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
 
 % ---------------- Colors ----------------
 \definecolor{primary}{HTML}{0B5394}
+\definecolor{muted}{HTML}{444444}
 
 % ---------------- Hyperlinks ----------------
 \hypersetup{
  colorlinks=true,
- urlcolor=primary
+ urlcolor=primary,
+ linkcolor=primary,
+ pdfborder={0 0 0}
 }
 
 % ---------------- Section Style ----------------
 \titleformat{\section}
-{\large\bfseries\color{primary}}
+{\small\bfseries\color{primary}}
 {}
 {0em}
 {}[\titlerule]
 
-\titlespacing{\section}{0pt}{4pt}{4pt}
+\titlespacing{\section}{0pt}{4.5pt}{2.5pt}
 
 % ---------------- List Style ----------------
 \setlist[itemize]{
- leftmargin=*,
+ leftmargin=13pt,
  itemsep=1pt,
- topsep=2pt
+ topsep=1.5pt,
+ partopsep=0pt,
+ parsep=0pt
 }
 
-% ---------------- Resume Item ----------------
 \newcommand{\resumeItem}[1]{
- \item \small{#1}
+ \item {\small #1}
 }
 
 \begin{document}
 
 % ================= HEADER =================
 \begin{center}
-
-{\Huge \textbf{Mohd Zaid}} \\[4pt]
-
-Delhi, India \,|\, +91-9999201255 \\
-\href{mailto:zaidm1323@gmail.com}{zaidm1323@gmail.com} \,|\,
-\href{https://portfolio-blush-alpha-52.vercel.app/}{Portfolio} \,|\,
-\href{https://github.com/zaid154}{GitHub} \,|\,
-\href{https://www.linkedin.com/in/mohd-zaid-794090231}{LinkedIn}
-
+{\LARGE \textbf{Mohd Zaid}} \\[2pt]
+{\small New Delhi, India \,|\, +91-9999201255 \,|\, \href{mailto:zaidm1323@gmail.com}{zaidm1323@gmail.com}} \\[1.5pt]
+{\small
+\href{https://github.com/zaid154}{github.com/zaid154} \,|\,
+\href{https://www.linkedin.com/in/mohd-zaid-794090231/}{linkedin.com/in/mohd-zaid-794090231} \,|\,
+\href{https://zaid-pro.vercel.app/}{zaid-pro.vercel.app}
+}
 \end{center}
+\vspace{-4pt}
 
 % ================= SUMMARY =================
-\section*{Professional Summary}
+\section*{PROFESSIONAL SUMMARY}
+{\small
+Full Stack MERN Developer with 4 months of full-time internship experience at Humanoid Maker and a BCA degree from IGNOU. Experienced in building end-to-end React.js, Node.js, Express.js, and MongoDB applications featuring JWT and RBAC authentication, Zod schema validation, Razorpay HMAC/webhook verification, bounded LRU/SWR caching, audit logging, and Vercel/Render deployments.
+}
 
-Entry-level Full Stack Developer with hands-on experience in MERN Stack, React.js, Node.js, Express.js, MongoDB, and JavaScript. Currently working as a Full Stack MERN Developer Intern at Humanoid Maker, contributing to real-world e-commerce applications. Experienced in frontend and backend development, REST APIs, authentication, database design, responsive UI development, and AI-powered web applications. Passionate about building scalable, user-friendly software solutions.
+% ================= TECHNICAL SKILLS =================
+\section*{TECHNICAL SKILLS}
+{\small
+\textbf{Languages:} JavaScript (ES6+) \\
+\textbf{Frontend:} React.js, Redux Toolkit, Context API, React Router, Tailwind CSS, Axios, HTML5, CSS3 \\
+\textbf{Backend \& Security:} Node.js, Express.js, RESTful APIs, JWT Authentication, RBAC, bcrypt, Zod, Multer, Helmet, CORS, Express Rate Limit, Bounded LRU/SWR Caching \\
+\textbf{Databases \& Integrations:} MongoDB Atlas, Mongoose ODM, Razorpay API (HMAC \& Webhooks), Cloudinary, Google Gemini API, Nodemailer \\
+\textbf{Testing \& Deployment:} Node Test Runner (node:test), Git, GitHub, Postman, Vite, Vercel, Render
+}
 
-% ================= EDUCATION =================
-\section*{Education}
-
-\textbf{Bachelor of Computer Applications (BCA)} \hfill 2023 -- 2026 \\
-Indira Gandhi National Open University (IGNOU), Delhi \\
-Result Awaited
-
-\vspace{3pt}
-
-\textbf{Class XII (CBSE)} \hfill 2023 \\
-SBV B1 Yamuna Vihar, Delhi
-
-\vspace{3pt}
-
-\textbf{Class X (CBSE)} \hfill 2021 \\
-SBV B1 Yamuna Vihar, Delhi
-
-% ================= EXPERIENCE =================
-\section*{Internship Experience}
-
-\textbf{Full Stack MERN Stack Developer (Paid Internship)} \hfill 2026 \\
-\textbf{Humanoid Maker}
-
+% ================= WORK EXPERIENCE =================
+\section*{WORK EXPERIENCE}
+{\small\textbf{Full Stack Developer Intern (MERN Stack)} \,|\, Humanoid Maker \hfill Apr 2026 -- Aug 2026 \,|\, New Delhi, India}
 \begin{itemize}
-
-\resumeItem{Working on an e-commerce web application using MongoDB, Express.js, React.js, and Node.js.}
-
-\resumeItem{Contributing to frontend and backend development, API integration, authentication, and responsive UI implementation.}
-
-\resumeItem{Testing applications, identifying bugs, resolving errors, and enhancing project functionality and performance.}
-
-\resumeItem{Integrating new features and maintaining existing functionalities for improved user experience.}
-
-\resumeItem{Using Claude AI and Cursor AI to improve development workflow, debugging, and productivity.}
-
-\resumeItem{Collaborating on real-world project maintenance, optimization, and feature enhancement.}
-
+\resumeItem{Engineered responsive React.js and Tailwind CSS UI modules for client web and internal team applications, standardizing reusable components, layouts, and form validation.}
+\resumeItem{Integrated frontend workflows with Node.js and Express.js REST APIs using Axios, implementing protected routes, async loading/error states, and MongoDB data persistence.}
+\resumeItem{Resolved full-stack API integration defects, state synchronization bugs, and cross-browser layout regressions alongside senior developers through Git and GitHub pull request workflows.}
 \end{itemize}
-
-% ================= SKILLS =================
-\section*{Technical Skills}
-
-\begingroup
-\small
-\setlength{\parskip}{0pt}
-\setlength{\parindent}{0pt}
-
-\textbf{Frontend:} HTML, CSS, JavaScript, React.js, Redux Toolkit, Tailwind CSS\par
-\textbf{Backend:} Node.js, Express.js\par
-\textbf{Database:} MongoDB, MySQL, Firebase\par
-\textbf{Tools:} Git, GitHub, VS Code, Postman, Vercel\par
-\textbf{Concepts:} REST APIs, JWT Authentication, RBAC, State Management, Responsive Design\par
-\textbf{AI Agents:} Claude AI, Cursor AI\par
-\endgroup
 
 % ================= PROJECTS =================
-\section*{Projects}
+\section*{PROJECTS}
 
+{\small\textbf{InfinityHub -- Enterprise B2B IT Hardware, Rental \& Buyback Platform} \hfill \href{https://infinityhub-pro.vercel.app/}{Live Demo} \,|\, \href{https://github.com/zaid154/infinityhub}{GitHub}} \\
+{\footnotesize\textit{\color{muted}React.js, Node.js, Express.js, MongoDB Atlas, Google Gemini API, Razorpay API, Cloudinary, Helmet, Node Test Runner}}
 \begin{itemize}
-
-\resumeItem{
-\textbf{NexaMart -- Full Stack E-Commerce Marketplace} \\
-Built a full-stack e-commerce platform using MongoDB, Express.js, React.js, and Node.js. Implemented JWT authentication, OTP verification, product catalog, cart, order management, Razorpay payments, coupon system, and inventory management. Developed an admin dashboard for managing products, users, orders, and analytics. \\
-{\scriptsize \href{https://github.com/zaid154/Nexa-Mart}{[GitHub Repo]} \,|\, \href{https://nexamart-28c93.web.app}{[Live Demo]}}
-}
-
-\resumeItem{
-\textbf{NoteGenie -- AI Powered Study Assistant} \\
-Developed an AI-powered learning platform using React.js, Node.js, Express.js, MongoDB, and Google Gemini API. Implemented AI-generated notes, quizzes, flashcards, PDF processing, AI tutor chat, JWT authentication, role-based access control, and an admin dashboard for user and content management. \\
-{\scriptsize \href{https://github.com/zaid154/NoteGenie}{[GitHub Repo]} \,|\, \href{https://notegenie-d5199.web.app}{[Live Demo]}}
-}
-
-\resumeItem{
-\textbf{YumRun -- Food Ordering React Web Application} \\
-Built a responsive food ordering web application using React.js, Redux Toolkit, React Router v6, Tailwind CSS, and Parcel. Implemented cart, wishlist, checkout, order features, protected routes, lazy loading, reusable components, and dynamic restaurant routing. \\
-{\scriptsize \href{https://github.com/zaid154/Food-App}{[GitHub Repo]} \,|\, \href{https://yumrun-2e144.web.app}{[Live Demo]}}
-}
-
-\resumeItem{
-\textbf{Natifix -- AI-Powered Streaming Platform} \\
-Developed a Netflix-inspired streaming web application using React.js, Redux Toolkit, Tailwind CSS, Firebase Authentication, and TMDB API. Implemented protected routes, movie and TV show browsing, search functionality, watchlist management, YouTube trailer playback, lazy loading, and an AI-powered recommendation chatbot using Google's Gemini API. \\
-{\scriptsize \href{https://github.com/zaid154/Natifix}{[GitHub Repo]} \,|\, \href{https://natifix-6703d.web.app}{[Live Demo]}}
-}
-
+\resumeItem{Engineered a multi-workflow B2B IT procurement platform supporting hardware sales, commercial rentals, buyback requests, RFQ inquiries, Google Gemini AI infrastructure recommendations, Razorpay payments, and Nodemailer alerts.}
+\resumeItem{Implemented a bounded LRU and stale-while-revalidate singleflight cache, atomic inventory deduction and restoration helpers, Auth/Admin/Payment/Media audit logging, Cloudinary uploads, and 8 automated node:test security and cache suites.}
 \end{itemize}
 
-\newpage
+\vspace{2.5pt}
+{\small\textbf{MockMate AI -- AI Technical Interview \& Evaluation Platform} \hfill \href{https://mockmate-pro.vercel.app/}{Live Demo} \,|\, \href{https://github.com/zaid154/Ai-Mock-Interview}{GitHub}} \\
+{\footnotesize\textit{\color{muted}React.js, Node.js, Express.js, MongoDB Atlas, Google Gemini API, Zod, Multer, JWT, Tailwind CSS}}
+\begin{itemize}
+\resumeItem{Built a multi-track interview simulator (Frontend, Backend, Product, Data) supporting voice dictation, code inputs, Zod schema validation, JWT authentication with OTP verification and session revocation, and rate-limited Google Gemini API evaluation with key cooldown failover.}
+\resumeItem{Engineered a Multer and unpdf resume parsing pipeline to contextualize prompts, server-side quiz answer stripping to prevent answer leakage, multi-factor rubric scoring, and exportable candidate scorecards.}
+\end{itemize}
+
+\vspace{2.5pt}
+{\small\textbf{NexaMart -- Full-Stack Electronics E-Commerce Marketplace} \hfill \href{https://nexamart-pro.vercel.app/}{Live Demo} \,|\, \href{https://github.com/zaid154/Nexa-Mart}{GitHub}} \\
+{\footnotesize\textit{\color{muted}React.js, Node.js, Express.js, MongoDB Atlas, Razorpay API, Cloudinary, Zod, Tailwind CSS}}
+\begin{itemize}
+\resumeItem{Architected a full-stack storefront with instant filtering, coupon validation, saved shipping addresses, and role-based access control (RBAC) across admin product, user, and order lifecycle dashboards.}
+\resumeItem{Implemented Razorpay (UPI/Cards) and Cash on Delivery checkout backed by server-side HMAC-SHA256 signature verification, an idempotent webhook fulfillment flow, atomic stock adjustments, and Cloudinary media storage.}
+\end{itemize}
+
+% ================= EDUCATION =================
+\section*{EDUCATION}
+{\small
+\textbf{Bachelor of Computer Applications (BCA)} -- IGNOU, New Delhi \hfill 2023 -- 2026 \,|\, First Division (73.14\%) \\[1pt]
+\textbf{Senior Secondary (Class XII, CBSE)} -- SBV B1 Yamuna Vihar, Delhi \hfill 2023 \\[1pt]
+\textbf{Secondary (Class X, CBSE)} -- SBV B1 Yamuna Vihar, Delhi \hfill 2021
+}
 
 % ================= CERTIFICATIONS =================
-\section*{Certifications}
-
-\begin{itemize}
-
-\resumeItem{Freedom Employability Academy}
-
-\resumeItem{AI for All -- Intel \& Skill India}
-
-\resumeItem{Infosys Springboard -- Exploring Computers}
-
-\resumeItem{Talent Hunt Competition -- PCTI Institute}
-
-\end{itemize}
-
-% ================= ACHIEVEMENTS =================
-\section*{Achievements \& Activities}
-
-\begin{itemize}
-
-\resumeItem{Built multiple frontend and full stack projects to strengthen web development skills}
-
-\resumeItem{Used Git and GitHub for version control and deployment}
-
-\resumeItem{Worked on real-world internship projects involving debugging and feature enhancement}
-
-\resumeItem{Continuously improving problem-solving and MERN Stack development skills}
-
-\end{itemize}
-
-% ================= LANGUAGES =================
-\section*{Languages}
-
-Hindi (Native) \,|\, English (Intermediate)
+\section*{CERTIFICATIONS}
+{\small
+\textbf{Artificial Intelligence for All} -- Intel \& Skill India Digital Hub {\footnotesize \href{https://res.cloudinary.com/uvxhwkuo/image/upload/v1783509362/AI_For_All_zduudf.pdf}{[Certificate]}} \hfill Jul 2025 \\[1pt]
+\textbf{Program in Cyber Awareness AI Basic} -- NIIT Foundation \& Skill India {\footnotesize \href{https://res.cloudinary.com/uvxhwkuo/image/upload/v1783509361/program_in_cyber_awareness_ai_basics_jklrqh.pdf}{[Certificate]}} \hfill Jul 2025 \\[1pt]
+\textbf{Exploring Computers} -- Infosys Springboard {\footnotesize \href{https://res.cloudinary.com/uvxhwkuo/image/upload/v1783509361/Exploring_Computers_kzlldf.pdf}{[Certificate]}} \hfill Jul 2025 \\[1pt]
+\textbf{Fundamentals of Remote Sensing} -- NASA Applied Remote Sensing Training (ARSET) \hfill Aug 2026 \\[1pt]
+\textbf{English, Computer \& Internet Skills (125 Days)} -- FEA {\footnotesize \href{https://res.cloudinary.com/uvxhwkuo/image/upload/v1783509362/FEA_nbp9ft.pdf}{[Certificate]}} \hfill Oct 2025
+}
 
 \end{document}

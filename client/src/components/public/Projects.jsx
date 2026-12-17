@@ -59,7 +59,7 @@ export default function Projects({ site, onOpen }) {
               return (
                 <motion.article
                   key={p._id || p.title}
-                  layout
+                  layout="position"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.97 }}

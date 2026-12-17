@@ -4,14 +4,20 @@ import path from 'path'
 dotenv.config()
 dotenv.config({ path: path.resolve(process.cwd(), '..', '.env') })
 
+const nodeEnv = process.env.NODE_ENV || 'development'
+
 export const env = {
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   port: process.env.PORT || 5000,
   mongoUri: process.env.MONGO_URI || '',
   jwtSecret: process.env.JWT_SECRET || 'change-this-secret',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '12h',
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
-  clientPreviewPattern: process.env.CLIENT_PREVIEW_PATTERN || '^zaid-pro(-[a-z0-9-]+)?\\.vercel\\.app$',
+  clientUrl:
+    process.env.CLIENT_URL ||
+    (nodeEnv === 'production' ? 'https://zaid-pro.vercel.app' : 'http://localhost:5173'),
+  // Disabled by default in production so third-party *.vercel.app subdomains cannot
+  // spoof CORS unless explicitly opted in via CLIENT_PREVIEW_PATTERN.
+  clientPreviewPattern: process.env.CLIENT_PREVIEW_PATTERN || '',
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
     apiKey: process.env.CLOUDINARY_API_KEY || '',

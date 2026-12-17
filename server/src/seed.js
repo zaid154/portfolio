@@ -800,7 +800,9 @@ const items = [
   { type: 'socialLink', title: 'GitHub', order: 1, data: { platform: 'GitHub', url: 'https://github.com/zaid154' } },
   { type: 'socialLink', title: 'LinkedIn', order: 2, data: { platform: 'LinkedIn', url: 'https://www.linkedin.com/in/mohd-zaid-794090231/' } },
   { type: 'socialLink', title: 'Instagram', order: 3, data: { platform: 'Instagram', url: 'https://www.instagram.com/zaidsiddiqui299/' } },
-  { type: 'socialLink', title: 'Email', order: 4, data: { platform: 'Email', url: 'mailto:zaidm1323@gmail.com' } },
+  { type: 'socialLink', title: 'Threads', order: 4, data: { platform: 'Threads', url: 'https://www.threads.com/@zaidsiddiqui299' } },
+  { type: 'socialLink', title: 'WhatsApp', order: 5, data: { platform: 'WhatsApp', url: 'https://wa.me/919911946275' } },
+  { type: 'socialLink', title: 'Email', order: 6, data: { platform: 'Email', url: 'zaidm1323@gmail.com' } },
 
   // ── SEO ──────────────────────────────────────────────────────────────────────
   {

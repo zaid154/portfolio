@@ -1,23 +1,34 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { first, asArray, text } from '../lib/site'
-import { GithubIcon } from './ui'
+import { ErrorBoundary, GithubIcon } from './ui'
+import { HeroSkeleton, PublicSectionSkeleton } from './Skeletons'
 
 import Navbar from './public/Navbar'
 import Hero from './public/Hero'
 import ThingsILove from './public/ThingsILove'
-import About from './public/About'
-import Skills from './public/Skills'
-import Timeline from './public/Timeline'
-import Projects from './public/Projects'
-import Testimonials from './public/Testimonials'
-import Contact from './public/Contact'
-import Footer from './public/Footer'
-import Modal from './public/Modal'
+
+const About = lazy(() => import('./public/About'))
+const Skills = lazy(() => import('./public/Skills'))
+const Timeline = lazy(() => import('./public/Timeline'))
+const Projects = lazy(() => import('./public/Projects'))
+const Testimonials = lazy(() => import('./public/Testimonials'))
+const Contact = lazy(() => import('./public/Contact'))
+const Footer = lazy(() => import('./public/Footer'))
+const Modal = lazy(() => import('./public/Modal'))
+
+function LazySection({ children, fallback = <PublicSectionSkeleton /> }) {
+  return (
+    <ErrorBoundary fallback={null}>
+      <Suspense fallback={fallback}>{children}</Suspense>
+    </ErrorBoundary>
+  )
+}
 
 export default function PublicSite({ site, loading, syncing, theme, toggleTheme }) {
   const [modal, setModal] = useState(null)
   const settings = first(site, 'siteSetting').data
+  const hasHero = Boolean(site?.hero?.length || site?.socialLink?.length)
 
   useEffect(() => {
     const seo = first(site, 'seo').data
@@ -45,18 +56,22 @@ export default function PublicSite({ site, loading, syncing, theme, toggleTheme 
     <>
       <Navbar site={site} settings={settings} theme={theme} toggleTheme={toggleTheme} />
       <main>
-        <Hero site={site} />
+        {loading && !hasHero ? <HeroSkeleton /> : <Hero site={site} />}
         {(syncing ?? loading) && <div className="notice">{text(site, 'syncingLabel')}</div>}
         <ThingsILove site={site} />
-        <About site={site} />
-        <Skills site={site} />
-        <Timeline site={site} />
-        <Projects site={site} onOpen={openProject} />
-        <Testimonials site={site} />
-        <Contact site={site} />
+        <LazySection><About site={site} /></LazySection>
+        <LazySection><Skills site={site} /></LazySection>
+        <LazySection><Timeline site={site} /></LazySection>
+        <LazySection><Projects site={site} onOpen={openProject} /></LazySection>
+        <LazySection><Testimonials site={site} /></LazySection>
+        <LazySection><Contact site={site} /></LazySection>
       </main>
-      <Footer site={site} />
-      {modal && <Modal item={modal} onClose={() => setModal(null)} />}
+      <LazySection fallback={null}><Footer site={site} /></LazySection>
+      {modal && (
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={null}><Modal item={modal} onClose={() => setModal(null)} /></Suspense>
+        </ErrorBoundary>
+      )}
     </>
   )
 }

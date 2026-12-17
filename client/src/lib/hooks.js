@@ -90,6 +90,35 @@ function readSnapshot() {
   }
 }
 
+// Fire a lightweight unauthenticated health check once per session so Render
+// begins waking immediately even before heavy endpoints settle.
+const WAKE_SESSION_KEY = 'portfolio_api_woken'
+export function wakeBackendOnce() {
+  try {
+    if (window.sessionStorage.getItem(WAKE_SESSION_KEY)) return
+    window.sessionStorage.setItem(WAKE_SESSION_KEY, '1')
+  } catch {
+    /* ignore sessionStorage failures */
+  }
+  api.get('/health', { timeout: 45000 }).catch(() => {
+    /* health ping is strictly opportunistic */
+  })
+}
+
+// Show a calm cold-start indicator only when a backend request is still waiting after delayMs.
+export function useColdStartHint(pending, delayMs = 2000) {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    if (!pending) {
+      setSlow(false)
+      return undefined
+    }
+    const timer = setTimeout(() => setSlow(true), delayMs)
+    return () => clearTimeout(timer)
+  }, [pending, delayMs])
+  return slow
+}
+
 // Returns { site, loading, source, stale }. `site` and `loading` keep their exact
 // old meaning for existing callers, except that `loading` is now true ONLY while
 // there is genuinely nothing to show — cached or snapshot content renders immediately.
@@ -106,6 +135,8 @@ export function useSite() {
     // Once the live payload lands it wins permanently — a snapshot that resolves
     // late must never clobber fresher content.
     let hasLive = false
+
+    wakeBackendOnce()
 
     readSnapshot().then((snapshotSite) => {
       if (!alive || hasLive || !snapshotSite) return

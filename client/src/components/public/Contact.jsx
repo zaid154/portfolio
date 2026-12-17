@@ -4,7 +4,7 @@ import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
 import { first, text } from '../../lib/site'
 import { sanitizeHref } from '../../lib/url'
-import { GithubIcon, InstagramIcon, LinkedinIcon, Reveal } from '../ui'
+import { Reveal, SocialIcon } from '../ui'
 import { SectionHeader } from './shared'
 
 export default function Contact({ site }) {
@@ -15,14 +15,6 @@ export default function Contact({ site }) {
     .filter((s) => s.safeUrl)
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' })
   const [sending, setSending] = useState(false)
-
-  const socialIcon = (p = '') => {
-    const key = p.toLowerCase()
-    if (key.includes('github')) return <GithubIcon size={14} />
-    if (key.includes('linkedin')) return <LinkedinIcon size={14} />
-    if (key.includes('instagram')) return <InstagramIcon size={14} />
-    return <ArrowUpRight size={14} />
-  }
 
   async function submit(e) {
     e.preventDefault()
@@ -80,7 +72,7 @@ export default function Contact({ site }) {
                     rel="noopener noreferrer"
                     className="vj-contact-chip"
                   >
-                    {socialIcon(s.data.platform)} {s.data.platform || s.title}
+                    <SocialIcon platform={s.data.platform} size={14} /> {s.data.platform || s.title}
                   </a>
                 ))}
               </div>

@@ -1,10 +1,16 @@
 import axios from 'axios'
 
+let onUnauthorized = null
+export function registerUnauthorizedHandler(fn) {
+  onUnauthorized = typeof fn === 'function' ? fn : null
+}
+
 // In dev, VITE_API_URL is unset → the relative '/api' hits the Vite proxy (same origin,
 // no CORS). In production it's set at build time to the deployed backend, e.g.
 // https://<your-render-service>.onrender.com/api (Vercel), or '/api' for a same-origin deploy.
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
+  withCredentials: true,
   // The API sleeps on Render's free plan; a cold start legitimately takes 30-60s,
   // so this is a "something is actually broken" ceiling, not a latency budget.
   // Nothing waits on it visually — useSite() paints cached/snapshot content first.
@@ -24,22 +30,14 @@ try {
   // Storage blocked or an unparseable base URL — skip the hint.
 }
 
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('portfolio_admin_token')
-  if (token) config.headers.Authorization = `Bearer ${token}`
-  return config
-})
-
-// If the session expires (401) on an authenticated call, drop the token and
-// bounce back to the login page so the user isn't stuck on a broken dashboard.
+// Clear expired/revoked admin session cleanly when an authenticated call returns 401.
 api.interceptors.response.use(
   (res) => res,
   (error) => {
-    if (error?.response?.status === 401 && localStorage.getItem('portfolio_admin_token')) {
-      localStorage.removeItem('portfolio_admin_token')
-      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
-        window.location.assign('/admin')
-      }
+    const reqUrl = String(error?.config?.url || '')
+    const isAuthProbe = reqUrl.includes('/auth/login') || reqUrl.includes('/auth/me')
+    if (error?.response?.status === 401 && !isAuthProbe) {
+      onUnauthorized?.()
     }
     return Promise.reject(error)
   }
