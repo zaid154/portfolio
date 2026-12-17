@@ -4,49 +4,122 @@ import { toast } from 'react-hot-toast'
 import { Search, X, Mail, Trash2 } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
 import { OverviewMsgsSkeleton } from '../Skeletons'
+import { MESSAGE_FILTER_OPTIONS, MESSAGE_STATUS_OPTIONS } from './constants'
+import SelectDropdown from './SelectDropdown'
+import { showUndoToast } from './adminToast'
 
-export default function MessageManager({ messages, loading, reload, onMessagesChange, askConfirm }) {
+export default function MessageManager({
+  messages,
+  loading,
+  reload,
+  onMessagesChange,
+  askConfirm,
+  onRestoreTrash,
+  onTrashChanged,
+}) {
   const [q, setQ] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
   const [open, setOpen] = useState(null)
-  const filtered = messages.filter((m) => `${m.name} ${m.email} ${m.subject} ${m.message}`.toLowerCase().includes(q.toLowerCase()))
+  const [updatingId, setUpdatingId] = useState('')
+
+  const filtered = messages.filter((m) => {
+    if (statusFilter !== 'all' && m.status !== statusFilter) return false
+    if (!q) return true
+    return `${m.name} ${m.email} ${m.subject} ${m.message}`.toLowerCase().includes(q.toLowerCase())
+  })
   const unread = messages.filter((m) => m.status === 'new').length
 
-  async function update(id, status) {
+  async function update(id, status, { silent = false } = {}) {
+    if (updatingId === id) return
     const prev = messages
+    setUpdatingId(id)
     onMessagesChange?.((cur) => cur.map((m) => (m._id === id ? { ...m, status } : m)))
     try {
       await api.put(`/admin/messages/${id}`, { status })
+      if (!silent) toast.success(`Marked message as ${status}`)
     } catch (err) {
       onMessagesChange?.(prev)
+      setOpen((cur) => (cur && cur._id === id ? prev.find((m) => m._id === id) || cur : cur))
       toast.error(getErrorMessage(err))
+    } finally {
+      setUpdatingId('')
     }
   }
+
   function openMsg(m) {
-    if (m.status === 'new') { update(m._id, 'read'); setOpen({ ...m, status: 'read' }) }
-    else setOpen(m)
+    if (m.status === 'new') {
+      update(m._id, 'read', { silent: true })
+      setOpen({ ...m, status: 'read' })
+    } else {
+      setOpen(m)
+    }
   }
-  function remove(id, subject) {
+
+  function remove(m) {
     askConfirm({
+      variant: 'danger',
       title: 'Delete this message?',
-      message: `“${subject}” will be permanently removed from your inbox.`,
+      message: 'This message will be moved to Recovery Trash so you can restore it or permanently delete it later.',
+      details: [
+        { label: 'From', value: m.name || 'Anonymous' },
+        { label: 'Email', value: m.email || '—' },
+        { label: 'Subject', value: m.subject || 'Untitled' },
+      ],
+      confirmLabel: 'Move to Trash',
+      busyLabel: 'Removing…',
       onConfirm: async () => {
-        try { await api.delete(`/admin/messages/${id}`); toast.success('Deleted'); setOpen(null); reload() }
-        catch (err) { toast.error(getErrorMessage(err)) }
+        try {
+          const { data } = await api.delete(`/admin/messages/${m._id}`)
+          const trashId = data?.trashItem?._id
+          setOpen(null)
+          onTrashChanged?.()
+          reload()
+          if (trashId && onRestoreTrash) {
+            showUndoToast({
+              message: `Message “${m.subject}” moved to Recovery`,
+              onUndo: () => onRestoreTrash(trashId),
+            })
+          } else {
+            toast.success('Moved message to Recovery Trash')
+          }
+        } catch (err) {
+          toast.error(getErrorMessage(err))
+          throw err
+        }
       },
     })
   }
 
   const fmtDate = (d) => {
     if (!d) return ''
-    try { return new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) }
-    catch { return '' }
+    try {
+      return new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+    } catch {
+      return ''
+    }
   }
 
   return (
     <section className="messages">
       <div className="msg-toolbar">
-        <span className="msg-count">{messages.length} message{messages.length === 1 ? '' : 's'}{unread ? <> · <em>{unread} new</em></> : null}</span>
-        <div className="search-box"><Search size={15} /><input aria-label="Search messages" placeholder="Search messages" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <span className="msg-count">
+          {filtered.length} of {messages.length} message{messages.length === 1 ? '' : 's'}
+          {unread ? <> · <em>{unread} new</em></> : null}
+        </span>
+        <div className="msg-controls">
+          <SelectDropdown
+            variant="compact"
+            align="right"
+            ariaLabel="Filter messages by status"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={MESSAGE_FILTER_OPTIONS}
+          />
+          <div className="search-box">
+            <Search size={15} />
+            <input aria-label="Search messages" placeholder="Search messages" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+        </div>
       </div>
 
       <div className="msg-list">
@@ -54,22 +127,39 @@ export default function MessageManager({ messages, loading, reload, onMessagesCh
           <button className={m.status === 'new' ? 'msg-row unread' : 'msg-row'} key={m._id} onClick={() => openMsg(m)}>
             <span className="msg-avatar">{(m.name || '?').trim().charAt(0).toUpperCase()}</span>
             <span className="msg-row-main">
-              <span className="msg-row-name">{m.name || 'Anonymous'}{m.status === 'new' && <span className="msg-dot" title="Unread" />}</span>
+              <span className="msg-row-name">
+                {m.name || 'Anonymous'}
+                {m.status === 'new' && <span className="msg-dot" title="Unread" />}
+                {m.status === 'archived' && <span className="badge" style={{ marginLeft: 4 }}>archived</span>}
+              </span>
               <span className="msg-row-subject">{m.subject}</span>
             </span>
             <span className="msg-row-date">{fmtDate(m.createdAt)}</span>
           </button>
         ))}
-        {!loading && !filtered.length && <div className="empty">{q ? 'No matching messages.' : 'No messages yet — enquiries from your contact form will appear here.'}</div>}
+        {!loading && !filtered.length && (
+          <div className="empty">
+            {q || statusFilter !== 'all'
+              ? 'No matching messages for your current filter.'
+              : 'No messages yet — enquiries from your contact form will appear here.'}
+          </div>
+        )}
         {loading && <OverviewMsgsSkeleton count={4} />}
       </div>
 
       <AnimatePresence>
         {open && (
           <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)}>
-            <motion.div className="msg-modal glass" onClick={(e) => e.stopPropagation()}
-              initial={{ opacity: 0, y: 20, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }}>
-              <button className="msg-modal-close" onClick={() => setOpen(null)} aria-label="Close"><X size={18} /></button>
+            <motion.div
+              className="msg-modal glass"
+              onClick={(e) => e.stopPropagation()}
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+            >
+              <button className="msg-modal-close" onClick={() => setOpen(null)} aria-label="Close">
+                <X size={18} />
+              </button>
               <div className="msg-modal-head">
                 <span className="msg-avatar lg">{(open.name || '?').trim().charAt(0).toUpperCase()}</span>
                 <div className="msg-modal-who">
@@ -81,13 +171,24 @@ export default function MessageManager({ messages, loading, reload, onMessagesCh
               <h2 className="msg-modal-subject">{open.subject}</h2>
               <p className="msg-modal-body">{open.message}</p>
               <div className="msg-modal-actions">
-                <a className="btn primary compact" href={`mailto:${open.email}?subject=Re: ${encodeURIComponent(open.subject)}`}><Mail size={15} /> Reply</a>
-                <select className="msg-status" aria-label="Message status" value={open.status} onChange={(e) => { update(open._id, e.target.value); setOpen({ ...open, status: e.target.value }) }}>
-                  <option value="new">New</option>
-                  <option value="read">Read</option>
-                  <option value="archived">Archived</option>
-                </select>
-                <button className="btn danger compact msg-modal-del" onClick={() => remove(open._id, open.subject)}><Trash2 size={15} /> Delete</button>
+                <a className="btn primary compact" href={`mailto:${open.email}?subject=Re: ${encodeURIComponent(open.subject)}`}>
+                  <Mail size={15} /> Reply
+                </a>
+                <SelectDropdown
+                  variant="compact"
+                  align="left"
+                  ariaLabel="Message status"
+                  disabled={updatingId === open._id}
+                  value={open.status}
+                  onChange={(val) => {
+                    update(open._id, val)
+                    setOpen((cur) => (cur ? { ...cur, status: val } : cur))
+                  }}
+                  options={MESSAGE_STATUS_OPTIONS}
+                />
+                <button className="btn danger compact msg-modal-del" onClick={() => remove(open)}>
+                  <Trash2 size={15} /> Delete
+                </button>
               </div>
             </motion.div>
           </motion.div>

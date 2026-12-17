@@ -135,6 +135,8 @@ export function useSite() {
     // Once the live payload lands it wins permanently — a snapshot that resolves
     // late must never clobber fresher content.
     let hasLive = false
+    let lastFetchAt = 0
+    const REVALIDATE_MIN_MS = 4000
 
     wakeBackendOnce()
 
@@ -146,30 +148,46 @@ export function useSite() {
       )
     })
 
-    api
-      .get('/public/site')
-      .then(({ data }) => {
-        if (!alive) return
-        hasLive = true
-        const site = isPlainObject(data?.site) ? data.site : {}
-        setState({ site, loading: false, source: 'live', pending: false })
-        writeSiteCache(site)
-      })
-      .catch(() => {
-        if (!alive) return
-        // An unreachable API must not blank out a page that's already rendering
-        // cached or snapshot content — only clear the spinner if we have nothing.
-        // Either way the request has settled, so `pending` goes false: an API that
-        // never answers must not leave the "syncing" hint on screen forever.
-        setState((prev) =>
-          prev.loading
-            ? { site: {}, loading: false, source: null, pending: false }
-            : { ...prev, pending: false }
-        )
-      })
+    const fetchLiveSite = (force = false) => {
+      const now = Date.now()
+      if (!force && now - lastFetchAt < REVALIDATE_MIN_MS) return
+      lastFetchAt = now
+      api
+        .get('/public/site')
+        .then(({ data }) => {
+          if (!alive) return
+          hasLive = true
+          const site = isPlainObject(data?.site) ? data.site : {}
+          setState({ site, loading: false, source: 'live', pending: false })
+          writeSiteCache(site)
+        })
+        .catch(() => {
+          if (!alive) return
+          // An unreachable API must not blank out a page that's already rendering
+          // cached or snapshot content — only clear the spinner if we have nothing.
+          // Either way the request has settled, so `pending` goes false: an API that
+          // never answers must not leave the "syncing" hint on screen forever.
+          setState((prev) =>
+            prev.loading
+              ? { site: {}, loading: false, source: null, pending: false }
+              : { ...prev, pending: false }
+          )
+        })
+    }
+
+    fetchLiveSite(true)
+
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'hidden') return
+      fetchLiveSite(false)
+    }
+    window.addEventListener('focus', onFocusOrVisible)
+    document.addEventListener('visibilitychange', onFocusOrVisible)
 
     return () => {
       alive = false
+      window.removeEventListener('focus', onFocusOrVisible)
+      document.removeEventListener('visibilitychange', onFocusOrVisible)
     }
   }, [])
 

@@ -1,67 +1,70 @@
 import crypto from 'crypto'
+import SiteMeta from '../models/SiteMeta.js'
 
 /**
- * In-process cache for the public site payload.
+ * Process-local site payload cache backed by a lightweight MongoDB watermark.
  *
- * `GET /api/public/site` is the one request the whole public page blocks on, and
- * it fans out one query per content type. On Render's free plan (cold starts,
- * one shared CPU) that fan-out is the slowest thing the visitor waits for, so we
- * build it at most once every TTL and hand every other request the already
- * serialized bytes.
+ * Why the DB watermark matters:
+ * The local dev API, Render production API, and CLI `seed.js` all write to the
+ * SAME MongoDB database, while each Node process has its own RAM. Without a
+ * shared watermark, an edit saved on localhost (or re-seeded from CLI) stayed
+ * invisible on Render for the full TTL.
  *
- * Three things this gives the controller:
- *  - `json`  — the response body, serialized ONCE per rebuild (no per-request
- *              JSON.stringify of the entire site).
- *  - `etag`  — a strong ETag (sha1 of exactly those bytes), so repeat visitors
- *              get a ~0-byte 304 instead of the payload.
- *  - single-flight — concurrent requests arriving during a cold rebuild all
- *              await the SAME builder promise, so a cold start costs one DB
- *              round-trip, not one per waiting request.
- *
- * The cache is per-process and deliberately not Redis: this API runs as a single
- * small instance, and admin writes call `invalidateSite()` in-process.
+ * Reading ONE primary-key doc (`_id: 'site_version'`) throttled to at most once
+ * every 2 seconds keeps burst protection and cold-start single-flight intact
+ * while propagating cross-server CMS updates almost instantaneously.
  */
 
-// How long a built payload is served before it is rebuilt from MongoDB.
-const SITE_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
+const SITE_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes safety ceiling
+const WATERMARK_CHECK_MS = 2 * 1000 // 2 seconds DB watermark check throttle
+const WATERMARK_ID = 'site_version'
 
-// { site, json, etag, builtAt } — the last successfully built payload.
+// { site, json, etag, builtAt, checkedAt, dbVersion }
 let cached = null
-
-// The in-flight rebuild, shared by every request that arrives while it runs.
 let inFlight = null
-
-// Bumped by invalidateSite(). A rebuild that started before an invalidation is
-// stale by the time it resolves, so it must not be stored — otherwise an admin
-// edit made mid-rebuild would sit behind old data for a full TTL.
 let generation = 0
 
-function buildEntry(site) {
-  // Serialize the exact response shape the frontend depends on: { success, site }.
+async function readDbVersion() {
+  try {
+    const doc = await SiteMeta.findById(WATERMARK_ID, 'version').lean()
+    return typeof doc?.version === 'number' ? doc.version : 0
+  } catch {
+    return null
+  }
+}
+
+function buildEntry(site, dbVersion) {
   const json = JSON.stringify({ success: true, site })
   const etag = `"${crypto.createHash('sha1').update(json).digest('hex')}"`
-  return { site, json, etag, builtAt: Date.now() }
+  const now = Date.now()
+  return { site, json, etag, builtAt: now, checkedAt: now, dbVersion }
 }
 
 /**
- * Return the cached site entry, building it with `builder()` when the cache is
- * empty or expired. `builder` must resolve to the plain `site` object.
- *
- * @param {() => Promise<object>} builder
- * @returns {Promise<{ site: object, json: string, etag: string, builtAt: number }>}
+ * Return the cached site entry when fresh AND aligned with MongoDB's watermark,
+ * rebuilding with `builder()` (single-flight) whenever invalidated or expired.
  */
 export async function getCachedSite(builder) {
-  if (cached && Date.now() - cached.builtAt < SITE_CACHE_TTL_MS) return cached
+  const now = Date.now()
+  if (cached && now - cached.builtAt < SITE_CACHE_TTL_MS) {
+    if (now - cached.checkedAt < WATERMARK_CHECK_MS) {
+      return cached
+    }
+    const dbVersion = await readDbVersion()
+    if (dbVersion === null || dbVersion === cached.dbVersion) {
+      cached.checkedAt = Date.now()
+      return cached
+    }
+    // Another server or seed script bumped MongoDB -> force immediate rebuild.
+    cached = null
+  }
 
-  // Single-flight: a rebuild is already running — wait for it instead of firing
-  // another fan-out at the database.
   if (inFlight) return inFlight
 
   const startedAt = generation
   inFlight = (async () => {
-    const site = await builder()
-    const entry = buildEntry(site)
-    // Only publish if nothing invalidated the cache while we were querying.
+    const [dbVersion, site] = await Promise.all([readDbVersion(), builder()])
+    const entry = buildEntry(site, dbVersion)
     if (generation === startedAt) cached = entry
     return entry
   })().finally(() => {
@@ -72,11 +75,19 @@ export async function getCachedSite(builder) {
 }
 
 /**
- * Drop the cached payload so the next request rebuilds from MongoDB. Called
- * after every successful content mutation so admin edits are visible on the
- * public site immediately, not after the TTL.
+ * Clear local RAM cache AND bump MongoDB's shared watermark so every running
+ * backend instance (localhost or Render) rebuilds on the very next request.
  */
-export function invalidateSite() {
+export async function invalidateSite() {
   cached = null
   generation += 1
+  try {
+    await SiteMeta.findByIdAndUpdate(
+      WATERMARK_ID,
+      { $inc: { version: 1 } },
+      { upsert: true, returnDocument: 'after' }
+    )
+  } catch {
+    // Non-fatal if called during shutdown/disconnected state; local cache is already cleared.
+  }
 }

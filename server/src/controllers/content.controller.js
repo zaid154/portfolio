@@ -1,4 +1,5 @@
 import slugify from 'slugify'
+import DeletedItem from '../models/DeletedItem.js'
 import {
   modelForType,
   isKnownType,
@@ -9,90 +10,19 @@ import {
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { ApiError } from '../utils/apiError.js'
 import { invalidateSite } from '../utils/siteCache.js'
-import { deleteFromCloudinary, extractCloudinaryMeta } from '../utils/cloudinary.js'
+import {
+  cleanupUnusedAssets,
+  deleteSnapshotAssetsSafely,
+  readMediaMap,
+  uniqueSlug,
+} from '../utils/contentAssets.js'
+import { extractCloudinaryMeta } from '../utils/cloudinary.js'
 
-const MEDIA_DATA_FIELDS = ['image', 'coverImage', 'avatar', 'logoImage', 'url']
-
-function readMediaMap(media) {
-  if (!media) return {}
-  return media instanceof Map ? Object.fromEntries(media.entries()) : { ...media }
-}
-
-function collectAssets(doc) {
-  const assets = new Map() // publicId -> { publicId, resourceType, url }
-  const storedMedia = readMediaMap(doc?.media)
-  for (const asset of Object.values(storedMedia)) {
-    if (asset?.publicId) {
-      assets.set(asset.publicId, {
-        publicId: asset.publicId,
-        resourceType: asset.resourceType || 'image',
-        url: asset.url,
-      })
-    }
-  }
-  const data = doc?.data || {}
-  for (const field of MEDIA_DATA_FIELDS) {
-    const val = data[field]
-    const parsed = extractCloudinaryMeta(val)
-    if (parsed && !assets.has(parsed.publicId)) {
-      assets.set(parsed.publicId, parsed)
-    }
-  }
-  return assets
-}
-
-async function cleanupUnusedAssets(prevDoc, nextData, nextMedia) {
-  const oldAssets = collectAssets(prevDoc)
-  if (!oldAssets.size) return
-
-  const keptUrls = new Set()
-  const keptPublicIds = new Set()
-  const mergedData = nextData !== undefined ? nextData : prevDoc.data || {}
-  const mergedMedia = nextMedia !== undefined ? readMediaMap(nextMedia) : readMediaMap(prevDoc.media)
-
-  for (const field of MEDIA_DATA_FIELDS) {
-    if (typeof mergedData[field] === 'string' && mergedData[field].trim()) {
-      const url = mergedData[field].trim()
-      keptUrls.add(url)
-      const parsed = extractCloudinaryMeta(url)
-      if (parsed) keptPublicIds.add(parsed.publicId)
-    }
-  }
-  for (const asset of Object.values(mergedMedia)) {
-    if (asset?.publicId) keptPublicIds.add(asset.publicId)
-    if (asset?.url) keptUrls.add(asset.url.trim())
-  }
-
-  const deletions = []
-  for (const asset of oldAssets.values()) {
-    if (!keptPublicIds.has(asset.publicId) && (!asset.url || !keptUrls.has(asset.url))) {
-      deletions.push(deleteFromCloudinary(asset.publicId, asset.resourceType).catch(() => null))
-    }
-  }
-  if (deletions.length) await Promise.allSettled(deletions)
-}
-
-async function deleteAllDocumentAssets(doc) {
-  const assets = collectAssets(doc)
-  if (!assets.size) return
-  await Promise.allSettled(
-    Array.from(assets.values()).map((asset) =>
-      deleteFromCloudinary(asset.publicId, asset.resourceType).catch(() => null)
-    )
-  )
-}
-
-// Generate a slug that doesn't collide within the given scope (whole collection
-// for standalone types, or {type} within the shared collection).
-async function uniqueSlug(model, base, scope, excludeId) {
-  const root = (base && base.trim()) || 'item'
-  let slug = root
-  let n = 2
-  // eslint-disable-next-line no-await-in-loop
-  while (await model.exists({ ...scope, slug, _id: { $ne: excludeId || null } })) {
-    slug = `${root}-${n++}`
-  }
-  return slug
+function summarizeContent(doc) {
+  const d = doc?.data || {}
+  return String(
+    d.url || d.role || d.company || d.institution || d.platform || d.issuer || d.email || ''
+  ).slice(0, 180)
 }
 
 export const listContent = asyncHandler(async (req, res) => {
@@ -133,7 +63,7 @@ export const createContent = asyncHandler(async (req, res) => {
     data: data || {},
     ...(media ? { media } : {}),
   })
-  invalidateSite()
+  await invalidateSite()
   res.status(201).json({ success: true, item })
 })
 
@@ -152,7 +82,7 @@ export const updateContent = asyncHandler(async (req, res) => {
   }
 
   const item = await model.findByIdAndUpdate(doc._id, payload, {
-    new: true,
+    returnDocument: 'after',
     runValidators: true,
   })
 
@@ -160,15 +90,92 @@ export const updateContent = asyncHandler(async (req, res) => {
     await cleanupUnusedAssets(doc, payload.data, payload.media)
   }
 
-  invalidateSite()
+  await invalidateSite()
   res.json({ success: true, item })
 })
 
 export const deleteContent = asyncHandler(async (req, res) => {
   const found = await findAcrossModels(req.params.id)
   if (!found) throw new ApiError(404, 'Content item not found')
-  await found.model.findByIdAndDelete(found.doc._id)
-  await deleteAllDocumentAssets(found.doc)
-  invalidateSite()
-  res.json({ success: true })
+  const { model, doc } = found
+
+  if (req.query.permanent === 'true') {
+    await model.findByIdAndDelete(doc._id)
+    await deleteSnapshotAssetsSafely(doc)
+    await invalidateSite()
+    return res.json({ success: true, permanent: true })
+  }
+
+  const trashItem = await DeletedItem.create({
+    kind: 'content',
+    originalId: doc._id,
+    contentType: doc.type,
+    title: doc.title || doc.data?.name || 'Untitled',
+    summary: summarizeContent(doc),
+    snapshot: {
+      type: doc.type,
+      title: doc.title,
+      slug: doc.slug,
+      status: doc.status,
+      order: doc.order,
+      featured: doc.featured,
+      data: doc.data || {},
+      media: readMediaMap(doc.media),
+    },
+  })
+
+  await model.findByIdAndDelete(doc._id)
+  await invalidateSite()
+  res.json({ success: true, trashItem })
+})
+
+/**
+ * Safely detach a saved file/URL field (such as the uploaded Resume PDF or an
+ * entry image) into Recovery Trash instead of immediately purging its asset
+ * on Cloudinary, allowing 1-click Undo / Restore before permanent deletion.
+ */
+export const detachContentMedia = asyncHandler(async (req, res) => {
+  const found = await findAcrossModels(req.params.id)
+  if (!found) throw new ApiError(404, 'Content item not found')
+  const { model, doc } = found
+  const { field } = req.body
+
+  const currentUrl = String(doc.data?.[field] || '').trim()
+  const storedMap = readMediaMap(doc.media)
+  const storedAsset = storedMap[field] || extractCloudinaryMeta(currentUrl)
+
+  if (!currentUrl && !storedAsset?.publicId) {
+    throw new ApiError(400, `No attached file found in "${field}".`)
+  }
+
+  const trashItem = await DeletedItem.create({
+    kind: 'media-field',
+    originalId: doc._id,
+    contentType: doc.type,
+    field,
+    title:
+      doc.type === 'resume'
+        ? doc.data?.label || 'Resume PDF'
+        : `${doc.title || doc.type} (${field})`,
+    summary: currentUrl || storedAsset?.url || '',
+    snapshot: {
+      field,
+      url: currentUrl || storedAsset?.url || '',
+      label: doc.data?.label || '',
+      mediaAsset: storedAsset?.publicId ? storedAsset : null,
+    },
+  })
+
+  const nextData = { ...(doc.data || {}), [field]: '' }
+  const nextMedia = { ...storedMap }
+  delete nextMedia[field]
+
+  const item = await model.findByIdAndUpdate(
+    doc._id,
+    { data: nextData, media: nextMedia },
+    { returnDocument: 'after', runValidators: true }
+  )
+
+  await invalidateSite()
+  res.json({ success: true, item, trashItem })
 })

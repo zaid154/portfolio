@@ -13,6 +13,7 @@ import { hasEverConnected } from './config/db.js'
 import authRoutes from './routes/auth.routes.js'
 import contentRoutes from './routes/content.routes.js'
 import messageRoutes from './routes/message.routes.js'
+import trashRoutes from './routes/trash.routes.js'
 import publicRoutes from './routes/public.routes.js'
 import testimonialRoutes from './routes/testimonial.routes.js'
 import uploadRoutes from './routes/upload.routes.js'
@@ -43,6 +44,7 @@ app.use(
         'object-src': ["'none'"],
         'base-uri': ["'self'"],
         'frame-ancestors': ["'none'"],
+        'frame-src': ["'self'", 'https://res.cloudinary.com', 'blob:'],
         'img-src': ["'self'", 'data:', 'https:'],
       },
     },
@@ -123,6 +125,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes)
 app.use('/api/admin/content', contentRoutes)
 app.use('/api/admin/messages', messageRoutes)
+app.use('/api/admin/trash', trashRoutes)
 app.use('/api/upload', uploadRoutes)
 app.use('/api/testimonials', testimonialRoutes)
 app.use('/api/public', publicRoutes)

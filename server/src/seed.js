@@ -4,6 +4,7 @@ import { connectDb } from './config/db.js'
 import User from './models/User.js'
 import { modelForType, scopeForType } from './models/contentModels.js'
 import Message from './models/Message.js'
+import { invalidateSite } from './utils/siteCache.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE ONE AND ONLY SEED.  Run it with:  npm run seed
@@ -112,7 +113,7 @@ const items = [
     order: 4,
     data: {
       level: '90',
-      skills: ['Git', 'GitHub', 'Postman', 'VS Code', 'Vite', 'Parcel', 'Vercel', 'Render'],
+      skills: ['Git', 'GitHub', 'Postman', 'VS Code', 'Vite', 'Parcel', 'Vercel', 'Render', 'Claude', 'Codex', 'AntiGravity'],
     },
   },
 
@@ -962,6 +963,7 @@ async function seed() {
     })
   }
 
+  await invalidateSite()
   console.log('Seed complete')
   process.exit(0)
 }

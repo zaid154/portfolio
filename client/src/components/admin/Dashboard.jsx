@@ -4,7 +4,7 @@ import { toast } from 'react-hot-toast'
 import {
   LayoutDashboard, LogOut, Mail, Menu, Plus, Search, X, Quote,
   FileStack, Info, Sun, MoonStar, ChevronUp, ChevronDown, Eye, EyeOff, UserCog, ArrowUpRight,
-  User, FolderGit2, Briefcase, Share2, Settings,
+  User, FolderGit2, Briefcase, Share2, Settings, ArchiveRestore,
 } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
 import { clearAuthSession } from '../../lib/authSession'
@@ -12,13 +12,14 @@ import { clearSiteCache } from '../../lib/hooks'
 import { contentTypes } from '../../lib/contentTypes'
 import { initials } from '../../lib/site'
 import { TYPE_ICONS, CONTENT_GROUPS, formatSocialTarget, rowThumb } from './constants'
-import { SocialIcon } from '../ui'
+import { SocialIcon } from '../icons/SocialIcons'
 import { ListRowsSkeleton } from '../Skeletons'
 import Overview from './Overview'
 import Editor from './Editor'
 import MessageManager from './MessageManager'
 import ConfirmDialog from './ConfirmDialog'
 import Account from './Account'
+import TrashModal from './TrashModal'
 
 const GROUP_ICONS = {
   profile: User,
@@ -31,6 +32,8 @@ const GROUP_ICONS = {
 export default function Dashboard({ theme, toggleTheme }) {
   const [items, setItems] = useState([])
   const [messages, setMessages] = useState([])
+  const [trashItems, setTrashItems] = useState([])
+  const [trashOpen, setTrashOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [view, setView] = useState('overview')
   const [activeType, setActiveType] = useState('hero')
@@ -38,29 +41,60 @@ export default function Dashboard({ theme, toggleTheme }) {
   const [sideOpen, setSideOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [confirm, setConfirm] = useState({ open: false })
+  const [busyRowId, setBusyRowId] = useState('')
   const dirtyRef = useRef(false)
+  const discardCleanupRef = useRef(null)
   const navigate = useNavigate()
 
   const askConfirm = useCallback((cfg) => setConfirm({ open: true, ...cfg }), [])
   const setDirty = useCallback((d) => { dirtyRef.current = d }, [])
+  const registerDiscard = useCallback((fn) => { discardCleanupRef.current = fn }, [])
+
   const guard = useCallback((action) => {
     if (dirtyRef.current) {
-      askConfirm({ title: 'Discard changes?', message: 'You have unsaved edits. Discard them?', confirmLabel: 'Discard', onConfirm: () => { dirtyRef.current = false; action() } })
-    } else action()
+      askConfirm({
+        variant: 'warning',
+        title: 'Discard unsaved changes?',
+        message: 'You have unsaved edits in the open form. Leaving now will discard them and clean up any uncommitted uploads.',
+        confirmLabel: 'Discard Changes',
+        onConfirm: async () => {
+          await discardCleanupRef.current?.()
+          dirtyRef.current = false
+          action()
+        },
+      })
+    } else {
+      action()
+    }
   }, [askConfirm])
 
-  async function load() {
+  const loadTrash = useCallback(async () => {
     try {
-      const [c, m] = await Promise.all([api.get('/admin/content'), api.get('/admin/messages')])
+      const { data } = await api.get('/admin/trash')
+      setTrashItems(data.items || [])
+    } catch {
+      // Trash count is non-blocking on initial boot
+    }
+  }, [])
+
+  const load = useCallback(async () => {
+    try {
+      const [c, m, t] = await Promise.all([
+        api.get('/admin/content'),
+        api.get('/admin/messages'),
+        api.get('/admin/trash').catch(() => ({ data: { items: [] } })),
+      ])
       setItems(c.data.items || [])
       setMessages(m.data.items || [])
+      setTrashItems(t.data.items || [])
     } catch (err) {
       toast.error(getErrorMessage(err))
     } finally {
       setLoading(false)
     }
-  }
-  useEffect(() => { load() }, [])
+  }, [])
+
+  useEffect(() => { load() }, [load])
 
   // Esc closes the mobile sidebar
   useEffect(() => {
@@ -93,7 +127,8 @@ export default function Dashboard({ theme, toggleTheme }) {
     entries: items.length,
     unread: messages.filter((m) => m.status === 'new').length,
     testimonials: items.filter((i) => i.type === 'testimonial').length,
-  }), [items, messages])
+    trash: trashItems.length,
+  }), [items, messages, trashItems])
 
   // Auto-open singleton items (Hero, About, Resume, Contact Info, Site Settings, etc.)
   // instead of making the admin click a 1-item list first.
@@ -145,7 +180,19 @@ export default function Dashboard({ theme, toggleTheme }) {
   }
   function selectEntry(item) { guard(() => setEditing(item)) }
   function newEntry() {
-    guard(() => setEditing({ type: activeType, title: '', status: 'published', order: typed.length, featured: false, data: {} }))
+    guard(() => {
+      const defaultData = activeType === 'resume' ? { label: 'Download Resume', url: '' } : {}
+      const defaultTitle = active?.singleton ? (active.label || activeType) : ''
+      setEditing({
+        type: activeType,
+        title: defaultTitle,
+        status: 'published',
+        order: active?.singleton ? 1 : typed.length,
+        featured: false,
+        data: defaultData,
+        media: {},
+      })
+    })
   }
 
   function reloadAfterMutation() {
@@ -153,7 +200,76 @@ export default function Dashboard({ theme, toggleTheme }) {
     load()
   }
 
+  const restoreFromTrash = useCallback(async (trashIdOrItem) => {
+    const id = typeof trashIdOrItem === 'string' ? trashIdOrItem : trashIdOrItem?._id
+    if (!id) return
+    try {
+      const { data } = await api.post(`/admin/trash/${id}/restore`)
+      clearSiteCache()
+      await load()
+      if (data?.kind === 'media-field' && data?.restored?._id) {
+        setEditing((cur) => (cur && cur._id === data.restored._id ? data.restored : cur))
+      } else if (data?.restored?.type === activeType) {
+        setEditing(data.restored)
+      }
+      toast.success('Restored successfully')
+    } catch (err) {
+      toast.error(getErrorMessage(err))
+      throw err
+    }
+  }, [activeType, load])
+
+  function permanentDeleteTrashItem(item) {
+    askConfirm({
+      variant: 'danger',
+      title: 'Permanently delete this item?',
+      message: 'This action cannot be undone. Both the database record and any attached Cloudinary files will be permanently destroyed.',
+      details: [
+        { label: 'Category', value: item.contentType || item.kind },
+        { label: 'Title', value: item.title || 'Untitled' },
+        ...(item.summary ? [{ label: 'Details', value: item.summary }] : []),
+      ],
+      requireAck: 'I understand this permanently deletes data and attached Cloudinary files.',
+      confirmLabel: 'Delete Permanently',
+      busyLabel: 'Purging…',
+      onConfirm: async () => {
+        try {
+          await api.delete(`/admin/trash/${item._id}`, { data: { confirmed: true } })
+          setTrashItems((cur) => cur.filter((x) => x._id !== item._id))
+          toast.success('Permanently deleted')
+        } catch (err) {
+          toast.error(getErrorMessage(err))
+          throw err
+        }
+      },
+    })
+  }
+
+  function emptyTrash() {
+    if (!trashItems.length) return
+    askConfirm({
+      variant: 'danger',
+      title: 'Empty entire Recovery Trash?',
+      message: `All ${trashItems.length} deleted item(s) and their unreferenced Cloudinary files will be permanently purged.`,
+      details: [{ label: 'Items to purge', value: `${trashItems.length} record(s)` }],
+      requireAck: `Yes, permanently delete all ${trashItems.length} item(s).`,
+      confirmLabel: 'Empty Trash',
+      busyLabel: 'Emptying…',
+      onConfirm: async () => {
+        try {
+          const { data } = await api.delete('/admin/trash', { data: { confirmed: true } })
+          setTrashItems([])
+          toast.success(`Purged ${data.purged ?? 0} item(s) permanently`)
+        } catch (err) {
+          toast.error(getErrorMessage(err))
+          throw err
+        }
+      },
+    })
+  }
+
   async function move(entry, dir) {
+    if (busyRowId) return
     const list = [...typed]
     const idx = list.findIndex((x) => x._id === entry._id)
     const j = idx + dir
@@ -165,27 +281,58 @@ export default function Dashboard({ theme, toggleTheme }) {
     if (!updates.length) return
     const orderMap = new Map(updates)
     const prevItems = items
+    setBusyRowId(entry._id)
     setItems((cur) => cur.map((x) => (orderMap.has(x._id) ? { ...x, order: orderMap.get(x._id) } : x)))
     try {
       await Promise.all(updates.map(([id, order]) => api.put(`/admin/content/${id}`, { order })))
       clearSiteCache()
+      toast.success('Order updated')
     } catch (err) {
       setItems(prevItems)
       toast.error(getErrorMessage(err))
+    } finally {
+      setBusyRowId('')
     }
   }
-  async function toggleStatus(entry) {
-    const nextStatus = entry.status === 'published' ? 'draft' : 'published'
+
+  async function applyStatusToggle(entry, nextStatus) {
+    if (busyRowId === entry._id) return
     const prevItems = items
+    setBusyRowId(entry._id)
     setItems((cur) => cur.map((x) => (x._id === entry._id ? { ...x, status: nextStatus } : x)))
-    toast.success(nextStatus === 'published' ? 'Published' : 'Hidden (moved to bottom)')
+    setEditing((cur) => (cur && cur._id === entry._id ? { ...cur, status: nextStatus } : cur))
     try {
       await api.put(`/admin/content/${entry._id}`, { status: nextStatus })
       clearSiteCache()
+      toast.success(nextStatus === 'published' ? `Published “${entry.title || 'entry'}”` : `Hidden “${entry.title || 'entry'}”`)
     } catch (err) {
       setItems(prevItems)
+      setEditing((cur) => (cur && cur._id === entry._id ? { ...cur, status: entry.status } : cur))
       toast.error(getErrorMessage(err))
+      throw err
+    } finally {
+      setBusyRowId('')
     }
+  }
+
+  function toggleStatus(entry) {
+    if (busyRowId === entry._id) return
+    const nextStatus = entry.status === 'published' ? 'draft' : 'published'
+    if (nextStatus === 'draft') {
+      askConfirm({
+        variant: 'warning',
+        title: 'Hide entry from live portfolio?',
+        message: 'Hidden entries remain saved in your CMS but are immediately removed from public view.',
+        details: [
+          { label: 'Section', value: active?.label || entry.type },
+          { label: 'Entry', value: entry.title || 'Untitled' },
+        ],
+        confirmLabel: 'Hide Entry',
+        onConfirm: () => applyStatusToggle(entry, 'draft'),
+      })
+      return
+    }
+    applyStatusToggle(entry, 'published')
   }
 
   return (
@@ -275,7 +422,17 @@ export default function Dashboard({ theme, toggleTheme }) {
               </h1>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <div className="admin-top-actions">
+            <button
+              type="button"
+              className={`btn ghost compact trash-trigger${stats.trash > 0 ? ' has-items' : ''}`}
+              onClick={() => setTrashOpen(true)}
+              title="Open Recovery Trash"
+            >
+              <ArchiveRestore size={15} />
+              <span className="trash-btn-lbl">Recovery</span>
+              {stats.trash > 0 && <span className="tab-count">{stats.trash}</span>}
+            </button>
             {toggleTheme && (
               <button
                 className="icon-btn"
@@ -290,7 +447,15 @@ export default function Dashboard({ theme, toggleTheme }) {
           </div>
         </div>
 
-        {view === 'overview' && <Overview stats={stats} messages={messages} loading={loading} goView={goView} />}
+        {view === 'overview' && (
+          <Overview
+            stats={stats}
+            messages={messages}
+            loading={loading}
+            goView={goView}
+            openTrash={() => setTrashOpen(true)}
+          />
+        )}
 
         {activeGroup && (
           <div className="section-tabs" role="tablist" aria-label={`${activeGroup.label} sections`}>
@@ -319,93 +484,119 @@ export default function Dashboard({ theme, toggleTheme }) {
         )}
 
         {(Boolean(activeGroup) || view === 'testimonials') && (
-        <div className={isSingletonView ? 'workspace singleton' : 'workspace'}>
-          {!isSingletonView && (
-          <section className="panel glass">
-            <div className="panel-head">
-              <div className="panel-title-wrap">
-                <h2>{active?.label} {active?.singleton && <span className="badge">one per site</span>}</h2>
-                <p className="section-desc"><Info size={13} /> {active?.desc}</p>
-              </div>
-              {!singletonFull && (
-                <button className="btn primary compact" onClick={newEntry}><Plus size={15} /> New</button>
-              )}
-            </div>
+          <div className={isSingletonView ? 'workspace singleton' : 'workspace'}>
+            {!isSingletonView && (
+              <section className="panel glass">
+                <div className="panel-head">
+                  <div className="panel-title-wrap">
+                    <h2>{active?.label} {active?.singleton && <span className="badge">one per site</span>}</h2>
+                    <p className="section-desc"><Info size={13} /> {active?.desc}</p>
+                  </div>
+                  {!singletonFull && (
+                    <button className="btn primary compact" onClick={newEntry}><Plus size={15} /> New</button>
+                  )}
+                </div>
 
-            {typed.length > 3 && (
-              <div className="search-box list-search"><Search size={15} /><input placeholder={`Search ${active?.label}…`} value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+                {typed.length > 3 && (
+                  <div className="search-box list-search"><Search size={15} /><input placeholder={`Search ${active?.label}…`} value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+                )}
+
+                <div className="list">
+                  {visible.map((item, i) => {
+                    const img = rowThumb(item)
+                    const isDraft = item.status !== 'published'
+                    const isTst = item.type === 'testimonial'
+                    const isSocial = item.type === 'socialLink'
+                    const rowInitials = isTst ? initials(item.data?.name || item.title || '?') : ''
+                    const rowLocked = busyRowId === item._id
+                    return (
+                      <div key={item._id} className={`${editing?._id === item._id ? 'row active' : 'row'} ${isDraft ? 'row-hidden' : ''}`}>
+                        <button className="row-main" onClick={() => selectEntry(item)}>
+                          {img ? (
+                            <img className={`row-thumb${isTst ? ' round' : ''}`} src={img} alt="" width={40} height={40} loading="lazy" decoding="async" />
+                          ) : isTst ? (
+                            <span className="row-thumb ph round initials">{rowInitials}</span>
+                          ) : isSocial ? (
+                            <span className="row-thumb ph social-ic"><SocialIcon platform={item.data?.platform || item.title} size={17} /></span>
+                          ) : (
+                            <span className="row-thumb ph"><FileStack size={14} /></span>
+                          )}
+                          <span className="row-text">
+                            <span className="row-title">{item.title || '(untitled)'}</span>
+                            <small>{isDraft ? 'hidden (draft)' : isSocial ? `${formatSocialTarget(item.data?.url)} · #${item.order}` : isTst && item.data?.role ? `${item.data.role} · #${item.order}` : `order ${item.order}`}</small>
+                          </span>
+                        </button>
+                        <div className="row-tools">
+                          <button
+                            className={item.status === 'published' ? 'pubtog on' : 'pubtog'}
+                            disabled={rowLocked}
+                            title={item.status === 'published' ? 'Published — click to hide' : 'Hidden — click to publish'}
+                            onClick={() => toggleStatus(item)}
+                          >
+                            {item.status === 'published' ? <Eye size={14} /> : <EyeOff size={14} />}
+                          </button>
+                          {!query && !isDraft && (
+                            <span className="reorder">
+                              <button disabled={rowLocked || i === 0} onClick={() => move(item, -1)} aria-label="Move up"><ChevronUp size={14} /></button>
+                              <button disabled={rowLocked || i === visible.filter(x => x.status === 'published').length - 1} onClick={() => move(item, 1)} aria-label="Move down"><ChevronDown size={14} /></button>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                  {!loading && !visible.length && (
+                    <div className="empty">
+                      {query ? <>No matches for “{query}”.</> : <>No entries yet in <b>{active?.label}</b>.<br />Click <b>New</b> to add the first one.</>}
+                    </div>
+                  )}
+                  {loading && <ListRowsSkeleton count={4} />}
+                </div>
+              </section>
             )}
 
-            <div className="list">
-              {visible.map((item, i) => {
-                const img = rowThumb(item)
-                const isDraft = item.status !== 'published'
-                const isTst = item.type === 'testimonial'
-                const isSocial = item.type === 'socialLink'
-                const rowInitials = isTst ? initials(item.data?.name || item.title || '?') : ''
-                return (
-                  <div key={item._id} className={`${editing?._id === item._id ? 'row active' : 'row'} ${isDraft ? 'row-hidden' : ''}`}>
-                    <button className="row-main" onClick={() => selectEntry(item)}>
-                      {img ? (
-                        <img className={`row-thumb${isTst ? ' round' : ''}`} src={img} alt="" width={40} height={40} loading="lazy" decoding="async" />
-                      ) : isTst ? (
-                        <span className="row-thumb ph round initials">{rowInitials}</span>
-                      ) : isSocial ? (
-                        <span className="row-thumb ph social-ic"><SocialIcon platform={item.data?.platform || item.title} size={17} /></span>
-                      ) : (
-                        <span className="row-thumb ph"><FileStack size={14} /></span>
-                      )}
-                      <span className="row-text">
-                        <span className="row-title">{item.title || '(untitled)'}</span>
-                        <small>{isDraft ? 'hidden (draft)' : isSocial ? `${formatSocialTarget(item.data?.url)} · #${item.order}` : isTst && item.data?.role ? `${item.data.role} · #${item.order}` : `order ${item.order}`}</small>
-                      </span>
-                    </button>
-                    <div className="row-tools">
-                      <button className={item.status === 'published' ? 'pubtog on' : 'pubtog'} title={item.status === 'published' ? 'Published — click to hide' : 'Hidden — click to publish'} onClick={() => toggleStatus(item)}>
-                        {item.status === 'published' ? <Eye size={14} /> : <EyeOff size={14} />}
-                      </button>
-                      {!query && !isDraft && (
-                        <span className="reorder">
-                          <button disabled={i === 0} onClick={() => move(item, -1)} aria-label="Move up"><ChevronUp size={14} /></button>
-                          <button disabled={i === visible.filter(x => x.status === 'published').length - 1} onClick={() => move(item, 1)} aria-label="Move down"><ChevronDown size={14} /></button>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )
-              })}
-              {!loading && !visible.length && (
-                <div className="empty">
-                  {query ? <>No matches for “{query}”.</> : <>No entries yet in <b>{active?.label}</b>.<br />Click <b>New</b> to add the first one.</>}
-                </div>
-              )}
-              {loading && <ListRowsSkeleton count={4} />}
-            </div>
-          </section>
-          )}
-
-          <Editor
-            item={editing}
-            activeType={activeType}
-            onSaved={() => {
-              dirtyRef.current = false
-              if (!active?.singleton) setEditing(null)
-              reloadAfterMutation()
-            }}
-            onDeleted={() => { dirtyRef.current = false; setEditing(null); reloadAfterMutation() }}
-            onNew={newEntry}
-            onDirty={setDirty}
-            askConfirm={askConfirm}
-          />
-        </div>
+            <Editor
+              item={editing}
+              activeType={activeType}
+              onSaved={() => {
+                dirtyRef.current = false
+                if (!active?.singleton) setEditing(null)
+                reloadAfterMutation()
+              }}
+              onDeleted={() => { dirtyRef.current = false; setEditing(null); reloadAfterMutation() }}
+              onNew={newEntry}
+              onDirty={setDirty}
+              askConfirm={askConfirm}
+              onRestoreTrash={restoreFromTrash}
+              onTrashChanged={loadTrash}
+              onRegisterDiscard={registerDiscard}
+            />
+          </div>
         )}
 
         {view === 'messages' && (
-          <MessageManager messages={messages} loading={loading} reload={load} onMessagesChange={setMessages} askConfirm={askConfirm} />
+          <MessageManager
+            messages={messages}
+            loading={loading}
+            reload={load}
+            onMessagesChange={setMessages}
+            askConfirm={askConfirm}
+            onRestoreTrash={restoreFromTrash}
+            onTrashChanged={loadTrash}
+          />
         )}
 
-        {view === 'account' && <Account />}
+        {view === 'account' && <Account askConfirm={askConfirm} />}
       </main>
+
+      <TrashModal
+        open={trashOpen}
+        items={trashItems}
+        onClose={() => setTrashOpen(false)}
+        onRestore={restoreFromTrash}
+        onPermanentDelete={permanentDeleteTrashItem}
+        onEmptyTrash={emptyTrash}
+      />
 
       <ConfirmDialog state={confirm} onClose={() => setConfirm({ open: false })} />
     </div>

@@ -34,6 +34,8 @@ import { connectDb } from '../config/db.js'
 import '../models/User.js'
 import '../models/Message.js'
 import '../models/contentModels.js'
+import '../models/DeletedItem.js'
+import '../models/SiteMeta.js'
 
 async function run() {
   assertEnv()

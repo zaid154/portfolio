@@ -1,12 +1,42 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'react-hot-toast'
-import { FileStack, Plus, Info, ExternalLink, Copy, Trash2, Save, Upload, Sparkles, Loader2, CheckCircle2, AlertCircle, X } from 'lucide-react'
+import {
+  FileStack,
+  Plus,
+  Info,
+  ExternalLink,
+  Copy,
+  Trash2,
+  Save,
+  Upload,
+  Sparkles,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  X,
+  RotateCcw,
+} from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
 import { contentTypes } from '../../lib/contentTypes'
 import { initials } from '../../lib/site'
-import { detectProfilePlatform, isEmailAddress, sanitizeHref, sanitizeImageSrc, stripMailto } from '../../lib/url'
-import { SOCIAL_PLATFORMS, TYPE_ICONS, TYPE_TO_ANCHOR, FIELD_META, MULTILINE, IMAGE_FIELDS } from './constants'
-import { SocialIcon } from '../ui'
+import { isEmailAddress, sanitizeHref, sanitizeImageSrc, stripMailto, detectProfilePlatform } from '../../lib/url'
+import {
+  SOCIAL_PLATFORMS,
+  TYPE_ICONS,
+  TYPE_TO_ANCHOR,
+  FIELD_META,
+  MULTILINE,
+  IMAGE_FIELDS,
+  STATUS_OPTIONS,
+  VISIBILITY_OPTIONS,
+  IMPORTANT_SINGLETON_TYPES,
+  extractFileNameFromUrl,
+} from './constants'
+import { SocialIcon } from '../icons/SocialIcons'
+import SelectDropdown from './SelectDropdown'
+import ResumeSection from './ResumeSection'
+import ResumePreviewModal from './ResumePreviewModal'
+import { showUndoToast } from './adminToast'
 
 const RASTER_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
 const RESUME_MIME_TYPES = new Set([
@@ -28,30 +58,89 @@ function normalizeProfileInputUrl(raw = '') {
   return /^https?:\/\/[^/\s]+\.[^/\s]+/i.test(candidate) ? candidate : ''
 }
 
-export default function Editor({ item, activeType, onSaved, onDeleted, onNew, onDirty, askConfirm }) {
+function findReplacedMediaFields(savedItem, nextDraft) {
+  if (!savedItem?._id || !nextDraft) return []
+  const fields = [...IMAGE_FIELDS, 'url']
+  const replaced = []
+  for (const f of fields) {
+    const prevVal = String(savedItem.data?.[f] || '').trim()
+    const nextVal = String(nextDraft.data?.[f] || '').trim()
+    const hadCloudinary = Boolean(savedItem.media?.[f]?.publicId || /res\.cloudinary\.com/i.test(prevVal))
+    if (prevVal && prevVal !== nextVal && hadCloudinary) {
+      replaced.push({
+        field: f,
+        label: f === 'url' ? 'Resume file' : (FIELD_META[f]?.label || f),
+        prevName: extractFileNameFromUrl(prevVal),
+        nextName: nextVal ? extractFileNameFromUrl(nextVal) : '(removed)',
+      })
+    }
+  }
+  return replaced
+}
+
+export default function Editor({
+  item,
+  activeType,
+  onSaved,
+  onDeleted,
+  onNew,
+  onDirty,
+  askConfirm,
+  onRestoreTrash,
+  onTrashChanged,
+  onRegisterDiscard,
+}) {
   const typeKey = item?.type || activeType
   const typeConfig = contentTypes.find((t) => t.key === typeKey)
   const [draft, setDraft] = useState(item)
   const [uploading, setUploading] = useState('')
   const [fetchingAvatar, setFetchingAvatar] = useState(false)
   const [avatarStatus, setAvatarStatus] = useState(null)
+  const [resumePreviewUrl, setResumePreviewUrl] = useState('')
   const [busy, setBusy] = useState(false)
+
   const originalRef = useRef()
+  const savedItemRef = useRef(item)
   const lastFetchedUrlRef = useRef('')
   const lastAutoAvatarRef = useRef('')
   const pendingUploadsRef = useRef(new Map())
 
+  const cleanupAllPendingUploads = useCallback(async () => {
+    const entries = Array.from(pendingUploadsRef.current.values())
+    pendingUploadsRef.current.clear()
+    if (!entries.length) return
+    await Promise.allSettled(
+      entries.map((pending) =>
+        api.delete('/upload', {
+          data: { publicId: pending.publicId, resourceType: pending.resourceType },
+        })
+      )
+    )
+  }, [])
+
+  useEffect(() => {
+    onRegisterDiscard?.(() => cleanupAllPendingUploads())
+    return () => onRegisterDiscard?.(null)
+  }, [cleanupAllPendingUploads, onRegisterDiscard])
+
   useEffect(() => {
     setDraft(item)
+    savedItemRef.current = item
     originalRef.current = JSON.stringify(item)
     lastFetchedUrlRef.current = ''
     lastAutoAvatarRef.current = ''
     setAvatarStatus(null)
+    setResumePreviewUrl('')
     pendingUploadsRef.current = new Map()
   }, [item])
+
+  const isDirty = Boolean(
+    draft && originalRef.current !== undefined && JSON.stringify(draft) !== originalRef.current
+  )
+
   useEffect(() => {
-    onDirty?.(originalRef.current !== undefined && JSON.stringify(draft) !== originalRef.current)
-  }, [draft, onDirty])
+    onDirty?.(isDirty)
+  }, [isDirty, onDirty])
 
   const fetchProfileAvatar = useCallback(async (rawUrl, { silent = false, force = false, signal } = {}) => {
     const normalized = normalizeProfileInputUrl(rawUrl)
@@ -139,13 +228,25 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
         <div className="ee-icon"><Icon size={30} /></div>
         <h3>{typeConfig?.label}</h3>
         <p>{typeConfig?.desc}</p>
-        <p className="ee-hint">Pick an entry from the left to edit it, or add a new one.</p>
-        {!(typeConfig?.singleton) && <button className="btn primary compact" onClick={onNew}><Plus size={15} /> New {typeConfig?.label} entry</button>}
+        <p className="ee-hint">
+          {typeConfig?.singleton
+            ? `No ${typeConfig?.label} entry exists yet. Click below to create it.`
+            : 'Pick an entry from the left to edit it, or add a new one.'}
+        </p>
+        <button className="btn primary compact" onClick={onNew}>
+          <Plus size={15} /> {typeConfig?.singleton ? `Create ${typeConfig?.label}` : `New ${typeConfig?.label} entry`}
+        </button>
       </section>
     )
   }
 
-  const setField = (k, v) => setDraft({ ...draft, [k]: v })
+  const isTestimonial = typeKey === 'testimonial'
+  const isSocialLink = typeKey === 'socialLink'
+  const isResume = typeKey === 'resume'
+  const isSingleton = Boolean(typeConfig?.singleton)
+  const fields = typeConfig?.fields || []
+
+  const setField = (k, v) => setDraft((prev) => (prev ? { ...prev, [k]: v } : prev))
   const setData = (k, v, mediaAsset) => {
     if (k === 'avatar') {
       if (sanitizeImageSrc(v)) {
@@ -183,12 +284,45 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
     }
   }
 
+  async function executeSave(payload) {
+    setBusy(true)
+    try {
+      const { data } = draft._id
+        ? await api.put(`/admin/content/${draft._id}`, payload)
+        : await api.post('/admin/content', payload)
+
+      const savedDoc = data?.item || { ...draft, ...payload }
+      pendingUploadsRef.current.clear()
+      savedItemRef.current = savedDoc
+      originalRef.current = JSON.stringify(savedDoc)
+      if (isSingleton) {
+        setDraft(savedDoc)
+      }
+      toast.success(`${typeConfig?.label || 'Entry'} saved successfully`)
+      onSaved()
+    } catch (err) {
+      toast.error(getErrorMessage(err))
+      throw err
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function save() {
-    if (busy) return
-    const resolvedTitle = (draft.title || (typeKey === 'testimonial' ? draft.data?.name : '') || '').trim()
-    if (!resolvedTitle) { toast.error(typeKey === 'testimonial' ? 'Please add a Name or Title first' : 'Please add a title first'); return }
+    if (busy || uploading) return
+    const resolvedTitle = (
+      draft.title ||
+      (isTestimonial ? draft.data?.name : '') ||
+      (isSingleton ? typeConfig?.label : '') ||
+      ''
+    ).trim()
+    if (!resolvedTitle) {
+      toast.error(isTestimonial ? 'Please add a Name or Title first' : 'Please add a title first')
+      return
+    }
+
     const nextData = { ...(draft.data || {}) }
-    if (typeKey === 'socialLink' && typeof nextData.url === 'string') {
+    if (isSocialLink && typeof nextData.url === 'string') {
       const rawSocialUrl = nextData.url.trim()
       const isEmailLink =
         String(nextData.platform || '').toLowerCase().includes('email') ||
@@ -196,7 +330,24 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
         isEmailAddress(rawSocialUrl)
       nextData.url = isEmailLink ? stripMailto(rawSocialUrl) : rawSocialUrl
     }
-    setBusy(true)
+
+    if (typeKey === 'skill' && nextData.level !== undefined && String(nextData.level).trim() !== '') {
+      const lvl = Number(nextData.level)
+      if (Number.isNaN(lvl) || lvl < 0 || lvl > 100) {
+        toast.error('Skill level % must be a number between 0 and 100')
+        return
+      }
+      nextData.level = lvl
+    }
+
+    if (typeKey === 'siteSetting' && nextData.accentColor) {
+      const color = String(nextData.accentColor).trim()
+      if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)) {
+        toast.error('Accent color must be a valid hex code like #5A63E0')
+        return
+      }
+    }
+
     const payload = {
       type: draft.type || activeType,
       title: resolvedTitle,
@@ -206,34 +357,201 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
       data: nextData,
       media: draft.media || {},
     }
-    try {
-      if (draft._id) await api.put(`/admin/content/${draft._id}`, payload)
-      else await api.post('/admin/content', payload)
-      pendingUploadsRef.current.clear()
-      originalRef.current = JSON.stringify(draft)
-      toast.success('Saved')
-      onSaved()
-    } catch (err) {
-      toast.error(getErrorMessage(err))
-    } finally {
-      setBusy(false)
+
+    // Check if this save performs an important change that merits confirmation.
+    const saved = savedItemRef.current
+    const replacedAssets = findReplacedMediaFields(saved, draft)
+    const wasPublished = saved?._id && saved.status === 'published'
+    const isNowHidden = payload.status !== 'published'
+    const hidingPublished = wasPublished && isNowHidden
+    const isImportantSection = IMPORTANT_SINGLETON_TYPES.has(typeKey) && Boolean(saved?._id)
+
+    if (replacedAssets.length > 0 || hidingPublished || (isImportantSection && isDirty)) {
+      const details = [{ label: 'Section', value: typeConfig?.label || typeKey }]
+      if (!isSingleton) details.push({ label: 'Entry', value: resolvedTitle })
+      if (isResume) {
+        details.push({ label: 'Visibility', value: isNowHidden ? 'Hidden' : 'Visible on Hero' })
+        details.push({ label: 'Button Label', value: nextData.label || 'Resume' })
+        if (nextData.url) details.push({ label: 'Resume File', value: extractFileNameFromUrl(nextData.url) })
+      } else {
+        details.push({ label: 'Visibility', value: isNowHidden ? 'Hidden (Draft)' : 'Published (Visible)' })
+      }
+      if (replacedAssets.length > 0) {
+        for (const r of replacedAssets) {
+          details.push({ label: `${r.label} Change`, value: `${r.prevName} → ${r.nextName}` })
+        }
+      }
+
+      const confirmTitle = replacedAssets.length
+        ? (isResume ? 'Update & replace saved resume?' : 'Replace saved media asset?')
+        : hidingPublished
+          ? `Hide ${isSingleton ? typeConfig?.label : `“${resolvedTitle}”`}?`
+          : `Save changes to ${typeConfig?.label}?`
+
+      const confirmMsg = replacedAssets.length
+        ? 'Once saved, the superseded file will be permanently removed from Cloudinary so orphaned files do not accumulate.'
+        : hidingPublished
+          ? 'This will hide it from visitors on your public portfolio until you publish it again.'
+          : 'This updates live site configuration visible to visitors across your portfolio.'
+
+      askConfirm({
+        variant: 'primary',
+        title: confirmTitle,
+        message: confirmMsg,
+        details,
+        confirmLabel: 'Confirm & Save',
+        busyLabel: 'Saving…',
+        onConfirm: () => executeSave(payload),
+      })
+      return
     }
+
+    await executeSave(payload)
+  }
+
+  function discardEdits() {
+    if (!isDirty || busy || uploading) return
+    askConfirm({
+      variant: 'warning',
+      title: 'Discard unsaved edits?',
+      message: 'All uncommitted field changes and pending file uploads will be reverted to the last saved version.',
+      confirmLabel: 'Discard Changes',
+      onConfirm: async () => {
+        await cleanupAllPendingUploads()
+        setDraft(savedItemRef.current)
+        setAvatarStatus(null)
+        toast.success('Reverted to last saved state')
+      },
+    })
   }
 
   function remove() {
-    if (!draft._id) return onDeleted()
+    if (busy || uploading) return
+    if (!draft._id) {
+      cleanupAllPendingUploads()
+      onDeleted()
+      return
+    }
+    const labelName = typeConfig?.label || typeKey
+    const attached = IMAGE_FIELDS.concat('url')
+      .map((f) => String(draft.data?.[f] || '').trim())
+      .find(Boolean)
+
     askConfirm({
-      title: 'Delete this entry?',
-      message: `“${draft.title || 'Untitled'}” will be permanently removed from ${typeConfig?.label}.`,
-      confirmLabel: 'Delete',
+      variant: 'danger',
+      title: `Delete ${isSingleton ? labelName : 'this entry'}?`,
+      message: `This will remove it from your live portfolio and move a backup to Recovery Trash so you can restore it or permanently delete it later.`,
+      details: [
+        { label: 'Section', value: labelName },
+        { label: 'Title', value: draft.title || draft.data?.name || 'Untitled' },
+        { label: 'Status', value: draft.status === 'published' ? 'Published (Visible)' : 'Hidden (Draft)' },
+        ...(attached ? [{ label: 'Attached Media', value: extractFileNameFromUrl(attached) }] : []),
+      ],
+      confirmLabel: 'Move to Trash',
+      busyLabel: 'Removing…',
       onConfirm: async () => {
-        try { await api.delete(`/admin/content/${draft._id}`); toast.success('Deleted'); onDeleted() }
-        catch (err) { toast.error(getErrorMessage(err)) }
+        setBusy(true)
+        try {
+          await cleanupAllPendingUploads()
+          const { data } = await api.delete(`/admin/content/${draft._id}`)
+          const trashId = data?.trashItem?._id
+          onTrashChanged?.()
+          onDeleted()
+          if (trashId && onRestoreTrash) {
+            showUndoToast({
+              message: `Moved “${draft.title || labelName}” to Recovery`,
+              onUndo: () => onRestoreTrash(trashId),
+            })
+          } else {
+            toast.success('Moved to Recovery Trash')
+          }
+        } catch (err) {
+          toast.error(getErrorMessage(err))
+          throw err
+        } finally {
+          setBusy(false)
+        }
+      },
+    })
+  }
+
+  async function detachSavedField(field, fieldLabel) {
+    if (busy || uploading) return
+    const currentUrl = String(draft.data?.[field] || '').trim()
+    const savedUrl = String(savedItemRef.current?.data?.[field] || '').trim()
+    const fileName = extractFileNameFromUrl(currentUrl || savedUrl)
+
+    // Unsaved staged upload or unsaved URL edit
+    if (!draft._id || !savedUrl || pendingUploadsRef.current.has(field)) {
+      askConfirm({
+        variant: 'warning',
+        title: `Remove unsaved ${fieldLabel}?`,
+        message: 'This clears the uncommitted file from the editor without altering the last saved entry.',
+        details: fileName ? [{ label: 'File', value: fileName }] : [],
+        confirmLabel: 'Remove',
+        onConfirm: async () => {
+          await cleanupPendingUpload(field)
+          const savedVal = String(savedItemRef.current?.data?.[field] || '')
+          const savedAsset = savedItemRef.current?.media?.[field]
+          if (savedVal && field === 'url' && isResume && currentUrl !== savedVal) {
+            // Revert staged replacement back to existing saved file cleanly
+            setData(field, savedVal, savedAsset)
+            toast.success('Restored previously saved resume')
+          } else {
+            setData(field, '')
+          }
+        },
+      })
+      return
+    }
+
+    askConfirm({
+      variant: 'danger',
+      title: field === 'url' && isResume ? 'Delete existing resume?' : `Remove saved ${fieldLabel}?`,
+      message:
+        field === 'url' && isResume
+          ? 'This removes the resume download link from your live Hero section and moves the PDF reference to Recovery Trash (you can restore it or permanently delete it from Cloudinary anytime).'
+          : 'This detaches the saved file from this entry and moves a backup to Recovery Trash.',
+      details: [
+        { label: 'Section', value: typeConfig?.label || typeKey },
+        { label: 'File', value: fileName || currentUrl },
+        ...(isResume ? [{ label: 'Button Label', value: draft.data?.label || 'Download Resume' }] : []),
+      ],
+      confirmLabel: isResume ? 'Delete Resume' : 'Remove File',
+      busyLabel: 'Removing…',
+      onConfirm: async () => {
+        setBusy(true)
+        try {
+          const { data } = await api.post(`/admin/content/${draft._id}/detach-media`, { field })
+          const updated = data?.item
+          const trashId = data?.trashItem?._id
+          if (updated) {
+            savedItemRef.current = updated
+            originalRef.current = JSON.stringify(updated)
+            setDraft(updated)
+          }
+          onTrashChanged?.()
+          onSaved()
+          if (trashId && onRestoreTrash) {
+            showUndoToast({
+              message: isResume ? 'Resume deleted — saved in Recovery' : `${fieldLabel} removed — saved in Recovery`,
+              onUndo: () => onRestoreTrash(trashId),
+            })
+          } else {
+            toast.success('Removed and backed up to Recovery Trash')
+          }
+        } catch (err) {
+          toast.error(getErrorMessage(err))
+          throw err
+        } finally {
+          setBusy(false)
+        }
       },
     })
   }
 
   async function duplicate() {
+    if (busy || uploading) return
     setBusy(true)
     try {
       await api.post('/admin/content', {
@@ -243,15 +561,20 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
         order: Number(draft.order || 0) + 1,
         featured: false,
         data: draft.data || {},
+        media: draft.media || {},
       })
-      toast.success('Duplicated (as draft)')
+      toast.success('Duplicated as Hidden (Draft)')
       onSaved()
-    } catch (err) { toast.error(getErrorMessage(err)) } finally { setBusy(false) }
+    } catch (err) {
+      toast.error(getErrorMessage(err))
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function uploadFile(field, file) {
-    if (!file) return
-    const isResumeField = typeKey === 'resume' && field === 'url'
+    if (!file || uploading) return
+    const isResumeField = isResume && field === 'url'
     const maxBytes = isResumeField ? MAX_RESUME_BYTES : MAX_IMAGE_BYTES
     if (file.size > maxBytes) {
       toast.error(`File is too large (max ${isResumeField ? '10MB' : '8MB'}).`)
@@ -282,18 +605,17 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
       }
       pendingUploadsRef.current.set(field, asset)
       setData(field, asset.url, asset)
-      toast.success('Uploaded to Cloudinary')
+      toast.success(
+        isResumeField && savedItemRef.current?.data?.url
+          ? 'New resume uploaded — click Save to apply replacement'
+          : 'Uploaded to Cloudinary — click Save to apply'
+      )
     } catch (err) {
       toast.error(getErrorMessage(err))
     } finally {
       setUploading('')
     }
   }
-
-  const isTestimonial = typeKey === 'testimonial'
-  const isSocialLink = typeKey === 'socialLink'
-  const isSingleton = Boolean(typeConfig?.singleton)
-  const fields = typeConfig?.fields || []
 
   const selectSocialPlatform = (plat) => {
     setDraft((prev) => {
@@ -318,9 +640,9 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
 
   const renderField = (field) => {
     const meta = FIELD_META[field] || {}
-    const value = draft.data?.[field] || ''
+    const value = draft.data?.[field] ?? ''
     const isImg = IMAGE_FIELDS.includes(field)
-    const isPdf = typeKey === 'resume' && field === 'url'
+    const isPdf = isResume && field === 'url'
     const isSocialUrl = isSocialLink && field === 'url'
     const canUpload = isImg || isPdf
     const isFullWidth =
@@ -331,6 +653,7 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
         (typeKey === 'seo' && field === 'description') ||
         field === 'footerText')
     const isColorField = field === 'accentColor'
+    const isNumberField = field === 'level'
     const swatchColor = /^#[0-9a-f]{6}$/i.test(String(value).trim()) ? String(value).trim() : '#5A63E0'
     const isEmailSocial =
       isSocialUrl &&
@@ -375,6 +698,12 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
       (avatarStatus.tone === 'loading' ||
         avatarStatus.tone === 'ok' ||
         (avatarStatus.tone === 'warn' && !hasValidAvatar))
+
+    const isSavedAsset =
+      canUpload &&
+      Boolean(savedItemRef.current?._id) &&
+      Boolean(savedItemRef.current?.data?.[field]) &&
+      savedItemRef.current.data[field] === value
 
     return (
       <div className={isFullWidth ? 'editor-field full' : 'editor-field'} key={field}>
@@ -431,10 +760,13 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
               type="button"
               className="input-clear-x"
               aria-label={`Clear ${resolvedLabel}`}
-              title={`Clear ${resolvedLabel}`}
+              title={isSavedAsset ? `Safely remove saved ${resolvedLabel}` : `Clear ${resolvedLabel}`}
               onClick={() => {
-                if (canUpload) cleanupPendingUpload(field)
-                setData(field, '')
+                if (isSavedAsset || pendingUploadsRef.current.has(field)) {
+                  detachSavedField(field, resolvedLabel)
+                } else {
+                  setData(field, '')
+                }
               }}
             >
               <X size={14} />
@@ -460,7 +792,9 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
         ) : (
           <input
             id={inputId}
-            type={isEmailSocial ? 'email' : 'text'}
+            type={isEmailSocial ? 'email' : isNumberField ? 'number' : 'text'}
+            min={isNumberField ? 0 : undefined}
+            max={isNumberField ? 100 : undefined}
             value={displayValue}
             onChange={(e) => setData(field, isEmailSocial ? stripMailto(e.target.value) : e.target.value)}
             placeholder={placeholder}
@@ -506,17 +840,25 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
               <div className="media-preview-strip">
                 <img className={`upload-preview${field === 'avatar' ? ' round' : ''}`} src={sanitizeImageSrc(value)} alt="preview" />
                 <span>{field === 'avatar' ? 'Avatar preview ready' : 'Image preview ready'}</span>
-              </div>
-            ) : isPdf && sanitizeHref(value, { allowMailto: false }) ? (
-              <div className="media-preview-strip">
-                <a
-                  href={sanitizeHref(value, { allowMailto: false })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn ghost sm"
-                >
-                  <ExternalLink size={13} /> Open current resume
-                </a>
+                {field !== 'avatar' && (
+                  <>
+                    <label htmlFor={uploadId} className="preview-replace-link">
+                      <Upload size={12} />
+                      <span>{uploading === field ? 'Uploading…' : 'Replace'}</span>
+                    </label>
+                    <input
+                      id={uploadId}
+                      type="file"
+                      className="sr-only"
+                      disabled={Boolean(uploading) || busy}
+                      accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
+                      onChange={(e) => {
+                        uploadFile(field, e.target.files?.[0])
+                        e.target.value = ''
+                      }}
+                    />
+                  </>
+                )}
               </div>
             ) : null
           ) : (
@@ -528,17 +870,13 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
               <div className="upload-actions">
                 <label htmlFor={uploadId} className={`upload-btn${uploading === field ? ' busy' : ''}`}>
                   <Upload size={14} />
-                  <span>{uploading === field ? 'Uploading…' : isPdf ? 'Upload Resume' : 'Upload Photo'}</span>
+                  <span>{uploading === field ? 'Uploading…' : 'Upload Photo'}</span>
                   <input
                     id={uploadId}
                     type="file"
                     className="sr-only"
-                    disabled={uploading === field}
-                    accept={
-                      isPdf
-                        ? '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-                        : '.jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif'
-                    }
+                    disabled={Boolean(uploading) || busy}
+                    accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
                     onChange={(e) => {
                       uploadFile(field, e.target.files?.[0])
                       e.target.value = ''
@@ -546,9 +884,7 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
                   />
                 </label>
 
-                <span className="upload-meta">
-                  {isPdf ? 'PDF, DOC, DOCX · max 10 MB' : 'JPG, PNG, WEBP, GIF · max 8 MB'}
-                </span>
+                <span className="upload-meta">JPG, PNG, WEBP, GIF · max 8 MB</span>
               </div>
             </div>
           )
@@ -558,118 +894,217 @@ export default function Editor({ item, activeType, onSaved, onDeleted, onNew, on
   }
 
   return (
-    <form className="panel editor glass" onSubmit={(e) => { e.preventDefault(); save() }}>
-      <div className="panel-head">
-        <div className="panel-title-wrap">
-          <h2>
-            {isSocialLink
-              ? (draft._id ? 'Edit Social Link' : 'New Social Link')
-              : isSingleton
-                ? typeConfig?.label
-                : `${draft._id ? 'Edit' : 'New'} · ${typeConfig?.label}`}
-            {isSingleton && <span className="badge" style={{ marginLeft: 8, verticalAlign: 'middle' }}>one per site</span>}
-          </h2>
-          <p className="section-desc">
-            <Info size={13} />{' '}
-            {isSocialLink ? 'Pick a platform and set the profile URL or email address.' : typeConfig?.desc}
-          </p>
-        </div>
-        <div className="editor-tools">
-          {isSingleton && (
-            <select
-              className="status-select-compact"
-              aria-label="Visibility status"
-              value={draft.status || 'published'}
-              onChange={(e) => setField('status', e.target.value)}
+    <>
+      <form className="panel editor glass" onSubmit={(e) => { e.preventDefault(); save() }}>
+        <div className="panel-head">
+          <div className="panel-title-wrap">
+            <h2>
+              {isSocialLink
+                ? (draft._id ? 'Edit Social Link' : 'New Social Link')
+                : isSingleton
+                  ? typeConfig?.label
+                  : `${draft._id ? 'Edit' : 'New'} · ${typeConfig?.label}`}
+              {isSingleton && <span className="badge" style={{ marginLeft: 8, verticalAlign: 'middle' }}>one per site</span>}
+            </h2>
+            <p className="section-desc">
+              <Info size={13} />{' '}
+              {isSocialLink ? 'Pick a platform and set the profile URL or email address.' : typeConfig?.desc}
+            </p>
+          </div>
+
+          <div className="editor-tools">
+            {isSingleton && (
+              <SelectDropdown
+                variant="compact"
+                align="right"
+                ariaLabel="Visibility status"
+                value={draft.status || 'published'}
+                onChange={(val) => setField('status', val)}
+                options={VISIBILITY_OPTIONS}
+              />
+            )}
+            {isDirty && (
+              <button
+                type="button"
+                className="icon-btn sm"
+                onClick={discardEdits}
+                disabled={busy || Boolean(uploading)}
+                title="Discard unsaved changes"
+                aria-label="Discard unsaved changes"
+              >
+                <RotateCcw size={15} />
+              </button>
+            )}
+            {viewHref && (
+              <a className="icon-btn sm" href={viewHref} target="_blank" rel="noreferrer" title="View on site">
+                <ExternalLink size={16} />
+              </a>
+            )}
+            {!isSingleton && draft._id && (
+              <button
+                type="button"
+                className="icon-btn sm"
+                onClick={duplicate}
+                disabled={busy || Boolean(uploading)}
+                title="Duplicate"
+                aria-label="Duplicate entry"
+              >
+                <Copy size={16} />
+              </button>
+            )}
+            {(!isSingleton || (isResume && draft._id)) && (
+              <button
+                type="button"
+                className="icon-danger"
+                onClick={remove}
+                disabled={busy || Boolean(uploading)}
+                aria-label="Delete entry"
+                title={isResume ? 'Delete resume entry' : 'Move to Recovery Trash'}
+              >
+                <Trash2 size={17} />
+              </button>
+            )}
+            <button
+              type="submit"
+              className="btn primary compact"
+              disabled={busy || Boolean(uploading)}
             >
-              <option value="published">Visible</option>
-              <option value="draft">Hidden</option>
-            </select>
-          )}
-          {viewHref && <a className="icon-btn sm" href={viewHref} target="_blank" rel="noreferrer" title="View on site"><ExternalLink size={16} /></a>}
-          {!isSingleton && draft._id && <button type="button" className="icon-btn sm" onClick={duplicate} disabled={busy} title="Duplicate"><Copy size={16} /></button>}
-          {!isSingleton && <button type="button" className="icon-danger" onClick={remove} aria-label="Delete" title="Delete"><Trash2 size={17} /></button>}
-          <button type="submit" className="btn primary compact" disabled={busy}><Save size={15} /> {busy ? 'Saving…' : 'Save'}</button>
-        </div>
-      </div>
-
-      {isSingleton ? null : isSocialLink ? (
-        <div className="fields">
-          <div className="editor-field">
-            <span className="field-label">
-              <span>Quick Platform</span>
-              <em className="field-hint">Select one or customize below</em>
-            </span>
-            <div className="social-pills">
-              {SOCIAL_PLATFORMS.map((plat) => {
-                const isActive = String(draft.data?.platform || '').toLowerCase() === plat.toLowerCase()
-                return (
-                  <button
-                    key={plat}
-                    type="button"
-                    className={isActive ? 'social-pill active' : 'social-pill'}
-                    onClick={() => selectSocialPlatform(plat)}
-                  >
-                    <SocialIcon platform={plat} size={14} />
-                    <span>{plat}</span>
-                  </button>
-                )
-              })}
-            </div>
+              {busy ? <Loader2 size={15} className="spin" /> : <Save size={15} />}
+              <span>{busy ? 'Saving…' : 'Save'}</span>
+            </button>
           </div>
+        </div>
 
-          <div className="grid2" style={{ marginBottom: 0 }}>
-            <label>
-              <span className="field-label">Title</span>
-              <input value={draft.title || ''} onChange={(e) => setField('title', e.target.value)} placeholder="e.g. GitHub or Email" />
-            </label>
-            <label>
-              <span className="field-label">Platform</span>
-              <input value={draft.data?.platform || ''} onChange={(e) => setData('platform', e.target.value)} placeholder="GitHub, LinkedIn, Email…" />
-            </label>
-            <label>
-              <span className="field-label">Status</span>
-              <select value={draft.status || 'published'} onChange={(e) => setField('status', e.target.value)}>
-                <option value="published">published (visible)</option>
-                <option value="draft">draft (hidden)</option>
-              </select>
-            </label>
-            <label>
-              <span className="field-label">Order</span>
-              <input type="number" min={0} value={draft.order ?? 0} onChange={(e) => setField('order', e.target.value)} />
-            </label>
-          </div>
+        {isResume ? (
+          <ResumeSection
+            draft={draft}
+            savedUrl={savedItemRef.current?.data?.url || ''}
+            uploading={uploading === 'url'}
+            busy={busy}
+            onUploadFile={(file) => uploadFile('url', file)}
+            onChangeField={(k, v) => setData(k, v)}
+            onPreview={(url) => setResumePreviewUrl(url)}
+            onDeleteResume={() => detachSavedField('url', 'Resume PDF')}
+          />
+        ) : (
+          <>
+            {isSingleton ? null : isSocialLink ? (
+              <div className="fields">
+                <div className="editor-field">
+                  <span className="field-label">
+                    <span>Quick Platform</span>
+                    <em className="field-hint">Select one or customize below</em>
+                  </span>
+                  <div className="social-pills">
+                    {SOCIAL_PLATFORMS.map((plat) => {
+                      const isActive = String(draft.data?.platform || '').toLowerCase() === plat.toLowerCase()
+                      return (
+                        <button
+                          key={plat}
+                          type="button"
+                          className={isActive ? 'social-pill active' : 'social-pill'}
+                          onClick={() => selectSocialPlatform(plat)}
+                        >
+                          <SocialIcon platform={plat} size={14} />
+                          <span>{plat}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
 
-          {renderField('url')}
-        </div>
-      ) : isTestimonial ? (
-        <div className="grid-meta">
-          <label><span className="field-label">Status</span><select value={draft.status || 'published'} onChange={(e) => setField('status', e.target.value)}><option value="published">published (visible)</option><option value="draft">draft (hidden)</option></select></label>
-          <label><span className="field-label">Order</span><input type="number" value={draft.order || 0} onChange={(e) => setField('order', e.target.value)} /></label>
-          <label className="toggle"><input type="checkbox" checked={Boolean(draft.featured)} onChange={(e) => setField('featured', e.target.checked)} /> Featured</label>
-        </div>
-      ) : (
-        <div className="grid2">
-          <label><span className="field-label">Title</span><input value={draft.title || ''} onChange={(e) => setField('title', e.target.value)} placeholder="A short name for this entry" /></label>
-          <label><span className="field-label">Status</span><select value={draft.status || 'published'} onChange={(e) => setField('status', e.target.value)}><option value="published">published (visible)</option><option value="draft">draft (hidden)</option></select></label>
-          <label><span className="field-label">Order</span><input type="number" value={draft.order || 0} onChange={(e) => setField('order', e.target.value)} /></label>
-          <label className="toggle"><input type="checkbox" checked={Boolean(draft.featured)} onChange={(e) => setField('featured', e.target.checked)} /> Featured</label>
-        </div>
-      )}
+                <div className="grid2" style={{ marginBottom: 0 }}>
+                  <label>
+                    <span className="field-label">Title</span>
+                    <input value={draft.title || ''} onChange={(e) => setField('title', e.target.value)} placeholder="e.g. GitHub or Email" />
+                  </label>
+                  <label>
+                    <span className="field-label">Platform</span>
+                    <input value={draft.data?.platform || ''} onChange={(e) => setData('platform', e.target.value)} placeholder="GitHub, LinkedIn, Email…" />
+                  </label>
+                  <label>
+                    <span className="field-label">Status</span>
+                    <SelectDropdown
+                      ariaLabel="Status"
+                      value={draft.status || 'published'}
+                      onChange={(val) => setField('status', val)}
+                      options={STATUS_OPTIONS}
+                    />
+                  </label>
+                  <label>
+                    <span className="field-label">Order</span>
+                    <input type="number" min={0} value={draft.order ?? 0} onChange={(e) => setField('order', e.target.value)} />
+                  </label>
+                </div>
 
-      {isSocialLink ? null : isTestimonial ? (
-        <div className="fields">
-          <div className="grid2" style={{ marginBottom: 0 }}>
-            {renderField('name')}
-            {renderField('role')}
-          </div>
-          {fields.filter((f) => f !== 'name' && f !== 'role').map(renderField)}
-        </div>
-      ) : (
-        <div className={isSingleton ? 'fields singleton-grid' : 'fields'}>
-          {fields.map(renderField)}
-        </div>
-      )}
-    </form>
+                {renderField('url')}
+              </div>
+            ) : isTestimonial ? (
+              <div className="grid-meta">
+                <label>
+                  <span className="field-label">Status</span>
+                  <SelectDropdown
+                    ariaLabel="Status"
+                    value={draft.status || 'published'}
+                    onChange={(val) => setField('status', val)}
+                    options={STATUS_OPTIONS}
+                  />
+                </label>
+                <label>
+                  <span className="field-label">Order</span>
+                  <input type="number" min={0} value={draft.order ?? 0} onChange={(e) => setField('order', e.target.value)} />
+                </label>
+                <label className="toggle">
+                  <input type="checkbox" checked={Boolean(draft.featured)} onChange={(e) => setField('featured', e.target.checked)} /> Featured
+                </label>
+              </div>
+            ) : (
+              <div className="grid2">
+                <label>
+                  <span className="field-label">Title</span>
+                  <input value={draft.title || ''} onChange={(e) => setField('title', e.target.value)} placeholder="A short name for this entry" />
+                </label>
+                <label>
+                  <span className="field-label">Status</span>
+                  <SelectDropdown
+                    ariaLabel="Status"
+                    value={draft.status || 'published'}
+                    onChange={(val) => setField('status', val)}
+                    options={STATUS_OPTIONS}
+                  />
+                </label>
+                <label>
+                  <span className="field-label">Order</span>
+                  <input type="number" min={0} value={draft.order ?? 0} onChange={(e) => setField('order', e.target.value)} />
+                </label>
+                <label className="toggle">
+                  <input type="checkbox" checked={Boolean(draft.featured)} onChange={(e) => setField('featured', e.target.checked)} /> Featured
+                </label>
+              </div>
+            )}
+
+            {isSocialLink ? null : isTestimonial ? (
+              <div className="fields">
+                <div className="grid2" style={{ marginBottom: 0 }}>
+                  {renderField('name')}
+                  {renderField('role')}
+                </div>
+                {fields.filter((f) => f !== 'name' && f !== 'role').map(renderField)}
+              </div>
+            ) : (
+              <div className={isSingleton ? 'fields singleton-grid' : 'fields'}>
+                {fields.map(renderField)}
+              </div>
+            )}
+          </>
+        )}
+      </form>
+
+      <ResumePreviewModal
+        url={resumePreviewUrl}
+        label={draft.data?.label || 'Resume Preview'}
+        onClose={() => setResumePreviewUrl('')}
+      />
+    </>
   )
 }

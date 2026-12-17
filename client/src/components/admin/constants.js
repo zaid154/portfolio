@@ -9,6 +9,42 @@ export const MULTILINE = ['description', 'summary', 'content', 'quote', 'highlig
 export const IMAGE_FIELDS = ['image', 'coverImage', 'avatar', 'logoImage']
 export const UPLOADABLE = [...IMAGE_FIELDS]
 export const SOCIAL_PLATFORMS = ['GitHub', 'LinkedIn', 'Instagram', 'Threads', 'WhatsApp', 'Email', 'X', 'Website']
+export const IMPORTANT_SINGLETON_TYPES = new Set(['hero', 'about', 'contactInfo', 'resume', 'seo', 'siteText', 'siteSetting'])
+
+export const STATUS_OPTIONS = [
+  { value: 'published', label: 'Published (Visible)', tone: 'success', description: 'Live on your public portfolio' },
+  { value: 'draft', label: 'Hidden (Draft)', tone: 'muted', description: 'Saved in CMS, hidden from visitors' },
+]
+
+export const VISIBILITY_OPTIONS = [
+  { value: 'published', label: 'Visible', tone: 'success', description: 'Shown on your live portfolio' },
+  { value: 'draft', label: 'Hidden', tone: 'muted', description: 'Hidden from public visitors' },
+]
+
+export const MESSAGE_STATUS_OPTIONS = [
+  { value: 'new', label: 'New', tone: 'info', description: 'Unread contact enquiry' },
+  { value: 'read', label: 'Read', tone: 'success', description: 'Reviewed enquiry' },
+  { value: 'archived', label: 'Archived', tone: 'muted', description: 'Archived from inbox' },
+]
+
+export const MESSAGE_FILTER_OPTIONS = [
+  { value: 'all', label: 'All Messages', tone: 'info' },
+  { value: 'new', label: 'Unread Only', tone: 'warn' },
+  { value: 'read', label: 'Read', tone: 'success' },
+  { value: 'archived', label: 'Archived', tone: 'muted' },
+]
+
+export function extractFileNameFromUrl(rawUrl = '') {
+  const clean = String(rawUrl || '').trim()
+  if (!clean) return ''
+  try {
+    const u = new URL(clean)
+    const seg = u.pathname.split('/').filter(Boolean).pop() || ''
+    return decodeURIComponent(seg) || u.hostname
+  } catch {
+    return clean.split('/').pop() || clean
+  }
+}
 
 export const CONTENT_GROUPS = [
   {

@@ -6,8 +6,9 @@ import { setAuthUser } from '../../lib/authSession'
 import { initials } from '../../lib/site'
 import { PasswordInput } from '../ui'
 
-export default function Account() {
+export default function Account({ askConfirm }) {
   const [profile, setProfile] = useState({ name: '', email: '' })
+  const [savedProfile, setSavedProfile] = useState({ name: '', email: '' })
   const [savingProfile, setSavingProfile] = useState(false)
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '', confirm: '' })
   const [savingPw, setSavingPw] = useState(false)
@@ -16,38 +17,105 @@ export default function Account() {
   useEffect(() => {
     let alive = true
     api.get('/auth/me')
-      .then(({ data }) => { if (alive) setProfile({ name: data.user.name || '', email: data.user.email || '' }) })
+      .then(({ data }) => {
+        if (!alive) return
+        const next = { name: data.user.name || '', email: data.user.email || '' }
+        setProfile(next)
+        setSavedProfile(next)
+      })
       .catch((err) => toast.error(getErrorMessage(err)))
     return () => { alive = false }
   }, [])
 
-  async function saveProfile(e) {
+  const profileChanged =
+    profile.name.trim() !== savedProfile.name.trim() ||
+    profile.email.trim().toLowerCase() !== savedProfile.email.trim().toLowerCase()
+
+  function saveProfile(e) {
     e.preventDefault()
-    setSavingProfile(true)
-    try {
-      const { data } = await api.put('/auth/profile', { name: profile.name, email: profile.email })
-      if (data?.user) setAuthUser(data.user)
-      toast.success('Profile updated')
-    } catch (err) {
-      toast.error(getErrorMessage(err))
-    } finally {
-      setSavingProfile(false)
+    if (savingProfile) return
+    if (!profileChanged) {
+      toast.success('Profile already up to date')
+      return
+    }
+    const clean = { name: profile.name.trim(), email: profile.email.trim() }
+    const run = async () => {
+      setSavingProfile(true)
+      try {
+        const { data } = await api.put('/auth/profile', clean)
+        if (data?.user) setAuthUser(data.user)
+        setProfile(clean)
+        setSavedProfile(clean)
+        toast.success('Admin profile updated')
+      } catch (err) {
+        toast.error(getErrorMessage(err))
+        throw err
+      } finally {
+        setSavingProfile(false)
+      }
+    }
+
+    if (askConfirm) {
+      askConfirm({
+        variant: 'primary',
+        title: 'Update admin account profile?',
+        message: 'Changing your sign-in email updates which email you must use the next time you log into the CMS.',
+        details: [
+          { label: 'Name', value: clean.name },
+          { label: 'Email', value: clean.email },
+        ],
+        confirmLabel: 'Update Profile',
+        busyLabel: 'Saving…',
+        onConfirm: run,
+      })
+    } else {
+      run()
     }
   }
 
-  async function savePassword(e) {
+  function savePassword(e) {
     e.preventDefault()
-    if (pw.newPassword.length < 8) { toast.error('New password must be at least 8 characters'); return }
-    if (pw.newPassword !== pw.confirm) { toast.error('New passwords do not match'); return }
-    setSavingPw(true)
-    try {
-      await api.put('/auth/password', { currentPassword: pw.currentPassword, newPassword: pw.newPassword })
-      toast.success('Password changed')
-      setPw({ currentPassword: '', newPassword: '', confirm: '' })
-    } catch (err) {
-      toast.error(getErrorMessage(err))
-    } finally {
-      setSavingPw(false)
+    if (savingPw) return
+    if (pw.newPassword.length < 8) {
+      toast.error('New password must be at least 8 characters')
+      return
+    }
+    if (pw.newPassword !== pw.confirm) {
+      toast.error('New passwords do not match')
+      return
+    }
+
+    const run = async () => {
+      setSavingPw(true)
+      try {
+        await api.put('/auth/password', {
+          currentPassword: pw.currentPassword,
+          newPassword: pw.newPassword,
+        })
+        toast.success('Password changed successfully')
+        setPw({ currentPassword: '', newPassword: '', confirm: '' })
+      } catch (err) {
+        toast.error(getErrorMessage(err))
+        throw err
+      } finally {
+        setSavingPw(false)
+      }
+    }
+
+    if (askConfirm) {
+      askConfirm({
+        variant: 'warning',
+        title: 'Change admin password?',
+        message: 'Updating your password invalidates any older admin sessions and replaces your current sign-in credentials.',
+        details: [
+          { label: 'Account', value: savedProfile.email || profile.email || 'Admin' },
+        ],
+        confirmLabel: 'Change Password',
+        busyLabel: 'Updating…',
+        onConfirm: run,
+      })
+    } else {
+      run()
     }
   }
 
@@ -59,7 +127,7 @@ export default function Account() {
             <h2><UserCog size={18} style={{ verticalAlign: '-3px', marginRight: 6 }} />Profile</h2>
             <p className="section-desc"><Info size={13} /> The name and email you sign in with.</p>
           </div>
-          <button type="submit" className="btn primary compact" disabled={savingProfile}>
+          <button type="submit" className="btn primary compact" disabled={savingProfile || !profileChanged}>
             <Save size={15} /> {savingProfile ? 'Saving…' : 'Save'}
           </button>
         </div>
@@ -89,7 +157,7 @@ export default function Account() {
             <h2><KeyRound size={18} style={{ verticalAlign: '-3px', marginRight: 6 }} />Change password</h2>
             <p className="section-desc"><Info size={13} /> Enter your current password, then a new one (min 8 characters).</p>
           </div>
-          <button type="submit" className="btn primary compact" disabled={savingPw}>
+          <button type="submit" className="btn primary compact" disabled={savingPw || !pw.currentPassword || !pw.newPassword || !pw.confirm}>
             <Save size={15} /> {savingPw ? 'Saving…' : 'Update password'}
           </button>
         </div>

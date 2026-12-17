@@ -3,7 +3,7 @@ import { ArrowUpRight, Download, Mail, Sparkles } from 'lucide-react'
 import { asArray, first } from '../../lib/site'
 import { sanitizeHref } from '../../lib/url'
 import Img from '../Img'
-import { SocialIcon } from '../ui'
+import { SocialIcon } from '../icons/SocialIcons'
 
 export default function Hero({ site }) {
   const hero = first(site, 'hero')

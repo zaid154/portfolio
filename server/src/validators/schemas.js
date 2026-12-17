@@ -139,3 +139,17 @@ export const deleteUploadSchema = z.object({
     resourceType: z.enum(['image', 'raw', 'video']).optional(),
   }),
 })
+
+export const detachMediaSchema = z.object({
+  body: z.object({
+    field: z.enum(['url', 'image', 'coverImage', 'avatar', 'logoImage']),
+  }),
+})
+
+export const permanentDeleteSchema = z.object({
+  body: z.object({
+    confirmed: z.literal(true, {
+      errorMap: () => ({ message: 'Explicit confirmation is required for permanent deletion.' }),
+    }),
+  }),
+})

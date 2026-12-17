@@ -4,7 +4,8 @@ import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
 import { first, text } from '../../lib/site'
 import { sanitizeHref } from '../../lib/url'
-import { Reveal, SocialIcon } from '../ui'
+import { Reveal } from '../ui'
+import { SocialIcon } from '../icons/SocialIcons'
 import { SectionHeader } from './shared'
 
 export default function Contact({ site }) {

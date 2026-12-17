@@ -1,7 +1,7 @@
-import { BarChart3, FileStack, Mail, Info } from 'lucide-react'
+import { BarChart3, FileStack, Mail, Info, ArchiveRestore } from 'lucide-react'
 import { OverviewMsgsSkeleton } from '../Skeletons'
 
-export default function Overview({ stats, messages, loading, goView }) {
+export default function Overview({ stats, messages, loading, goView, openTrash }) {
   const recent = messages.slice(0, 5)
   const cards = [
     { icon: BarChart3, value: stats.sections, label: 'Active sections', to: 'profile' },
@@ -28,7 +28,14 @@ export default function Overview({ stats, messages, loading, goView }) {
             <h2>Recent messages</h2>
             <p className="section-desc"><Info size={13} /> Latest enquiries from your contact form.</p>
           </div>
-          <button className="btn ghost compact" onClick={() => goView('messages')}>Open inbox</button>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {stats.trash > 0 && openTrash && (
+              <button className="btn ghost compact" onClick={openTrash}>
+                <ArchiveRestore size={14} /> Recovery ({stats.trash})
+              </button>
+            )}
+            <button className="btn ghost compact" onClick={() => goView('messages')}>Open inbox</button>
+          </div>
         </div>
         <div className="ov-msgs">
           {recent.map((m) => (

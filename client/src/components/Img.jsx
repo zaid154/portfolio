@@ -76,6 +76,7 @@ export default function Img({ src, alt = '', width, height, priority = false, cl
   const safeSrc = sanitizeImageSrc(src)
   if (!safeSrc) return null
 
+  const isExternalHttp = /^https?:\/\//i.test(safeSrc)
   const attrs = {
     className,
     alt,
@@ -88,6 +89,7 @@ export default function Img({ src, alt = '', width, height, priority = false, cl
     // prop..." on every render. `fetchpriority` is the real HTML attribute name,
     // so it passes through untouched on React 18 and 19 alike.
     fetchpriority: priority ? 'high' : 'auto',
+    referrerPolicy: isExternalHttp ? 'no-referrer' : undefined,
     ...rest,
   }
 

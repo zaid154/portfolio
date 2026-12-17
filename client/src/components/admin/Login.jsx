@@ -22,6 +22,7 @@ export function Login({ theme, toggleTheme }) {
 
   async function submit(e) {
     e.preventDefault()
+    if (busy) return
     setError('')
     setBusy(true)
     try {

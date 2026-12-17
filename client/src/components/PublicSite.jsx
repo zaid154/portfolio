@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { first, asArray, text } from '../lib/site'
-import { ErrorBoundary, GithubIcon } from './ui'
+import { ErrorBoundary } from './ui'
+import { GithubIcon } from './icons/SocialIcons'
 import { HeroSkeleton, PublicSectionSkeleton } from './Skeletons'
 
 import Navbar from './public/Navbar'
