@@ -40,7 +40,7 @@ export const getSite = asyncHandler(async (req, res) => {
   // cold Render dyno shares ONE database fan-out. See utils/siteCache.js.
   const { json, etag } = await getCachedSite(buildSite)
 
-  res.set('Cache-Control', 'public, max-age=0, must-revalidate')
+  res.set('Cache-Control', 'no-cache, must-revalidate')
   res.set('ETag', etag)
 
   // Repeat visitor with the same payload: ~0 bytes, no body serialization.

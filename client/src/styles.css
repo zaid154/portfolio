@@ -186,28 +186,7 @@
   border-radius: 12px;
 }
 
-/* Shared brand & icon-btn (used by Admin Dashboard) */
-.brand { display: inline-flex; align-items: center; gap: 9px; font-family: var(--font-display); font-weight: 700; font-size: 0.92rem; }
-.brand .logo {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  overflow: hidden;
-  background: var(--gradient);
-  color: #fff;
-  font-weight: 800;
-  font-size: 0.8rem;
-  box-shadow: var(--glow);
-  padding: 2px;
-}
-.brand .logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 7px;
-}
+/* Shared icon-btn (used by Admin Dashboard) */
 .icon-btn {
   display: inline-grid;
   place-items: center;
@@ -1398,33 +1377,13 @@ a.vj-contact-chip:hover {
   background: rgba(255, 255, 255, 0.88);
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.eyebrow::before {
-  content: '';
-  width: 18px;
-  height: 1px;
-  background: var(--accent);
-}
-
 .field { display: grid; gap: 7px; }
 .field label { font-size: 0.82rem; color: var(--text-dim); font-weight: 500; }
-.field input, .field textarea, .field select,
-.account input, .account select, .account textarea,
+.field input, .field textarea,
+.account input, .account textarea,
 .editor input:not([type=checkbox]):not([type=file]):not([type=color]),
-.editor select,
 .editor textarea,
-.grid2 input,
-.grid2 select {
+.grid2 input {
   width: 100%;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
@@ -1438,41 +1397,29 @@ a.vj-contact-chip:hover {
 }
 :root[data-theme='light'] .field input,
 :root[data-theme='light'] .field textarea,
-:root[data-theme='light'] .field select,
 :root[data-theme='light'] .account input,
-:root[data-theme='light'] .account select,
 :root[data-theme='light'] .account textarea,
 :root[data-theme='light'] .editor input:not([type=checkbox]):not([type=file]):not([type=color]),
-:root[data-theme='light'] .editor select,
 :root[data-theme='light'] .editor textarea,
-:root[data-theme='light'] .grid2 input,
-:root[data-theme='light'] .grid2 select {
+:root[data-theme='light'] .grid2 input {
   background-color: rgba(255, 255, 255, 0.58);
 }
-.field input:focus, .field textarea:focus, .field select:focus,
-.account input:focus, .account select:focus, .account textarea:focus,
-.editor input:focus, .editor select:focus, .editor textarea:focus,
-.grid2 input:focus, .grid2 select:focus {
+.field input:focus, .field textarea:focus,
+.account input:focus, .account textarea:focus,
+.editor input:focus, .editor textarea:focus,
+.grid2 input:focus {
   border-color: var(--purple-btn);
   background-color: rgba(255, 255, 255, 0.08);
   box-shadow: 0 0 0 3px rgba(133, 13, 213, 0.18);
 }
 :root[data-theme='light'] .field input:focus,
 :root[data-theme='light'] .field textarea:focus,
-:root[data-theme='light'] .field select:focus,
 :root[data-theme='light'] .account input:focus,
-:root[data-theme='light'] .account select:focus,
 :root[data-theme='light'] .account textarea:focus,
 :root[data-theme='light'] .editor input:focus,
-:root[data-theme='light'] .editor select:focus,
 :root[data-theme='light'] .editor textarea:focus,
-:root[data-theme='light'] .grid2 input:focus,
-:root[data-theme='light'] .grid2 select:focus {
+:root[data-theme='light'] .grid2 input:focus {
   background-color: rgba(255, 255, 255, 0.85);
-}
-.editor select option, .grid2 select option, .field select option, .account select option {
-  background: var(--surface-solid);
-  color: var(--text);
 }
 .account label {
   display: grid;
@@ -1552,7 +1499,6 @@ a.vj-contact-chip:hover {
 }
 .auth-card h1 { font-size: 1.9rem; font-weight: 700; color: var(--text); }
 .auth-card .sub { color: var(--muted); font-size: 0.92rem; margin-top: -6px; }
-.auth-card .hint { text-align: center; color: var(--muted); font-size: 0.82rem; }
 .auth-back { text-align: center; margin-top: 6px; }
 .auth-back a { color: var(--muted); font-size: 0.86rem; transition: color 0.2s; }
 .auth-back a:hover { color: var(--primary-color); }
@@ -1613,12 +1559,6 @@ a.vj-contact-chip:hover {
 .pw-check.ok { color: var(--success); }
 .pw-check.warn { color: var(--muted); }
 .pw-check.err { color: var(--danger); }
-.account .account-pw-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  align-items: start;
-}
 .nf-card { text-align: center; justify-items: center; }
 
 /* Admin Dashboard Layout & Glass Sidebar */
@@ -1808,13 +1748,6 @@ a.vj-contact-chip:hover {
   flex-shrink: 0;
 }
 :root[data-theme='light'] .color-swatch { background: rgba(255, 255, 255, 0.7); }
-.editor .status-select-compact {
-  width: auto;
-  height: 38px;
-  padding: 0 10px;
-  font-size: 0.8rem;
-  border-radius: var(--radius-sm);
-}
 
 /* Custom Reusable Dropdown (replaces native selects across admin CMS) */
 .ui-select {
@@ -2249,9 +2182,6 @@ a.vj-contact-chip:hover {
 .badge.new { color: var(--success); border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1); }
 
 .editor textarea { min-height: 104px; resize: vertical; }
-.editor select, .grid2 select {
-  cursor: pointer;
-}
 .editor input[type=file] { padding: 6px; font-size: 0.82rem; }
 
 .admin-nav button:focus-visible, .row:focus-within, .icon-danger:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
@@ -2689,7 +2619,7 @@ a.vj-contact-chip:hover {
 
 .auth-theme { position: fixed; top: 20px; right: 20px; z-index: 5; }
 
-.err-screen, .notfound, .admin-loading {
+.err-screen, .notfound {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -2703,7 +2633,6 @@ a.vj-contact-chip:hover {
 .err-screen p, .notfound p { color: var(--muted); max-width: 380px; }
 .err-screen .btn, .notfound .btn { margin-top: 6px; }
 .notfound .nf-code { font-family: var(--font-display); font-weight: 800; font-size: clamp(3.6rem, 10vw, 5.5rem); line-height: 1; }
-.admin-loading { color: var(--muted); font-family: var(--font-mono); }
 .hp-field { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 /* Overview & Account */
@@ -2897,18 +2826,6 @@ a.vj-contact-chip:hover {
 .msg-modal-actions .btn.danger:hover { background: rgba(239, 68, 68, 0.14); border-color: var(--danger); transform: none; box-shadow: none; }
 .msg-modal-actions .btn.danger:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28); }
 
-.msg-status {
-  height: 40px; padding: 0 12px;
-  border: 1px solid rgba(144, 81, 227, 0.28); border-radius: var(--radius-sm);
-  background-color: rgba(255, 255, 255, 0.05);
-  color: var(--text); font-family: var(--font-body); font-size: .88rem; font-weight: 500; cursor: pointer;
-  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
-}
-:root[data-theme='light'] .msg-status { background-color: rgba(255, 255, 255, 0.55); }
-.msg-status:hover { border-color: var(--primary-color); }
-.msg-status:focus-visible { outline: none; border-color: var(--purple-btn); box-shadow: 0 0 0 3px rgba(133, 13, 213, 0.18); }
-.msg-status option { background: var(--surface-solid); color: var(--text); }
-
 @media (max-width: 1024px) {
   .vj-projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vj-tiles-grid { --cols: 3; }
@@ -2968,7 +2885,7 @@ a.vj-contact-chip:hover {
   .container { width: calc(100% - 24px); }
   .section { padding: 38px 0; }
   .admin-top { flex-wrap: wrap; }
-  .vj-projects-grid, .vj-form-grid, .editor .grid2, .editor .grid-meta, .editor .fields.singleton-grid, .admin-stats, .account .account-pw-grid { grid-template-columns: 1fr; }
+  .vj-projects-grid, .vj-form-grid, .editor .grid2, .editor .grid-meta, .editor .fields.singleton-grid, .admin-stats { grid-template-columns: 1fr; }
   .editor .grid-meta .toggle { min-height: auto; }
   .upload-meta { margin-left: 0; }
   .vj-tiles-grid { --cols: 2; --gap: 12px; }
@@ -3056,8 +2973,8 @@ a.vj-contact-chip:hover {
 
 @media (max-width: 900px) {
   .vj-project-card,
-  .vj-skill-tile,
-  .vj-cert-card,
+  .vj-tile,
+  .vj-cert-pill,
   .vj-tst-bubble {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);

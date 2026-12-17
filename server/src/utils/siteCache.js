@@ -34,9 +34,9 @@ async function readDbVersion() {
 }
 
 function buildEntry(site, dbVersion) {
-  const json = JSON.stringify({ success: true, site })
-  const etag = `"${crypto.createHash('sha1').update(json).digest('hex')}"`
   const now = Date.now()
+  const json = JSON.stringify({ success: true, generatedAt: now, site })
+  const etag = `"${crypto.createHash('sha1').update(json).digest('hex')}"`
   return { site, json, etag, builtAt: now, checkedAt: now, dbVersion }
 }
 

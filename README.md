@@ -8,8 +8,6 @@ Modern full-stack developer portfolio powered by a custom MERN CMS (`React + Vit
 - **Instagram:** [instagram.com/zaidsiddiqui299](https://www.instagram.com/zaidsiddiqui299/)
 - **Email:** [zaidm1323@gmail.com](mailto:zaidm1323@gmail.com)
 
-> **Developer reference:** endpoints, models, and components are documented in **[FUNCTIONS.md](FUNCTIONS.md)**.
-
 ## Highlights & Features
 
 - **Public Portfolio (`/`):**
@@ -22,9 +20,9 @@ Modern full-stack developer portfolio powered by a custom MERN CMS (`React + Vit
   - **Testimonials (`#testimonials`):** Interactive 3-column speech-bubble carousel with keyboard/arrow navigation and verified GitHub/LinkedIn/Naukri profile badges.
   - **Contact (`#contact`):** Quick pills (Email, Phone, Location, GitHub, LinkedIn, Instagram) and rate-limited contact form saved directly to MongoDB.
 - **Themed Admin CMS (`/admin` & `/admin/dashboard`):**
-  - Matching ambient wave backdrop, frosted `.glass` panels/modals, gradient actions, and dark/light toggle across **Login**, **Overview**, **Content** (`17` content types including Testimonials), **Messages** (click-to-open reading pane), **Account** (self-service name/email/password updates with automatic session revocation), and **`404`** / error views.
-  - Power tools: memory-buffered image/resume **Cloudinary** uploads (`images/` & `resumes/`, magic-byte validation, zero server disk storage, auto-delete on replace/delete), GitHub auto-avatar lookup, live previews, drag-free ordering, duplicate, publish/draft toggle, search, delete confirmation dialog, and unsaved-changes guard.
-- **Resilient Delivery:** `localStorage` cache + build-time snapshot (`client/scripts/snapshot.mjs`) ensures instant first paint while Render wakes from cold starts.
+  - Matching ambient wave backdrop, frosted `.glass` panels/modals, custom themed dropdowns (`AdminSelect`), gradient actions, and dark/light toggle across **Overview**, **Content** (`17` content types including Testimonials), **Messages** (click-to-open reading pane), **Recovery Trash** (soft-delete, 1-click Undo/Restore, & explicit confirmation for permanent purge), **Account** (self-service name/email/password updates with automatic session revocation), and **`404`** / error views.
+  - Power tools: memory-buffered image/resume **Cloudinary** uploads (`images/` & `resumes/`, magic-byte validation, zero server disk storage, safe detach/purge), universal profile auto-avatar lookup, live previews, drag-free ordering, duplicate, publish/draft toggle, search, save/delete confirmation modals, and unsaved-changes guard.
+- **Resilient Delivery:** `localStorage` cache (`SITE_CACHE_VERSION = 4`) + fresh build snapshot (`client/scripts/snapshot.mjs` with timestamped revalidation) ensures instant first paint while Render wakes from cold starts.
 
 ## Tech Stack
 
@@ -78,11 +76,9 @@ npm run lint         # run ESLint on client/src
 npm start            # start production server
 ```
 
-**One-off migrations** (from `server/`):
+**Production index bootstrap** (run once against a fresh production database):
 ```bash
-node src/scripts/migrate-split-content.js       # split legacy collection into per-type collections
-node src/scripts/merge-singletons.js            # merge singletons into shared content collection
-node src/scripts/migrate-media-to-cloudinary.js # migrate local /images & /resume.pdf to Cloudinary
+cd server && NODE_ENV=production node src/scripts/ensure-indexes.js
 ```
 
 ## Content Model (Hybrid Collections)
@@ -129,7 +125,3 @@ If omitted, `POST /api/upload` returns `503` while the rest of the app stays fun
 ```bash
 cd client && node scripts/snapshot.mjs         # refreshes client/public/site-snapshot.json
 ```
-
----
-
-See **[FUNCTIONS.md](FUNCTIONS.md)** for full API/component documentation and **[SUGGESTIONS.md](SUGGESTIONS.md)** for optional enhancements.

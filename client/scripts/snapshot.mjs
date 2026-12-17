@@ -126,8 +126,10 @@ async function main() {
     return
   }
 
-  // Store the exact response envelope the client already knows how to read.
-  const json = JSON.stringify({ success: true, site: body.site })
+  // Store the exact response envelope the client reads, plus server UTC timestamp
+  // so stale-while-revalidate can prefer a newer deploy snapshot over old localStorage.
+  const generatedAt = typeof body.generatedAt === 'number' ? body.generatedAt : Date.now()
+  const json = JSON.stringify({ success: true, generatedAt, site: body.site })
   mkdirSync(dirname(OUT_FILE), { recursive: true })
   writeFileSync(OUT_FILE, json)
   info(

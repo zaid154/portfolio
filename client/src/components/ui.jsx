@@ -1,7 +1,6 @@
 import { Component, useCallback, useEffect, useState } from 'react'
 import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion'
 import { Eye, EyeOff, SquareArrowUp } from 'lucide-react'
-import { useCountUp } from '../lib/hooks'
 
 /* Catches render errors so one bad component doesn't blank the whole site */
 export class ErrorBoundary extends Component {
@@ -165,20 +164,6 @@ export function StaggerItem({ children, className, ...rest }) {
     <motion.div className={className} variants={fadeUp} {...rest}>
       {children}
     </motion.div>
-  )
-}
-
-/* Count-up number */
-export function Counter({ to, suffix = '', label }) {
-  const { ref, value } = useCountUp(to)
-  return (
-    <div className="stat-tile glass" ref={ref}>
-      <div className="num">
-        {value}
-        {suffix && <span className="suffix">{suffix}</span>}
-      </div>
-      <div className="lbl">{label}</div>
-    </div>
   )
 }
 

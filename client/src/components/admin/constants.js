@@ -7,7 +7,6 @@ import { stripMailto } from '../../lib/url'
 
 export const MULTILINE = ['description', 'summary', 'content', 'quote', 'highlights', 'points', 'skills', 'stack', 'workSubtitle', 'contactSubtitle']
 export const IMAGE_FIELDS = ['image', 'coverImage', 'avatar', 'logoImage']
-export const UPLOADABLE = [...IMAGE_FIELDS]
 export const SOCIAL_PLATFORMS = ['GitHub', 'LinkedIn', 'Instagram', 'Threads', 'WhatsApp', 'Email', 'X', 'Website']
 export const IMPORTANT_SINGLETON_TYPES = new Set(['hero', 'about', 'contactInfo', 'resume', 'seo', 'siteText', 'siteSetting'])
 

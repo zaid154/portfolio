@@ -4,17 +4,25 @@ import path from 'path'
 dotenv.config()
 dotenv.config({ path: path.resolve(process.cwd(), '..', '.env') })
 
-const nodeEnv = process.env.NODE_ENV || 'development'
+const isRender = process.env.RENDER === 'true' || Boolean(process.env.RENDER_EXTERNAL_URL)
+// Treat hosted Render deployments as production even if a local `.env` with
+// NODE_ENV=development was copied into the dashboard, so security defaults
+// (CORS allow-list, Secure/SameSite cookies, trust proxy, stack redaction) hold.
+const nodeEnv = isRender ? 'production' : process.env.NODE_ENV || 'development'
+
+export const DEFAULT_PROD_CLIENT_URL = 'https://zaid-pro.vercel.app'
 
 export const env = {
   nodeEnv,
+  isRender,
+  renderExternalUrl: (process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/$/, ''),
   port: process.env.PORT || 5000,
   mongoUri: process.env.MONGO_URI || '',
   jwtSecret: process.env.JWT_SECRET || 'change-this-secret',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '12h',
   clientUrl:
     process.env.CLIENT_URL ||
-    (nodeEnv === 'production' ? 'https://zaid-pro.vercel.app' : 'http://localhost:5173'),
+    (nodeEnv === 'production' ? DEFAULT_PROD_CLIENT_URL : 'http://localhost:5173'),
   // Disabled by default in production so third-party *.vercel.app subdomains cannot
   // spoof CORS unless explicitly opted in via CLIENT_PREVIEW_PATTERN.
   clientPreviewPattern: process.env.CLIENT_PREVIEW_PATTERN || '',

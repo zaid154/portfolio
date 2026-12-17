@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from './api'
 
 // ─── Instant paint, then revalidate ──────────────────────────────────────────
@@ -22,9 +22,9 @@ import { api } from './api'
 // of it, and there is no hardcoded fallback content — an empty DB shows empty
 // sections exactly as before.
 const SITE_CACHE_KEY = 'portfolio_site_cache'
-// Bump this whenever the shape of `site` changes — old envelopes are then ignored
-// rather than rendered by components that no longer understand them.
-const SITE_CACHE_VERSION = 3
+// Bump this whenever the shape or caching semantics of `site` change — old
+// envelopes are ignored so visitors don't stay pinned to stale local copies.
+const SITE_CACHE_VERSION = 4
 // localStorage quotas sit around 5MB and throw when exceeded. Anything this big
 // isn't worth caching, so skip the write instead of risking a QuotaExceededError.
 const SITE_CACHE_MAX_CHARS = 1500000
@@ -32,6 +32,26 @@ const SNAPSHOT_URL = '/site-snapshot.json'
 
 function isPlainObject(value) {
   return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+function latestItemTimestamp(site) {
+  if (!isPlainObject(site)) return 0
+  let latest = 0
+  for (const list of Object.values(site)) {
+    if (!Array.isArray(list)) continue
+    for (const item of list) {
+      const ts = Date.parse(item?.updatedAt || item?.createdAt || '')
+      if (Number.isFinite(ts) && ts > latest) latest = ts
+    }
+  }
+  return latest
+}
+
+function isSnapshotNewer(snap, current) {
+  const snapItemTs = snap.itemTimestamp || 0
+  const curItemTs = current.itemTimestamp || 0
+  if (snapItemTs !== curItemTs) return snapItemTs > curItemTs
+  return (snap.generatedAt || 0) > (current.serverTime || 0)
 }
 
 // Every localStorage touch is wrapped: Safari private mode throws on read AND
@@ -42,7 +62,12 @@ function readSiteCache() {
     if (!raw) return null
     const envelope = JSON.parse(raw)
     if (!isPlainObject(envelope) || envelope.v !== SITE_CACHE_VERSION) return null
-    return isPlainObject(envelope.site) ? envelope.site : null
+    if (!isPlainObject(envelope.site)) return null
+    return {
+      site: envelope.site,
+      serverTime: Number(envelope.serverTime) || 0,
+      itemTimestamp: Number(envelope.itemTimestamp) || latestItemTimestamp(envelope.site),
+    }
   } catch {
     // Unavailable, unparseable, or written by an older schema — ignore it.
     return null
@@ -57,9 +82,16 @@ export function clearSiteCache() {
   }
 }
 
-function writeSiteCache(site) {
+function writeSiteCache(site, serverTime = 0) {
   try {
-    const json = JSON.stringify({ v: SITE_CACHE_VERSION, savedAt: Date.now(), site })
+    const itemTimestamp = latestItemTimestamp(site)
+    const json = JSON.stringify({
+      v: SITE_CACHE_VERSION,
+      savedAt: Date.now(),
+      serverTime: Number(serverTime) || 0,
+      itemTimestamp,
+      site,
+    })
     if (json.length > SITE_CACHE_MAX_CHARS) {
       // Too big to store — drop any previous copy so we don't serve a stale one forever.
       window.localStorage.removeItem(SITE_CACHE_KEY)
@@ -81,7 +113,14 @@ function readSnapshot() {
         ? pending
         : fetch(SNAPSHOT_URL).then((res) => (res.ok ? res.json() : null))
     return Promise.resolve(request)
-      .then((body) => (isPlainObject(body) && isPlainObject(body.site) ? body.site : null))
+      .then((body) => {
+        if (!isPlainObject(body) || !isPlainObject(body.site)) return null
+        return {
+          site: body.site,
+          generatedAt: Number(body.generatedAt) || 0,
+          itemTimestamp: latestItemTimestamp(body.site),
+        }
+      })
       .catch(() => null)
   } catch {
     // No snapshot deployed (the SPA rewrite hands back index.html, which fails
@@ -100,7 +139,7 @@ export function wakeBackendOnce() {
   } catch {
     /* ignore sessionStorage failures */
   }
-  api.get('/health', { timeout: 45000 }).catch(() => {
+  api.get('/health', { timeout: 45000, withCredentials: false }).catch(() => {
     /* health ping is strictly opportunistic */
   })
 }
@@ -126,8 +165,15 @@ export function useSite() {
   const [state, setState] = useState(() => {
     const cached = readSiteCache()
     return cached
-      ? { site: cached, loading: false, source: 'cache', pending: true }
-      : { site: {}, loading: true, source: null, pending: true }
+      ? {
+          site: cached.site,
+          loading: false,
+          source: 'cache',
+          pending: true,
+          serverTime: cached.serverTime,
+          itemTimestamp: cached.itemTimestamp,
+        }
+      : { site: {}, loading: true, source: null, pending: true, serverTime: 0, itemTimestamp: 0 }
   })
 
   useEffect(() => {
@@ -140,12 +186,22 @@ export function useSite() {
 
     wakeBackendOnce()
 
-    readSnapshot().then((snapshotSite) => {
-      if (!alive || hasLive || !snapshotSite) return
-      // Only fills the gap: a localStorage hit is newer than a build-time snapshot.
-      setState((prev) =>
-        prev.source ? prev : { site: snapshotSite, loading: false, source: 'snapshot', pending: prev.pending }
-      )
+    readSnapshot().then((snapshot) => {
+      if (!alive || hasLive || !snapshot) return
+      // Promote a fresher build snapshot over an older localStorage cache immediately
+      // instead of staying stale while a cold backend wakes up.
+      setState((prev) => {
+        if (prev.source && !isSnapshotNewer(snapshot, prev)) return prev
+        writeSiteCache(snapshot.site, snapshot.generatedAt)
+        return {
+          site: snapshot.site,
+          loading: false,
+          source: 'snapshot',
+          pending: prev.pending,
+          serverTime: snapshot.generatedAt,
+          itemTimestamp: snapshot.itemTimestamp,
+        }
+      })
     })
 
     const fetchLiveSite = (force = false) => {
@@ -153,13 +209,21 @@ export function useSite() {
       if (!force && now - lastFetchAt < REVALIDATE_MIN_MS) return
       lastFetchAt = now
       api
-        .get('/public/site')
+        .get('/public/site', { withCredentials: false })
         .then(({ data }) => {
           if (!alive) return
           hasLive = true
           const site = isPlainObject(data?.site) ? data.site : {}
-          setState({ site, loading: false, source: 'live', pending: false })
-          writeSiteCache(site)
+          const serverTime = Number(data?.generatedAt) || 0
+          setState({
+            site,
+            loading: false,
+            source: 'live',
+            pending: false,
+            serverTime,
+            itemTimestamp: latestItemTimestamp(site),
+          })
+          writeSiteCache(site, serverTime)
         })
         .catch(() => {
           if (!alive) return
@@ -237,37 +301,4 @@ export function useScrollSpy(ids, offset = 120) {
   }, [ids, offset])
 
   return active
-}
-
-// Count from 0 to target once the element scrolls into view.
-export function useCountUp(target, duration = 1400) {
-  const [value, setValue] = useState(0)
-  const ref = useRef(null)
-  const started = useRef(false)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && !started.current) {
-          started.current = true
-          const end = Number(target) || 0
-          const start = performance.now()
-          const tick = (now) => {
-            const p = Math.min((now - start) / duration, 1)
-            const eased = 1 - Math.pow(1 - p, 3)
-            setValue(Math.round(end * eased))
-            if (p < 1) requestAnimationFrame(tick)
-          }
-          requestAnimationFrame(tick)
-        }
-      },
-      { threshold: 0.4 }
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [target, duration])
-
-  return { ref, value }
 }

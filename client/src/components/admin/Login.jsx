@@ -114,10 +114,3 @@ export function Login({ theme, toggleTheme }) {
     </div>
   )
 }
-
-export function RequireAuth({ children }) {
-  const session = useAuthSession()
-  if (!session.checked) return <div className="admin-loading">Checking session…</div>
-  if (!session.authenticated) return <Navigate to="/admin" replace />
-  return children
-}
