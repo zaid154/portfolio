@@ -1941,7 +1941,7 @@ a.vj-contact-chip:hover {
 .field-label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text); }
 .field-hint { font-style: normal; font-weight: 400; font-size: 0.72rem; color: var(--muted); }
 .field-helper { font-size: 0.73rem; font-weight: 400; color: var(--muted); line-height: 1.35; }
-.editor-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 32px 24px; min-height: 240px; }
+.editor-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 26px 22px; min-height: 210px; }
 .editor-empty .ee-icon {
   display: grid;
   place-items: center;
