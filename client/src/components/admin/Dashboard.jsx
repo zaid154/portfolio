@@ -488,8 +488,8 @@ export default function Dashboard({ theme, toggleTheme }) {
         )}
 
         {(Boolean(activeGroup) || view === 'testimonials') && (
-          <div className={isSingletonView ? 'workspace singleton' : !editing ? 'workspace browse' : 'workspace'}>
-            {!isSingletonView && (
+          <div className="workspace">
+            {!isSingletonView && !editing && (
               <section className="panel glass">
                 <div className="panel-head">
                   <div className="panel-title-wrap">
@@ -505,7 +505,7 @@ export default function Dashboard({ theme, toggleTheme }) {
                   <div className="search-box list-search"><Search size={15} /><input placeholder={`Search ${active?.label}…`} value={query} onChange={(e) => setQuery(e.target.value)} /></div>
                 )}
 
-                <div className={!editing ? 'list browse-grid' : 'list'}>
+                <div className="list browse-grid">
                   {visible.map((item, i) => {
                     const img = rowThumb(item)
                     const isDraft = item.status !== 'published'

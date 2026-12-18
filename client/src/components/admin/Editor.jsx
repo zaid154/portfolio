@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   AlertCircle,
   X,
+  ArrowLeft,
   RotateCcw,
 } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
@@ -685,14 +686,14 @@ export default function Editor({
     const isSocialUrl = isSocialLink && field === 'url'
     const canUpload = isImg || isPdf
     const isFullWidth =
-      isSingleton &&
-      (MULTILINE.includes(field) ||
-        isImg ||
-        isPdf ||
-        typeKey === 'seo' ||
-        (typeKey === 'contactInfo' && field === 'location') ||
-        (typeKey === 'siteText' && field.endsWith('Subtitle')) ||
-        field === 'footerText')
+      MULTILINE.includes(field) ||
+      isImg ||
+      isPdf ||
+      typeKey === 'seo' ||
+      (typeKey === 'contactInfo' && field === 'location') ||
+      (typeKey === 'siteText' && field.endsWith('Subtitle')) ||
+      field === 'footerText' ||
+      field === 'credentialUrl'
     const isColorField = field === 'accentColor'
     const isNumberField = field === 'level'
     const swatchColor = /^#[0-9a-f]{6}$/i.test(String(value).trim()) ? String(value).trim() : '#5A63E0'
@@ -979,6 +980,17 @@ export default function Editor({
       <form className="panel editor glass" onSubmit={(e) => { e.preventDefault(); save() }}>
         <div className="panel-head">
           <div className="panel-title-wrap">
+            {!isSingleton && onClose && (
+              <button
+                type="button"
+                className="btn ghost compact editor-back"
+                onClick={onClose}
+                disabled={busy || Boolean(uploading)}
+              >
+                <ArrowLeft size={14} />
+                <span>Back to {typeConfig?.label || 'list'}</span>
+              </button>
+            )}
             <h2>
               {isSocialLink
                 ? (draft._id ? 'Edit Social Link' : 'New Social Link')
@@ -1053,18 +1065,6 @@ export default function Editor({
               {busy ? <Loader2 size={15} className="spin" /> : <Save size={15} />}
               <span>{busy ? 'Saving…' : 'Save'}</span>
             </button>
-            {!isSingleton && onClose && (
-              <button
-                type="button"
-                className="icon-btn sm"
-                onClick={onClose}
-                disabled={busy || Boolean(uploading)}
-                title="Close editor"
-                aria-label="Close editor"
-              >
-                <X size={16} />
-              </button>
-            )}
           </div>
         </div>
 
@@ -1185,7 +1185,7 @@ export default function Editor({
                 {fields.filter((f) => f !== 'name' && f !== 'role').map(renderField)}
               </div>
             ) : (
-              <div className={isSingleton ? 'fields singleton-grid' : 'fields'}>
+              <div className="fields singleton-grid">
                 {fields.map(renderField)}
               </div>
             )}
