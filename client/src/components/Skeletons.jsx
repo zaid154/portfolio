@@ -63,31 +63,131 @@ export function OverviewMsgsSkeleton({ count = 3 }) {
   return <ListRowsSkeleton count={count} />
 }
 
+const SIDE_MAIN_NAV = [
+  { width: 78, active: true },
+  { divider: true },
+  { width: 92 },
+  { width: 118 },
+  { width: 96 },
+  { width: 94, pill: true },
+  { width: 114 },
+  { width: 96 },
+]
+
+const SIDE_BOTTOM_NAV = [{ width: 82 }, { width: 72 }]
+
+const OVERVIEW_STAT_BARS = [
+  { num: 44, label: 108 },
+  { num: 52, label: 102 },
+  { num: 38, label: 94 },
+]
+
+const OVERVIEW_MSG_BARS = [
+  { subject: '56%', sender: '40%' },
+  { subject: '46%', sender: '34%' },
+]
+
 export function AdminDashboardSkeleton() {
   return (
     <div className="admin grid-bg" aria-busy="true" aria-label="Loading admin dashboard">
       <aside className="admin-side">
-        <div className="sk sk-md" style={{ width: 150, marginBottom: 24 }} />
-        <div className="sk-stack">
-          {Array.from({ length: 7 }).map((_, i) => (
-            <div className="sk sk-md" key={i} style={{ height: 38 }} />
+        <div className="admin-brand-wrap">
+          <div className="sk sk-brand-bar" />
+          <div className="sk sk-cms-pill" />
+        </div>
+
+        <nav className="admin-nav" aria-hidden="true">
+          {SIDE_MAIN_NAV.map((item, idx) =>
+            item.divider ? (
+              <div className="admin-nav-divider" key={`div-${idx}`} />
+            ) : (
+              <div className={item.active ? 'sk-nav-item active' : 'sk-nav-item'} key={`main-${idx}`}>
+                <span className="sk sk-nav-ic" />
+                <span className="sk sk-nav-txt" style={{ width: item.width }} />
+                {item.pill && <span className="sk sk-nav-pill" />}
+              </div>
+            )
+          )}
+
+          <div className="admin-nav-divider" />
+
+          {SIDE_BOTTOM_NAV.map((item, idx) => (
+            <div className="sk-nav-item" key={`bot-${idx}`}>
+              <span className="sk sk-nav-ic" />
+              <span className="sk sk-nav-txt" style={{ width: item.width }} />
+            </div>
           ))}
+        </nav>
+
+        <div className="sk-side-logout" aria-hidden="true">
+          <span className="sk sk-nav-ic" />
+          <span className="sk sk-nav-txt" style={{ width: 56 }} />
         </div>
       </aside>
+
       <main className="admin-main">
         <div className="admin-top">
-          <div>
-            <div className="sk sk-xs" style={{ width: 90, marginBottom: 8 }} />
-            <div className="sk sk-lg" style={{ width: 210 }} />
+          <div className="sk-top-left">
+            <div className="icon-btn side-close sk-icon-circle" aria-hidden="true" />
+            <div>
+              <div className="sk sk-eyebrow-pill" />
+              <div className="sk sk-h1-bar" />
+            </div>
+          </div>
+
+          <div className="admin-top-actions" aria-hidden="true">
+            <div className="sk-action-pill">
+              <span className="sk sk-pill-inner" style={{ width: 62 }} />
+            </div>
+            <div className="icon-btn sk-icon-circle">
+              <span className="sk sk-circle-dot" />
+            </div>
+            <div className="sk-action-pill">
+              <span className="sk sk-pill-inner" style={{ width: 66 }} />
+            </div>
           </div>
         </div>
-        <div className="admin-stats">
-          <div className="sk sk-stat glass" />
-          <div className="sk sk-stat glass" />
-          <div className="sk sk-stat glass" />
-        </div>
-        <div className="panel glass" style={{ marginTop: 20 }}>
-          <ListRowsSkeleton count={4} />
+
+        <div className="overview">
+          <div className="admin-stats">
+            {OVERVIEW_STAT_BARS.map((bar, idx) => (
+              <div className="astat glass sk-stat-card" key={idx}>
+                <span className="ic">
+                  <span className="sk sk-stat-ic" />
+                </span>
+                <div className="sk-stat-copy">
+                  <div className="sk sk-stat-num" style={{ width: bar.num }} />
+                  <div className="sk sk-xs" style={{ width: bar.label }} />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <section className="panel glass">
+            <div className="panel-head">
+              <div className="panel-title-wrap">
+                <div className="sk sk-md" style={{ width: 152 }} />
+                <div className="sk sk-xs" style={{ width: 224 }} />
+              </div>
+              <div className="sk-action-pill">
+                <span className="sk sk-pill-inner" style={{ width: 68 }} />
+              </div>
+            </div>
+
+            <div className="ov-msgs">
+              {OVERVIEW_MSG_BARS.map((row, idx) => (
+                <div className="ov-msg sk-ov-msg" key={idx}>
+                  <div className="ov-msg-text sk-ov-text">
+                    <div className="sk sk-sm" style={{ width: row.subject }} />
+                    <div className="sk sk-xs" style={{ width: row.sender }} />
+                  </div>
+                  <span className="badge sk-badge-pill">
+                    <span className="sk sk-badge-inner" />
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
       </main>
     </div>
