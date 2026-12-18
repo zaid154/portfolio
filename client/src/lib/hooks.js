@@ -129,33 +129,32 @@ function readSnapshot() {
   }
 }
 
-// Fire a lightweight unauthenticated health check once per session so Render
-// begins waking immediately even before heavy endpoints settle.
-const WAKE_SESSION_KEY = 'portfolio_api_woken'
-export function wakeBackendOnce() {
+// Fire a lightweight unauthenticated ping in the background (with a 4-minute
+// cooldown) so Render begins waking immediately on initial visits and after idle
+// tab switches, while avoiding redundant calls right after bootstrap.js pinged.
+const WAKE_SESSION_KEY = 'portfolio_api_woken_at'
+const WAKE_COOLDOWN_MS = 4 * 60 * 1000
+export function wakeBackendOnce(force = false) {
+  const now = Date.now()
+  if (!force) {
+    const bootAt = Number(window.__API_WAKE_AT__) || 0
+    if (bootAt && now - bootAt < WAKE_COOLDOWN_MS) return
+    try {
+      const last = Number(window.sessionStorage.getItem(WAKE_SESSION_KEY)) || 0
+      if (last && now - last < WAKE_COOLDOWN_MS) return
+    } catch {
+      /* ignore sessionStorage failures */
+    }
+  }
   try {
-    if (window.sessionStorage.getItem(WAKE_SESSION_KEY)) return
-    window.sessionStorage.setItem(WAKE_SESSION_KEY, '1')
+    window.sessionStorage.setItem(WAKE_SESSION_KEY, String(now))
   } catch {
     /* ignore sessionStorage failures */
   }
-  api.get('/health', { timeout: 45000, withCredentials: false }).catch(() => {
-    /* health ping is strictly opportunistic */
+  window.__API_WAKE_AT__ = now
+  api.get('/ping', { timeout: 45000, withCredentials: false }).catch(() => {
+    /* ping is strictly opportunistic */
   })
-}
-
-// Show a calm cold-start indicator only when a backend request is still waiting after delayMs.
-export function useColdStartHint(pending, delayMs = 2000) {
-  const [slow, setSlow] = useState(false)
-  useEffect(() => {
-    if (!pending) {
-      setSlow(false)
-      return undefined
-    }
-    const timer = setTimeout(() => setSlow(true), delayMs)
-    return () => clearTimeout(timer)
-  }, [pending, delayMs])
-  return slow
 }
 
 // Returns { site, loading, source, stale }. `site` and `loading` keep their exact
@@ -243,6 +242,7 @@ export function useSite() {
 
     const onFocusOrVisible = () => {
       if (document.visibilityState === 'hidden') return
+      wakeBackendOnce()
       fetchLiveSite(false)
     }
     window.addEventListener('focus', onFocusOrVisible)

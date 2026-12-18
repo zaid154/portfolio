@@ -45,9 +45,11 @@ api.interceptors.response.use(
 
 export function getErrorMessage(error) {
   if (error?.response?.data?.message) return error.response.data.message
-  // No response = the API server is unreachable (usually it isn't running).
+  // No response = the API server is unreachable (usually still starting up or offline).
   if (error?.code === 'ERR_NETWORK' || (error?.request && !error?.response)) {
-    return 'Cannot reach the server. Start the backend with "npm run dev".'
+    return import.meta.env.DEV
+      ? 'Cannot reach the server. Start the backend with "npm run dev".'
+      : 'Unable to reach the server right now. Please try again in a moment.'
   }
   return error?.message || 'Something went wrong'
 }

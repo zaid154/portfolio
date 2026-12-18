@@ -113,6 +113,13 @@ app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'))
 // one. A healthy deploy flips to 200 within a second or two; see
 // hasEverConnected() in config/db.js for why it latches instead of tracking the
 // live connection state.
+// Lightweight liveness ping for instant frame-0 wakeups (always 200 once listening,
+// avoiding spurious 503 console errors during the brief initial Atlas handshake).
+app.get('/api/ping', (_req, res) => {
+  res.set('Cache-Control', 'no-store')
+  res.json({ success: true, ok: true })
+})
+
 app.get('/api/health', (_req, res) => {
   const dbReady = hasEverConnected()
   res.status(dbReady ? 200 : 503).json({

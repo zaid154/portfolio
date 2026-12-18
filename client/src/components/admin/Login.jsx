@@ -5,7 +5,7 @@ import { toast } from 'react-hot-toast'
 import { AlertCircle, ArrowLeft, Loader2, MoonStar, Sun } from 'lucide-react'
 import { api, getErrorMessage } from '../../lib/api'
 import { setAuthUser, useAuthSession } from '../../lib/authSession'
-import { useColdStartHint, wakeBackendOnce } from '../../lib/hooks'
+import { wakeBackendOnce } from '../../lib/hooks'
 import { PasswordInput } from '../ui'
 
 export function Login({ theme, toggleTheme }) {
@@ -13,7 +13,6 @@ export function Login({ theme, toggleTheme }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const session = useAuthSession()
-  const isSlowWake = useColdStartHint(!session.checked || busy, 1800)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -102,13 +101,16 @@ export function Login({ theme, toggleTheme }) {
             }}
           />
         </div>
-        {isSlowWake && (
-          <div className="wake-pill" role="status">
-            <Loader2 size={13} className="spin" />
-            <span>Waking backend server (free-tier cold start)…</span>
-          </div>
-        )}
-        <button type="submit" className="btn primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign In'}</button>
+        <button type="submit" className="btn primary" disabled={busy}>
+          {busy ? (
+            <>
+              <Loader2 size={16} className="spin" />
+              <span>Signing in…</span>
+            </>
+          ) : (
+            'Sign In'
+          )}
+        </button>
         <div className="auth-back"><Link to="/"><ArrowLeft size={13} style={{ display: 'inline', verticalAlign: 'middle' }} /> Back to portfolio</Link></div>
       </motion.form>
     </div>

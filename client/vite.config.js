@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import http from 'http'
 import fs from 'fs'
@@ -6,7 +6,8 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 // Portfolio repo root (parent of client/) — where the backend writes .dev-server.json.
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const clientDir = path.dirname(fileURLToPath(import.meta.url))
+const rootDir = path.resolve(clientDir, '..')
 
 // The backend prefers port 5000 but falls back if it's busy, writing its real port
 // to .dev-server.json. Read it fresh on every request so the dev proxy always points
@@ -76,9 +77,38 @@ function frontendBanner() {
   }
 }
 
+// Inject the production API base URL into index.html <head> so /bootstrap.js
+// can wake the backend immediately on first visit before any JS chunk loads.
+function injectApiMeta() {
+  let resolvedApiBase = ''
+  return {
+    name: 'inject-api-meta',
+    configResolved(config) {
+      if (config.command !== 'build') return
+      const clientEnv = loadEnv(config.mode, clientDir, 'VITE_')
+      const rootEnv = loadEnv(config.mode, rootDir, 'VITE_')
+      const candidate = String(
+        process.env.VITE_API_URL || clientEnv.VITE_API_URL || rootEnv.VITE_API_URL || ''
+      )
+        .trim()
+        .replace(/\/+$/, '')
+      if (/^https?:\/\/[^\s"'<>]+$/i.test(candidate)) {
+        resolvedApiBase = candidate
+      }
+    },
+    transformIndexHtml(html) {
+      if (!resolvedApiBase) return html
+      return html.replace(
+        '<script src="/bootstrap.js"></script>',
+        `<meta name="portfolio-api-base" content="${resolvedApiBase}" />\n    <script src="/bootstrap.js"></script>`
+      )
+    },
+  }
+}
+
 export default defineConfig({
   envDir: '../',
-  plugins: [react(), devApiProxy(), frontendBanner()],
+  plugins: [react(), devApiProxy(), frontendBanner(), injectApiMeta()],
   // Prefer 5173; if it's busy Vite automatically uses the next free port (5174, …)
   // and the banner above reports the actual URL. No strictPort — we want graceful
   // fallback, not a hard failure.

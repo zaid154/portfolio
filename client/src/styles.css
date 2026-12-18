@@ -1324,19 +1324,6 @@ a.vj-contact-chip:hover {
   transform: translateY(-3px);
 }
 
-/* -------- Notice -------- */
-.notice {
-  width: min(var(--container), calc(100% - 32px));
-  margin: 0 auto 12px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 0.82rem;
-  text-align: center;
-}
-
 /* ============================================================
    AUTH, ADMIN CMS, MODALS & UTILITY PAGES — New Glass Theme
    ============================================================ */
@@ -2952,18 +2939,6 @@ a.vj-contact-chip:hover {
 .sk-thumb { width: 40px; height: 40px; border-radius: 10px; flex: none; }
 .sk-row-lines { display: grid; gap: 6px; flex: 1; }
 
-.wake-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  color: var(--text-dim);
-  border: 1px solid rgba(144, 81, 227, 0.28);
-  background: rgba(133, 13, 213, 0.08);
-}
 .btn:active:not(:disabled),
 .section-tab:active,
 .social-pill:active,

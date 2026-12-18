@@ -50,7 +50,7 @@ function PublicChrome() {
 
 export default function CmsApp() {
   const { theme, toggle } = useTheme()
-  const { site, loading, syncing } = useSite()
+  const { site, loading } = useSite()
   const painted = useAfterFirstPaint()
 
   return (
@@ -80,7 +80,7 @@ export default function CmsApp() {
       <ErrorBoundary>
         <Suspense fallback={<AdminFallback />}>
           <Routes>
-            <Route path="/" element={<PublicSite site={site} loading={loading} syncing={syncing} theme={theme} toggleTheme={toggle} />} />
+            <Route path="/" element={<PublicSite site={site} loading={loading} theme={theme} toggleTheme={toggle} />} />
             <Route path="/admin" element={<Login theme={theme} toggleTheme={toggle} />} />
             <Route path="/admin/dashboard" element={<RequireAuth><Dashboard theme={theme} toggleTheme={toggle} /></RequireAuth>} />
             <Route path="*" element={<NotFound />} />

@@ -26,7 +26,7 @@ function LazySection({ children, fallback = <PublicSectionSkeleton /> }) {
   )
 }
 
-export default function PublicSite({ site, loading, syncing, theme, toggleTheme }) {
+export default function PublicSite({ site, loading, theme, toggleTheme }) {
   const [modal, setModal] = useState(null)
   const settings = first(site, 'siteSetting').data
   const hasHero = Boolean(site?.hero?.length || site?.socialLink?.length)
@@ -58,7 +58,6 @@ export default function PublicSite({ site, loading, syncing, theme, toggleTheme 
       <Navbar site={site} settings={settings} theme={theme} toggleTheme={toggleTheme} />
       <main>
         {loading && !hasHero ? <HeroSkeleton /> : <Hero site={site} />}
-        {(syncing ?? loading) && <div className="notice">{text(site, 'syncingLabel')}</div>}
         <ThingsILove site={site} />
         <LazySection><About site={site} /></LazySection>
         <LazySection><Skills site={site} /></LazySection>
