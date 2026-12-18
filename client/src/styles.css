@@ -497,9 +497,10 @@
   border: 1px solid rgba(144, 81, 227, 0.4);
 }
 
-/* -------- Shared Centered Variable-Column Grids (Skills/Tools & Certifications) -------- */
+/* -------- Shared Centered Variable-Column Grids (Skills/Tools, Stats & Certifications) -------- */
 .vj-tiles-grid,
-.vj-certs-grid {
+.vj-certs-grid,
+.vj-stats-grid {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -507,9 +508,45 @@
 }
 
 .vj-tile,
-.vj-cert-pill {
+.vj-cert-pill,
+.vj-stat-card {
   flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
   max-width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+}
+
+.vj-stats-grid {
+  --cols: 4;
+  --gap: 16px;
+  margin-top: 32px;
+}
+
+.vj-stat-card {
+  display: grid;
+  gap: 5px;
+  place-items: center;
+  text-align: center;
+  padding: 18px 14px;
+  border-radius: 18px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.vj-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(144, 81, 227, 0.5);
+}
+
+.vj-stat-val {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.2vw, 1.72rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.vj-stat-lbl {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.35;
 }
 
 /* -------- Skills & Tools 6-Column Tiles (centered partial rows) -------- */
@@ -2868,6 +2905,7 @@ a.vj-contact-chip:hover {
 }
 
 @media (max-width: 900px) {
+  .vj-stats-grid { --cols: 2; margin-top: 24px; }
   .vj-nav-links { display: none; }
   .vj-burger { display: inline-grid; }
 
@@ -2923,6 +2961,7 @@ a.vj-contact-chip:hover {
   .editor .grid-meta .toggle,
   .editor .grid2 .toggle { min-height: auto; align-self: auto; }
   .vj-tiles-grid { --cols: 2; --gap: 12px; }
+  .vj-stats-grid { --cols: 2; --gap: 12px; }
   .vj-certs-grid { --cols: 1; }
   .vj-filter-bar { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; scrollbar-width: none; }
   .vj-filter-bar::-webkit-scrollbar { display: none; }

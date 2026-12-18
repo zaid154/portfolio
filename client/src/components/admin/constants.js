@@ -51,7 +51,7 @@ export const CONTENT_GROUPS = [
     label: 'Profile & Bio',
     eyebrow: 'Profile',
     title: 'Profile & Intro',
-    keys: ['hero', 'service', 'about'],
+    keys: ['hero', 'service', 'about', 'stat'],
   },
   {
     id: 'showcase',
@@ -98,7 +98,7 @@ export const TYPE_ICONS = {
 
 // Where each section lives on the public site, for the "view on site" links.
 export const TYPE_TO_ANCHOR = {
-  hero: 'home', about: 'about', skill: 'skills', project: 'work',
+  hero: 'home', stat: 'about', about: 'about', skill: 'skills', project: 'work',
   experience: 'experience', education: 'experience', certificate: 'experience',
   service: 'things-i-love', testimonial: 'testimonials', contactInfo: 'contact', resume: 'home',
   socialLink: 'contact', seo: '', siteText: 'work', siteSetting: 'home',

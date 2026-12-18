@@ -31,9 +31,8 @@ const dataValueSchema = z.union([
   z.array(z.string().max(500)).max(100),
 ])
 
-const contentDataSchema = z
+const contentDataBase = z
   .record(z.string().min(1).max(60), dataValueSchema)
-  .default({})
   .superRefine((obj, ctx) => {
     const keys = Object.keys(obj)
     if (keys.length > 60) {
@@ -70,15 +69,25 @@ const contentMediaSchema = z
   .refine((m) => Object.keys(m).length <= 10, 'Too many media entries')
   .optional()
 
-const contentBody = z.object({
+// Keep creation defaults separate from partial update validation so omitted keys
+// in PUT (such as quick status toggles or arrow reorders) never wipe existing
+// `data`, `order`, `featured`, or `status` fields.
+const contentBodyBase = z.object({
   type: z.string().trim().min(2).max(60),
   title: z.string().trim().min(1).max(180),
   slug: z.string().trim().max(220).optional().or(z.literal('')),
+  status: z.enum(['draft', 'published']),
+  order: z.coerce.number().min(0).max(10000),
+  featured: z.coerce.boolean(),
+  data: contentDataBase,
+  media: contentMediaSchema,
+})
+
+const contentBodyCreate = contentBodyBase.extend({
   status: z.enum(['draft', 'published']).default('published'),
   order: z.coerce.number().min(0).max(10000).default(0),
   featured: z.coerce.boolean().default(false),
-  data: contentDataSchema,
-  media: contentMediaSchema,
+  data: contentDataBase.default({}),
 })
 
 export const loginSchema = z.object({
@@ -102,13 +111,12 @@ export const passwordSchema = z.object({
   }),
 })
 
-export const contentSchema = z.object({ body: contentBody })
+export const contentSchema = z.object({ body: contentBodyCreate })
 
 export const contentUpdateSchema = z.object({
-  body: contentBody.partial().extend({
-    data: contentDataSchema.optional(),
-    media: contentMediaSchema,
-  }),
+  body: contentBodyBase
+    .partial()
+    .refine((b) => Object.keys(b).length > 0, 'At least one field must be provided for update'),
 })
 
 export const messageSchema = z.object({

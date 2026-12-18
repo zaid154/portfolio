@@ -5,6 +5,7 @@
 export const contentTypes = [
   { key: 'hero', label: 'Hero', singleton: true, desc: 'The big banner at the very top of your site (headline, photo, buttons).', fields: ['badge', 'eyebrow', 'headline', 'roles', 'description', 'primaryCta', 'secondaryCta', 'floatOne', 'floatTwo', 'image'] },
   { key: 'about', label: 'About', singleton: true, desc: 'Your intro summary and highlight points in the About section.', fields: ['summary', 'highlights'] },
+  { key: 'stat', label: 'Stats Counter', desc: 'Compact highlight cards shown in About Me (toggle Visible or Hidden per card).', fields: ['value', 'label'] },
   { key: 'service', label: 'Things I Love', desc: 'Top 3 cards featured in the "Things I Love" section below your Hero banner.', fields: ['description', 'icon'] },
   { key: 'skill', label: 'Skills', desc: 'Skill groups and technologies shown in the Technical Stack grid.', fields: ['level', 'skills'] },
   { key: 'project', label: 'Projects', desc: 'Your portfolio projects — screenshot, description, tech, and links.', fields: ['description', 'image', 'stack', 'liveUrl', 'githubUrl'] },
