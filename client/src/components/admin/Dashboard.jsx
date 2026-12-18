@@ -44,6 +44,7 @@ export default function Dashboard({ theme, toggleTheme }) {
   const [busyRowId, setBusyRowId] = useState('')
   const dirtyRef = useRef(false)
   const discardCleanupRef = useRef(null)
+  const autoOpenedTypeRef = useRef('')
   const navigate = useNavigate()
 
   const askConfirm = useCallback((cfg) => setConfirm({ open: true, ...cfg }), [])
@@ -122,21 +123,36 @@ export default function Dashboard({ theme, toggleTheme }) {
     : typed
   const singletonFull = active?.singleton && typed.length >= 1
   const isSingletonView = Boolean(active?.singleton && typed.length === 1)
-  const stats = useMemo(() => ({
-    sections: new Set(items.map((i) => i.type)).size,
-    entries: items.length,
-    unread: messages.filter((m) => m.status === 'new').length,
-    testimonials: items.filter((i) => i.type === 'testimonial').length,
-    trash: trashItems.length,
-  }), [items, messages, trashItems])
+  const stats = useMemo(() => {
+    const knownTypes = new Set(contentTypes.map((t) => t.key))
+    const activeItems = items.filter((i) => knownTypes.has(i.type))
+    return {
+      sections: new Set(activeItems.map((i) => i.type)).size,
+      entries: activeItems.length,
+      unread: messages.filter((m) => m.status === 'new').length,
+      testimonials: items.filter((i) => i.type === 'testimonial').length,
+      trash: trashItems.length,
+    }
+  }, [items, messages, trashItems])
 
-  // Auto-open singleton items (Hero, About, Resume, Contact Info, Site Settings, etc.)
-  // instead of making the admin click a 1-item list first.
+  // Auto-open singletons, and auto-select the first entry when opening a populated
+  // list tab (e.g. Skills, Projects, Things I Love) so the right panel isn't empty space.
   useEffect(() => {
-    if ((activeGroup || view === 'testimonials') && active?.singleton && typed.length === 1 && !dirtyRef.current) {
+    if (!activeGroup && view !== 'testimonials') {
+      autoOpenedTypeRef.current = ''
+      return
+    }
+    if (dirtyRef.current) return
+    if (active?.singleton && typed.length === 1) {
       if (!editing || editing._id !== typed[0]._id || editing.type !== activeType) {
         setEditing(typed[0])
       }
+      autoOpenedTypeRef.current = activeType
+      return
+    }
+    if (!active?.singleton && typed.length > 0 && autoOpenedTypeRef.current !== activeType && !editing) {
+      setEditing(typed[0])
+      autoOpenedTypeRef.current = activeType
     }
   }, [activeGroup, view, active?.singleton, activeType, typed, editing])
 
@@ -162,6 +178,7 @@ export default function Dashboard({ theme, toggleTheme }) {
       }
       setView(target)
       setEditing(null)
+      autoOpenedTypeRef.current = ''
       setQuery('')
       setSideOpen(false)
       dirtyRef.current = false
@@ -173,6 +190,7 @@ export default function Dashboard({ theme, toggleTheme }) {
       setActiveType(key)
       setView(key === 'testimonial' ? 'testimonials' : (ownerGroup?.id || 'showcase'))
       setEditing(null)
+      autoOpenedTypeRef.current = ''
       setQuery('')
       setSideOpen(false)
       dirtyRef.current = false

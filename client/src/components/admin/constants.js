@@ -51,14 +51,14 @@ export const CONTENT_GROUPS = [
     label: 'Profile & Bio',
     eyebrow: 'Profile',
     title: 'Profile & Intro',
-    keys: ['hero', 'about', 'stat'],
+    keys: ['hero', 'service', 'about'],
   },
   {
     id: 'showcase',
     label: 'Projects & Skills',
     eyebrow: 'Showcase',
     title: 'Projects & Skills',
-    keys: ['project', 'skill', 'service', 'blog'],
+    keys: ['project', 'skill'],
   },
   {
     id: 'career',
@@ -98,9 +98,9 @@ export const TYPE_ICONS = {
 
 // Where each section lives on the public site, for the "view on site" links.
 export const TYPE_TO_ANCHOR = {
-  hero: 'home', stat: 'home', about: 'about', skill: 'skills', project: 'work',
-  experience: 'about', education: 'about', certificate: 'about', blog: 'blog',
-  service: 'services', testimonial: 'testimonials', contactInfo: 'contact', resume: 'home',
+  hero: 'home', about: 'about', skill: 'skills', project: 'work',
+  experience: 'experience', education: 'experience', certificate: 'experience',
+  service: 'things-i-love', testimonial: 'testimonials', contactInfo: 'contact', resume: 'home',
   socialLink: 'contact', seo: '', siteText: 'work', siteSetting: 'home',
 }
 
@@ -157,14 +157,21 @@ export const FIELD_META = {
   // Section Titles (siteText)
   workEyebrow: { label: 'Work · eyebrow' }, workTitle: { label: 'Work · heading', hint: 'Wrap part in *asterisks* to highlight' }, workSubtitle: { label: 'Work · subtitle' },
   skillsEyebrow: { label: 'Skills · eyebrow' }, skillsTitle: { label: 'Skills · heading' },
-  servicesEyebrow: { label: 'Services · eyebrow' }, servicesTitle: { label: 'Services · heading' },
   aboutEyebrow: { label: 'About · eyebrow' }, aboutTitle: { label: 'About · heading' },
-  testimonialsEyebrow: { label: 'Testimonials · eyebrow' }, testimonialsTitle: { label: 'Testimonials · heading' },
-  blogEyebrow: { label: 'Blog · eyebrow' }, blogTitle: { label: 'Blog · heading' },
+  testimonialsEyebrow: { label: 'Testimonials · eyebrow' }, testimonialsTitle: { label: 'Testimonials · heading' }, testimonialsSubtitle: { label: 'Testimonials · subtitle' },
   contactEyebrow: { label: 'Contact · eyebrow' }, contactTitle: { label: 'Contact · heading' }, contactSubtitle: { label: 'Contact · subtitle' },
   experienceTitle: { label: 'Timeline · Experience column' }, educationTitle: { label: 'Timeline · Education column' },
   liveLabel: { label: 'Button · Live demo' }, codeLabel: { label: 'Button · Code' }, detailsLabel: { label: 'Button · Details' },
-  featuredLabel: { label: 'Badge · Featured' }, readMoreLabel: { label: 'Link · Read more' },
+  viewCredentialLabel: { label: 'Link · View credential' },
+  navWork: { label: 'Nav · Work' }, navSkills: { label: 'Nav · Skills' }, navAbout: { label: 'Nav · About' },
+  navContact: { label: 'Nav · Contact' }, navAdmin: { label: 'Nav · Admin' },
+  contactEmailLabel: { label: 'Contact · Email label' }, contactPhoneLabel: { label: 'Contact · Phone label' }, contactLocationLabel: { label: 'Contact · Location label' },
+  formNameLabel: { label: 'Form · Name label' }, formNamePlaceholder: { label: 'Form · Name placeholder' },
+  formEmailLabel: { label: 'Form · Email label' }, formEmailPlaceholder: { label: 'Form · Email placeholder' },
+  formSubjectLabel: { label: 'Form · Subject label' }, formSubjectPlaceholder: { label: 'Form · Subject placeholder' },
+  formMessageLabel: { label: 'Form · Message label' }, formMessagePlaceholder: { label: 'Form · Message placeholder' },
+  formSendLabel: { label: 'Form · Send button' }, formSendingLabel: { label: 'Form · Sending button' },
+  formSuccessMessage: { label: 'Form · Success message' },
 }
 
 export const rowThumb = (item) => item.data?.image || item.data?.coverImage || item.data?.avatar || item.data?.logoImage
