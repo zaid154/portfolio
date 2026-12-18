@@ -150,7 +150,7 @@ export const FIELD_META = {
   keywords: { label: 'Keywords', hint: 'Comma separated' },
   siteName: { label: 'Site / brand name' },
   logoText: { label: 'Logo initials', hint: 'Fallback if no photo — e.g. MZ' },
-  logoImage: { label: 'Logo photo (header)', hint: 'Upload your header photo' },
+  logoImage: { label: 'Logo photo (header)', hint: 'Upload or paste an image URL' },
   accentColor: { label: 'Accent color', hint: 'Hex color — e.g. #7c5cff' },
   ctaText: { label: 'Nav button text', hint: 'e.g. Hire Me' },
   footerText: { label: 'Footer text' },

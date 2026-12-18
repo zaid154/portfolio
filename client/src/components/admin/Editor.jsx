@@ -9,6 +9,7 @@ import {
   Trash2,
   Save,
   Upload,
+  ImagePlus,
   Sparkles,
   Loader2,
   CheckCircle2,
@@ -76,6 +77,46 @@ function findReplacedMediaFields(savedItem, nextDraft) {
     }
   }
   return replaced
+}
+
+function formatMediaSource(rawUrl = '') {
+  const clean = String(rawUrl || '').trim()
+  if (!clean) return ''
+  try {
+    const parsed = new URL(clean)
+    const file = extractFileNameFromUrl(clean)
+    return file && file !== parsed.hostname ? `${parsed.hostname} · ${file}` : parsed.hostname
+  } catch {
+    return clean
+  }
+}
+
+function MediaPreviewThumb({ src, isAvatar, initialsFallback }) {
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    setFailed(false)
+  }, [src])
+
+  if (failed || !src) {
+    if (isAvatar && initialsFallback) {
+      return <span className="upload-preview round initials">{initialsFallback}</span>
+    }
+    return (
+      <span className="upload-placeholder-ic" aria-hidden="true">
+        <ImagePlus size={18} />
+      </span>
+    )
+  }
+
+  return (
+    <img
+      className={`upload-preview${isAvatar ? ' round' : ''}`}
+      src={src}
+      alt="preview"
+      onError={() => setFailed(true)}
+    />
+  )
 }
 
 export default function Editor({
@@ -650,7 +691,9 @@ export default function Editor({
       (MULTILINE.includes(field) ||
         isImg ||
         isPdf ||
-        (typeKey === 'seo' && field === 'description') ||
+        typeKey === 'seo' ||
+        (typeKey === 'contactInfo' && field === 'location') ||
+        (typeKey === 'siteText' && field.endsWith('Subtitle')) ||
         field === 'footerText')
     const isColorField = field === 'accentColor'
     const isNumberField = field === 'level'
@@ -684,11 +727,15 @@ export default function Editor({
                 : socialPlatKey.includes('linkedin')
                   ? 'https://www.linkedin.com/in/username/'
                   : 'https://github.com/username')
-      : (meta.placeholder || resolvedHint || '')
+      : isImg && field !== 'avatar'
+        ? 'https://... (paste an image URL or upload below)'
+        : (meta.placeholder || resolvedHint || '')
     const previewInitials = isTestimonial
       ? initials(draft.data?.name || draft.title || '?')
       : ''
     const hasValidAvatar = Boolean(sanitizeImageSrc(draft.data?.avatar))
+    const safePreviewSrc = isImg ? sanitizeImageSrc(value) : ''
+    const isCloudinaryAsset = /res\.cloudinary\.com/i.test(value)
     const normalizedProfile = field === 'profileUrl' ? normalizeProfileInputUrl(value) : ''
     const detectedPlatform = normalizedProfile ? detectProfilePlatform(normalizedProfile) : null
     const showFetchBtn = field === 'profileUrl' && Boolean(normalizedProfile) && (!hasValidAvatar || fetchingAvatar)
@@ -712,7 +759,6 @@ export default function Editor({
           {detectedPlatform && (
             <span className="fetch-platform-tag">{detectedPlatform.label}</span>
           )}
-          {resolvedHint && <em className="field-hint">{resolvedHint}</em>}
         </label>
 
         {MULTILINE.includes(field) ? (
@@ -801,6 +847,10 @@ export default function Editor({
           />
         )}
 
+        {resolvedHint && !isImg && (
+          <span className="field-helper">{resolvedHint}</span>
+        )}
+
         {showStatus && (
           <div className="fetch-status-row">
             <span className={`fetch-status ${avatarStatus.tone}`}>
@@ -821,7 +871,7 @@ export default function Editor({
               </div>
             )
           ) : sanitizeHref(value, { allowMailto: false }) ? (
-            <div className="media-preview-strip">
+            <div className="media-preview-actions">
               <a
                 href={sanitizeHref(value, { allowMailto: false })}
                 target="_blank"
@@ -836,40 +886,73 @@ export default function Editor({
 
         {canUpload && (
           value ? (
-            isImg && sanitizeImageSrc(value) ? (
+            safePreviewSrc ? (
               <div className="media-preview-strip">
-                <img className={`upload-preview${field === 'avatar' ? ' round' : ''}`} src={sanitizeImageSrc(value)} alt="preview" />
-                <span>{field === 'avatar' ? 'Avatar preview ready' : 'Image preview ready'}</span>
-                {field !== 'avatar' && (
-                  <>
-                    <label htmlFor={uploadId} className="preview-replace-link">
-                      <Upload size={12} />
-                      <span>{uploading === field ? 'Uploading…' : 'Replace'}</span>
-                    </label>
-                    <input
-                      id={uploadId}
-                      type="file"
-                      className="sr-only"
-                      disabled={Boolean(uploading) || busy}
-                      accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
-                      onChange={(e) => {
-                        uploadFile(field, e.target.files?.[0])
-                        e.target.value = ''
-                      }}
-                    />
-                  </>
-                )}
+                <div className="media-preview-main">
+                  <MediaPreviewThumb
+                    src={safePreviewSrc}
+                    isAvatar={field === 'avatar'}
+                    initialsFallback={previewInitials}
+                  />
+                  <div className="media-preview-copy">
+                    <div className="media-preview-title">
+                      <strong>{field === 'avatar' ? 'Avatar ready' : 'Image ready'}</strong>
+                      <span className={isCloudinaryAsset ? 'badge new' : 'badge'}>
+                        {isCloudinaryAsset ? 'Cloudinary' : 'External link'}
+                      </span>
+                    </div>
+                    <small title={value}>{formatMediaSource(value)}</small>
+                  </div>
+                </div>
+
+                <div className="media-preview-actions">
+                  <a
+                    href={safePreviewSrc}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn ghost compact"
+                    title="Open image in new tab"
+                  >
+                    <ExternalLink size={13} /> Open
+                  </a>
+                  {field !== 'avatar' && (
+                    <>
+                      <label
+                        htmlFor={uploadId}
+                        className={`btn ghost compact preview-replace-btn${uploading === field ? ' busy' : ''}`}
+                      >
+                        {uploading === field ? <Loader2 size={13} className="spin" /> : <Upload size={13} />}
+                        <span>{uploading === field ? 'Uploading…' : 'Replace'}</span>
+                      </label>
+                      <input
+                        id={uploadId}
+                        type="file"
+                        className="sr-only"
+                        disabled={Boolean(uploading) || busy}
+                        accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
+                        onChange={(e) => {
+                          uploadFile(field, e.target.files?.[0])
+                          e.target.value = ''
+                        }}
+                      />
+                    </>
+                  )}
+                </div>
               </div>
             ) : null
           ) : (
             <div className="upload-bar">
-              {isImg && field === 'avatar' && previewInitials && (
+              {isImg && field === 'avatar' && previewInitials ? (
                 <span className="upload-preview round initials">{previewInitials}</span>
+              ) : (
+                <span className="upload-placeholder-ic" aria-hidden="true">
+                  <ImagePlus size={18} />
+                </span>
               )}
 
               <div className="upload-actions">
                 <label htmlFor={uploadId} className={`upload-btn${uploading === field ? ' busy' : ''}`}>
-                  <Upload size={14} />
+                  {uploading === field ? <Loader2 size={14} className="spin" /> : <Upload size={14} />}
                   <span>{uploading === field ? 'Uploading…' : 'Upload Photo'}</span>
                   <input
                     id={uploadId}

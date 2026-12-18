@@ -154,7 +154,6 @@ export default function ResumeSection({
         <div className="editor-field">
           <label htmlFor="field-resume-url" className="field-label">
             <span>Resume file / external link</span>
-            <em className="field-hint">Cloudinary URL or direct PDF link</em>
           </label>
           <input
             id="field-resume-url"
@@ -162,12 +161,12 @@ export default function ResumeSection({
             onChange={(e) => onChangeField?.('url', e.target.value)}
             placeholder="https://res.cloudinary.com/.../resume.pdf"
           />
+          <span className="field-helper">Cloudinary URL or direct PDF link</span>
         </div>
 
         <div className="editor-field">
           <label htmlFor="field-resume-label" className="field-label">
             <span>Button label</span>
-            <em className="field-hint">Shown on Hero download button</em>
           </label>
           <input
             id="field-resume-label"
@@ -175,6 +174,7 @@ export default function ResumeSection({
             onChange={(e) => onChangeField?.('label', e.target.value)}
             placeholder="Download Resume"
           />
+          <span className="field-helper">Shown on Hero download button</span>
         </div>
       </div>
 
