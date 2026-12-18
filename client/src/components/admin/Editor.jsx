@@ -125,6 +125,7 @@ export default function Editor({
   onSaved,
   onDeleted,
   onNew,
+  onClose,
   onDirty,
   askConfirm,
   onRestoreTrash,
@@ -263,19 +264,16 @@ export default function Editor({
   const viewHref = anchor ? `/#${anchor}` : '/'
 
   if (!draft) {
+    if (!typeConfig?.singleton) return null
     const Icon = TYPE_ICONS[activeType] || FileStack
     return (
       <section className="panel editor glass editor-empty">
         <div className="ee-icon"><Icon size={30} /></div>
         <h3>{typeConfig?.label}</h3>
         <p>{typeConfig?.desc}</p>
-        <p className="ee-hint">
-          {typeConfig?.singleton
-            ? `No ${typeConfig?.label} entry exists yet. Click below to create it.`
-            : 'Pick an entry from the left to edit it, or add a new one.'}
-        </p>
+        <p className="ee-hint">No {typeConfig?.label} entry exists yet. Click below to create it.</p>
         <button className="btn primary compact" onClick={onNew}>
-          <Plus size={15} /> {typeConfig?.singleton ? `Create ${typeConfig?.label}` : `New ${typeConfig?.label} entry`}
+          <Plus size={15} /> Create {typeConfig?.label}
         </button>
       </section>
     )
@@ -1055,6 +1053,18 @@ export default function Editor({
               {busy ? <Loader2 size={15} className="spin" /> : <Save size={15} />}
               <span>{busy ? 'Saving…' : 'Save'}</span>
             </button>
+            {!isSingleton && onClose && (
+              <button
+                type="button"
+                className="icon-btn sm"
+                onClick={onClose}
+                disabled={busy || Boolean(uploading)}
+                title="Close editor"
+                aria-label="Close editor"
+              >
+                <X size={16} />
+              </button>
+            )}
           </div>
         </div>
 

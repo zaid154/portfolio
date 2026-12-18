@@ -488,7 +488,7 @@ export default function Dashboard({ theme, toggleTheme }) {
         )}
 
         {(Boolean(activeGroup) || view === 'testimonials') && (
-          <div className={isSingletonView ? 'workspace singleton' : 'workspace'}>
+          <div className={isSingletonView ? 'workspace singleton' : !editing ? 'workspace browse' : 'workspace'}>
             {!isSingletonView && (
               <section className="panel glass">
                 <div className="panel-head">
@@ -505,7 +505,7 @@ export default function Dashboard({ theme, toggleTheme }) {
                   <div className="search-box list-search"><Search size={15} /><input placeholder={`Search ${active?.label}…`} value={query} onChange={(e) => setQuery(e.target.value)} /></div>
                 )}
 
-                <div className="list">
+                <div className={!editing ? 'list browse-grid' : 'list'}>
                   {visible.map((item, i) => {
                     const img = rowThumb(item)
                     const isDraft = item.status !== 'published'
@@ -559,22 +559,25 @@ export default function Dashboard({ theme, toggleTheme }) {
               </section>
             )}
 
-            <Editor
-              item={editing}
-              activeType={activeType}
-              onSaved={() => {
-                dirtyRef.current = false
-                if (!active?.singleton) setEditing(null)
-                reloadAfterMutation()
-              }}
-              onDeleted={() => { dirtyRef.current = false; setEditing(null); reloadAfterMutation() }}
-              onNew={newEntry}
-              onDirty={setDirty}
-              askConfirm={askConfirm}
-              onRestoreTrash={restoreFromTrash}
-              onTrashChanged={loadTrash}
-              onRegisterDiscard={registerDiscard}
-            />
+            {(editing || isSingletonView) && (
+              <Editor
+                item={editing}
+                activeType={activeType}
+                onSaved={() => {
+                  dirtyRef.current = false
+                  if (!active?.singleton) setEditing(null)
+                  reloadAfterMutation()
+                }}
+                onDeleted={() => { dirtyRef.current = false; setEditing(null); reloadAfterMutation() }}
+                onClose={() => guard(() => setEditing(null))}
+                onNew={newEntry}
+                onDirty={setDirty}
+                askConfirm={askConfirm}
+                onRestoreTrash={restoreFromTrash}
+                onTrashChanged={loadTrash}
+                onRegisterDiscard={registerDiscard}
+              />
+            )}
           </div>
         )}
 
