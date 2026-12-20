@@ -44,7 +44,6 @@ export default function PublicSite({ site, loading, theme, toggleTheme }) {
 
   const openProject = (p) => setModal({
     title: p.title,
-    badge: p.order != null ? `#${String(p.order).padStart(2, '0')}` : null,
     img: p.data.image,
     tags: asArray(p.data.stack),
     body: p.data.description,

@@ -199,9 +199,20 @@ const items = [
     featured: true,
     data: {
       description:
-        'AI Technical Interview Practice Platform — Multi-career interview simulator across Software Engineering, Product, Data Analytics, Systems/Cloud, and Leadership tracks with STAR framework guidance, multi-factor rubric scoring, Gemini/OpenAI evaluation, and candidate scorecard PDF export.',
+        'AI Technical Mock Interview Simulator — MERN platform powered by Google Gemini AI for Frontend, Backend, Fullstack, and System Design tracks, with voice dictation, 4-pillar rubric feedback, resume-tailored questions, bookmarks, guest mode, and an RBAC admin console.\n\nInterview & Practice Features:\n• Adaptive question generation tailored to role (Frontend, Backend, MERN, System Design) & experience level, with follow-up probes & scratchpad notes\n• Web Speech API voice dictation for verbal responses, plus optional PDF resume upload to extract skills for targeted scenarios\n• 4-pillar rubric scoring (Technical Accuracy, Depth & Trade-offs, Structure & Flow, Communication) with server-verified percentages & model answers\n• Saved question bookmarks for revision and Recharts performance tracking across completed sessions\n• Optional Guest Interview Mode (admin-toggleable via allowGuestInterviews, capped at 5 questions, no resume upload, X-Guest-Token isolation, 24h MongoDB TTL auto-cleanup)\n\nAdmin Console (/admin):\n• Overview metrics (excluding guest sessions) & user management (details modal, verify, force sign-out, block/unblock, role changes, delete with cascade cleanup)\n• Offline fallback question bank manager, DB Gemini API key health checks, email delivery diagnostics & guest/verification policy toggles\n\nSecurity & Stack:\n• Auth via JWT (Bearer/Cookie) + bcryptjs + email OTP verification (Nodemailer / Brevo API) & password reset\n• Zod validation, 3,000-char answer caps, per-user AI rate limiting, prompt-injection isolation (systemInstruction + nonce XML boundaries), gibberish short-circuiting, Helmet & Mongo sanitize\n• React 18, Vite, React Router v6, Tailwind CSS, Recharts, Axios, Node.js, Express, MongoDB Atlas, Mongoose, Google Gemini API (@google/generative-ai)',
       image: '',
-      stack: ['React 18', 'Vite', 'Node.js', 'Express.js', 'MongoDB Atlas', 'Gemini AI', 'OpenAI API', 'Tailwind CSS'],
+      stack: [
+        'React 18',
+        'Vite',
+        'Node.js',
+        'Express.js',
+        'MongoDB Atlas',
+        'Gemini AI',
+        'Tailwind CSS',
+        'JWT',
+        'Zod',
+        'Recharts',
+      ],
       liveUrl: 'https://mockmate-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/Ai-Mock-Interview',
     },
