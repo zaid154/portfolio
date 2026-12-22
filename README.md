@@ -16,13 +16,13 @@ Modern full-stack developer portfolio powered by a custom MERN CMS (`React + Vit
   - **Things I Love & About:** Gradient icon cards, dual-frame portrait showcase, bio, and stack highlights.
   - **Skills & Tools:** 6-column responsive tech icon grids (`Tech Stack I Know` + `Software Tools I Use`) with normalized duplicate filtering and high-contrast light/dark SVGs.
   - **Timelines (`Experience`, `Education`, `Certifications`):** Equal-height `Work Experience` and `Education` timeline cards paired with a compact 3-column translucent glass `Certifications` grid and external credential links.
-  - **Selected Projects (`#work`):** Stack filter bar, 3-column frosted glass project cards with `Technologies Used`, **`Visit`** live deployment links, GitHub **`Code`** icon links, Cloudinary-optimized preview banners, and detail modal popups.
+  - **Selected Projects (`#work`):** Stack filter bar, 3-column frosted glass project cards with `Technologies Used`, **`Visit`** live deployment links, GitHub **`Code`** icon links, Cloudinary-optimized preview banners, and a minimal detail modal (pinned header/footer, non-overlapping close button, scrollable body, and clean heading/bullet parsing for README-synced entries such as **Food Ninja**, **NexaMart**, and **MockMate AI**).
   - **Testimonials (`#testimonials`):** Interactive 3-column speech-bubble carousel with keyboard/arrow navigation and verified GitHub/LinkedIn/Naukri profile badges.
   - **Contact (`#contact`):** Quick pills (Email, Phone, Location, GitHub, LinkedIn, Instagram) and rate-limited contact form saved directly to MongoDB.
 - **Themed Admin CMS (`/admin` & `/admin/dashboard`):**
-  - Matching ambient wave backdrop, frosted `.glass` panels/modals, custom themed dropdowns (`AdminSelect`), gradient actions, and dark/light toggle across **Overview**, **Content** (`17` content types including Testimonials), **Messages** (click-to-open reading pane), **Recovery Trash** (soft-delete, 1-click Undo/Restore, & explicit confirmation for permanent purge), **Account** (self-service name/email/password updates with automatic session revocation), and **`404`** / error views.
+  - Matching ambient wave backdrop, frosted `.glass` panels/modals, custom themed dropdowns (`AdminSelect`), full-width create/edit forms, 2-column browse grids for list sections, gradient actions, and dark/light toggle across **Overview**, **Content** (`16` editable CMS types including Stats Counter, Things I Love, and Testimonials), **Messages** (click-to-open reading pane), **Recovery Trash** (soft-delete, 1-click Undo/Restore, & explicit confirmation for permanent purge), **Account** (self-service name/email/password updates with automatic session revocation), and **`404`** / error views.
   - Power tools: memory-buffered image/resume **Cloudinary** uploads (`images/` & `resumes/`, magic-byte validation, zero server disk storage, safe detach/purge), universal profile auto-avatar lookup, live previews, drag-free ordering, duplicate, publish/draft toggle, search, save/delete confirmation modals, and unsaved-changes guard.
-- **Resilient Delivery:** `localStorage` cache (`SITE_CACHE_VERSION = 4`) + fresh build snapshot (`client/scripts/snapshot.mjs` with timestamped revalidation) ensures instant first paint while Render wakes from cold starts.
+- **Resilient Delivery:** `localStorage` cache (`SITE_CACHE_VERSION = 4`) + build-time snapshot (`client/scripts/snapshot.mjs`) + `<head>` bootstrap wake ping (`client/public/bootstrap.js`) + MongoDB `site_version` cache watermark (`server/src/utils/siteCache.js`) for instant first paint and immediate cross-server CMS propagation while Render wakes from cold starts.
 
 ## Tech Stack
 
@@ -69,7 +69,7 @@ After `npm run seed`, open **`/admin`** (`http://localhost:5173/admin`) and sign
 npm run dev          # run Express API + Vite client concurrently
 npm run dev:client   # run Vite dev server only
 npm run dev:server   # run Express API only
-npm run seed         # idempotently seed admin user + CMS content
+npm run seed         # create admin (keeps existing password) & reset CMS content from server/src/seed.js
 npm run build        # refresh site snapshot & build client/dist
 npm run preview      # preview client production build
 npm run lint         # run ESLint on client/src
@@ -84,7 +84,7 @@ cd server && NODE_ENV=production node src/scripts/ensure-indexes.js
 ## Content Model (Hybrid Collections)
 
 - **Dedicated list collections:** `projects`, `skills`, `stats`, `socialLinks`
-- **Shared `content` collection (by `type`):** `hero`, `about`, `contactInfo`, `resume`, `seo`, `siteText`, `siteSetting`, `blog`, `certificate`, `service`, `testimonial`, `experience`, `education`
+- **Shared `content` collection (by `type`):** `hero`, `about`, `contactInfo`, `resume`, `seo`, `siteText`, `siteSetting`, `certificate`, `service`, `testimonial`, `experience`, `education` (plus legacy `blog` schema)
 
 Managed via `server/src/models/contentModels.js` (`modelForType`, `scopeForType`, `findAcrossModels`).
 
