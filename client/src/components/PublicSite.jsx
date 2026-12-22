@@ -57,14 +57,23 @@ export default function PublicSite({ site, loading, theme, toggleTheme }) {
     <>
       <Navbar site={site} settings={settings} theme={theme} toggleTheme={toggleTheme} />
       <main>
-        {loading && !hasHero ? <HeroSkeleton /> : <Hero site={site} />}
-        <ThingsILove site={site} />
-        <LazySection><About site={site} /></LazySection>
-        <LazySection><Skills site={site} /></LazySection>
-        <LazySection><Timeline site={site} /></LazySection>
-        <LazySection><Projects site={site} onOpen={openProject} /></LazySection>
-        <LazySection><Testimonials site={site} /></LazySection>
-        <LazySection><Contact site={site} /></LazySection>
+        {loading && !hasHero ? (
+          <>
+            <HeroSkeleton />
+            <PublicSectionSkeleton />
+          </>
+        ) : (
+          <>
+            <Hero site={site} />
+            <ThingsILove site={site} />
+            <LazySection><About site={site} /></LazySection>
+            <LazySection><Skills site={site} /></LazySection>
+            <LazySection><Timeline site={site} /></LazySection>
+            <LazySection><Projects site={site} onOpen={openProject} /></LazySection>
+            <LazySection><Testimonials site={site} /></LazySection>
+            <LazySection><Contact site={site} /></LazySection>
+          </>
+        )}
       </main>
       <LazySection fallback={null}><Footer site={site} /></LazySection>
       {modal && (

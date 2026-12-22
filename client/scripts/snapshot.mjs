@@ -23,9 +23,10 @@ const CLIENT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO_ROOT = resolve(CLIENT_DIR, '..')
 const OUT_FILE = join(CLIENT_DIR, 'public', 'site-snapshot.json')
 
-// Cold starts are slow; give the instance a fair chance but never hold the build
-// hostage. 20s is long enough for a warm/waking API, short enough to be invisible.
-const TIMEOUT_MS = 20000
+// Cold starts on Render free tier routinely take 30-50s. Use a 45s timeout with
+// one retry so deploys capture a fresh snapshot instead of aborting at 20s.
+const TIMEOUT_MS = 45000
+const MAX_ATTEMPTS = 2
 
 // vite.config.js sets `envDir: '../'`, so VITE_* vars live in the REPO ROOT .env,
 // not client/.env. On Vercel they arrive as real environment variables instead —
@@ -98,31 +99,34 @@ async function main() {
     return
   }
 
-  info(`fetching ${url} (timeout ${TIMEOUT_MS / 1000}s)…`)
-
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
-  let body
-  try {
-    const res = await fetch(url, { signal: controller.signal, headers: { accept: 'application/json' } })
-    if (!res.ok) {
-      warn(`API responded ${res.status} ${res.statusText} — skipping snapshot.`)
-      return
+  let body = null
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    info(`fetching ${url} (attempt ${attempt}/${MAX_ATTEMPTS}, timeout ${TIMEOUT_MS / 1000}s)…`)
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+    try {
+      const res = await fetch(url, { signal: controller.signal, headers: { accept: 'application/json' } })
+      if (!res.ok) {
+        warn(`API responded ${res.status} ${res.statusText} on attempt ${attempt}.`)
+        if (attempt < MAX_ATTEMPTS && res.status >= 500) continue
+        return
+      }
+      body = await res.json()
+      break
+    } catch (error) {
+      const reason =
+        error && error.name === 'AbortError'
+          ? `no response within ${TIMEOUT_MS / 1000}s (the free instance is probably cold)`
+          : (error && error.message) || String(error)
+      warn(`could not reach the API on attempt ${attempt}: ${reason}`)
+      if (attempt >= MAX_ATTEMPTS) return
+    } finally {
+      clearTimeout(timer)
     }
-    body = await res.json()
-  } catch (error) {
-    const reason =
-      error && error.name === 'AbortError'
-        ? `no response within ${TIMEOUT_MS / 1000}s (the free instance is probably cold)`
-        : (error && error.message) || String(error)
-    warn(`could not reach the API: ${reason} — skipping snapshot.`)
-    return
-  } finally {
-    clearTimeout(timer)
   }
 
-  if (!isPlainObject(body) || !isPlainObject(body.site)) {
-    warn('API payload had no `site` object — skipping snapshot.')
+  if (!isPlainObject(body) || !isPlainObject(body.site) || Object.keys(body.site).length === 0) {
+    warn('API payload had no populated `site` object — keeping existing snapshot.')
     return
   }
 
