@@ -11,18 +11,19 @@ Modern full-stack developer portfolio powered by a custom MERN CMS (`React + Vit
 ## Highlights & Features
 
 - **Public Portfolio (`/`):**
-  - **Header & Navigation:** Signature `<Mohd Zaid />` brand mark, smooth section links, persistent **Dark / Light theme** toggle, clear **`Login`** pill button (and mobile drawer), and scroll progress bar.
-  - **Hero & Social Links:** Clean `"Hello, I'm"` greeting, gradient name display, role badge, concise full-stack summary, clickable **GitHub, LinkedIn, Instagram, and Email** links, plus **Download Resume** served directly from Cloudinary.
-  - **Things I Love & About:** Gradient icon cards, dual-frame portrait showcase, bio, and stack highlights.
-  - **Skills & Tools:** 6-column responsive tech icon grids (`Tech Stack I Know` + `Software Tools I Use`) with normalized duplicate filtering and high-contrast light/dark SVGs.
+  - **Header & Navigation:** Signature `<Mohd Zaid />` brand mark, smooth scroll-spy section links, persistent **Dark / Light theme** toggle (`data-theme` via `client/public/bootstrap.js` and `useTheme`), mobile navigation drawer, and scroll progress bar.
+  - **Hero & Social Links:** Clean `"Hello, I'm"` greeting, gradient name display, role badge, concise full-stack summary, clickable social links (**GitHub, LinkedIn, Instagram, Threads, WhatsApp, and Email**), plus **Download Resume** served directly from Cloudinary.
+  - **Things I Love & About:** Gradient icon cards, dual-frame portrait showcase, bio, stack highlights, and live **Stats Counter** cards.
+  - **Skills & Tools:** 6-column responsive tech icon grids (**Skills** + **Tools**) with normalized duplicate filtering and high-contrast light/dark SVGs (`TechIcons.jsx` + `client/public/assets/images/`).
   - **Timelines (`Experience`, `Education`, `Certifications`):** Equal-height `Work Experience` and `Education` timeline cards paired with a compact 3-column translucent glass `Certifications` grid and external credential links.
   - **Selected Projects (`#work`):** Stack filter bar, 3-column frosted glass project cards with `Technologies Used`, **`Visit`** live deployment links, GitHub **`Code`** icon links, Cloudinary-optimized preview banners, and a minimal detail modal (pinned header/footer, non-overlapping close button, scrollable body, and clean heading/bullet parsing for README-synced entries such as **Food Ninja**, **NexaMart**, and **MockMate AI**).
   - **Testimonials (`#testimonials`):** Interactive 3-column speech-bubble carousel with keyboard/arrow navigation and verified GitHub/LinkedIn/Naukri profile badges.
-  - **Contact (`#contact`):** Quick pills (Email, Phone, Location, GitHub, LinkedIn, Instagram) and rate-limited contact form saved directly to MongoDB.
+  - **Contact (`#contact`):** Quick contact chips (Email, Phone, Location, and CMS-managed social profiles) and a honeypot-protected, rate-limited contact form saved directly to MongoDB.
 - **Themed Admin CMS (`/admin` & `/admin/dashboard`):**
-  - Matching ambient wave backdrop, frosted `.glass` panels/modals, custom themed dropdowns (`AdminSelect`), full-width create/edit forms, 2-column browse grids for list sections, gradient actions, and dark/light toggle across **Overview**, **Content** (`16` editable CMS types including Stats Counter, Things I Love, and Testimonials), **Messages** (click-to-open reading pane), **Recovery Trash** (soft-delete, 1-click Undo/Restore, & explicit confirmation for permanent purge), **Account** (self-service name/email/password updates with automatic session revocation), and **`404`** / error views.
+  - Matching ambient wave backdrop, frosted `.glass` panels/modals, custom themed dropdowns (`SelectDropdown`), full-width create/edit forms, 2-column browse grids for list sections, gradient actions, and dark/light toggle across **Overview**, grouped content tabs (**Profile & Bio**, **Projects & Skills**, **Testimonials**, **Career & Edu**, **Resume & Links**, **Site Settings** — `16` editable CMS types total), **Messages** (click-to-open reading pane), **Recovery Trash** (soft-delete, 1-click Undo/Restore, & explicit confirmation for permanent purge), **Account** (self-service name/email/password updates with automatic session revocation), and **`404`** / error views.
   - Power tools: memory-buffered image/resume **Cloudinary** uploads (`images/` & `resumes/`, magic-byte validation, zero server disk storage, safe detach/purge), universal profile auto-avatar lookup, live previews, drag-free ordering, duplicate, publish/draft toggle, search, save/delete confirmation modals, and unsaved-changes guard.
-- **Resilient Delivery:** `localStorage` cache (`SITE_CACHE_VERSION = 4`) + build-time snapshot (`client/scripts/snapshot.mjs`) + `<head>` bootstrap wake ping (`client/public/bootstrap.js`) + MongoDB `site_version` cache watermark (`server/src/utils/siteCache.js`) for instant first paint and immediate cross-server CMS propagation while Render wakes from cold starts.
+- **Email Signature Assets (`client/public/sig/`):** Bundled animated monogram (`zaid-logo.gif`), portrait (`zaid-portrait.gif`), verified badge, and social/contact micro-icons for email signatures.
+- **Resilient Delivery:** `localStorage` cache (`SITE_CACHE_VERSION = 4`) + build-time snapshot (`client/scripts/snapshot.mjs` + bundled `client/public/site-snapshot.json`) + `<head>` bootstrap wake ping (`client/public/bootstrap.js`) + MongoDB `site_version` cache watermark (`server/src/utils/siteCache.js`) for instant first paint and immediate cross-server CMS propagation while Render wakes from cold starts.
 
 ## Tech Stack
 
@@ -90,9 +91,9 @@ Managed via `server/src/models/contentModels.js` (`modelForType`, `scopeForType`
 
 ## Theming & Design Tokens
 
-Theme variables live in `client/src/index.css` (`:root` dark default and `:root[data-theme='light']`):
-- **Palette:** `#415de6` (primary indigo), `#e64157` (secondary coral), `#12c2e9` (tertiary cyan), `#850dd5` (accent purple), paired with `dark-bg.webp` / `light-bg.webp` wave backgrounds and `.glass` blur surfaces.
-- **Typography:** `Rubik` (UI/body), `Dancing Script` (section headings), `Agustina` (signature brand mark), and `JetBrains Mono` (meta/badges).
+Theme variables and base primitives live in `client/src/index.css` (`:root` dark default and `:root[data-theme='light']`), paired with semantic component and `.skeleton` styles in `client/src/styles.css`:
+- **Palette:** `#415de6` (primary indigo), `#e64157` (secondary coral), `#12c2e9` (tertiary cyan), `#850dd5` (accent purple), paired with `dark-bg.webp` / `light-bg.webp` wave backgrounds, `--drawer-bg` / `--drawer-border` drawer tokens, and `.glass` blur surfaces.
+- **Typography:** `Rubik` (UI/body), `Inter` (body fallback), `Dancing Script` (section headings), `Agustina` (signature brand mark), and `JetBrains Mono` (meta/badges).
 
 ## Cloudinary Uploads
 
