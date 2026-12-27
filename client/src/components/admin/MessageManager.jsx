@@ -101,12 +101,12 @@ export default function MessageManager({
 
   return (
     <section className="messages">
-      <div className="msg-toolbar">
-        <span className="msg-count">
+      <div className="message-toolbar">
+        <span className="message-count">
           {filtered.length} of {messages.length} message{messages.length === 1 ? '' : 's'}
           {unread ? <> · <em>{unread} new</em></> : null}
         </span>
-        <div className="msg-controls">
+        <div className="message-controls">
           <SelectDropdown
             variant="compact"
             align="right"
@@ -122,19 +122,19 @@ export default function MessageManager({
         </div>
       </div>
 
-      <div className="msg-list">
+      <div className="message-list">
         {filtered.map((m) => (
-          <button className={m.status === 'new' ? 'msg-row unread' : 'msg-row'} key={m._id} onClick={() => openMsg(m)}>
-            <span className="msg-avatar">{(m.name || '?').trim().charAt(0).toUpperCase()}</span>
-            <span className="msg-row-main">
-              <span className="msg-row-name">
+          <button className={m.status === 'new' ? 'message-row unread' : 'message-row'} key={m._id} onClick={() => openMsg(m)}>
+            <span className="message-avatar">{(m.name || '?').trim().charAt(0).toUpperCase()}</span>
+            <span className="message-row-main">
+              <span className="message-row-name">
                 {m.name || 'Anonymous'}
-                {m.status === 'new' && <span className="msg-dot" title="Unread" />}
+                {m.status === 'new' && <span className="message-unread-dot" title="Unread" />}
                 {m.status === 'archived' && <span className="badge" style={{ marginLeft: 4 }}>archived</span>}
               </span>
-              <span className="msg-row-subject">{m.subject}</span>
+              <span className="message-row-subject">{m.subject}</span>
             </span>
-            <span className="msg-row-date">{fmtDate(m.createdAt)}</span>
+            <span className="message-row-date">{fmtDate(m.createdAt)}</span>
           </button>
         ))}
         {!loading && !filtered.length && (
@@ -151,26 +151,26 @@ export default function MessageManager({
         {open && (
           <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)}>
             <motion.div
-              className="msg-modal glass"
+              className="message-modal glass"
               onClick={(e) => e.stopPropagation()}
               initial={{ opacity: 0, y: 20, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
             >
-              <button className="msg-modal-close" onClick={() => setOpen(null)} aria-label="Close">
+              <button className="message-modal-close" onClick={() => setOpen(null)} aria-label="Close">
                 <X size={18} />
               </button>
-              <div className="msg-modal-head">
-                <span className="msg-avatar lg">{(open.name || '?').trim().charAt(0).toUpperCase()}</span>
-                <div className="msg-modal-who">
+              <div className="message-modal-header">
+                <span className="message-avatar large">{(open.name || '?').trim().charAt(0).toUpperCase()}</span>
+                <div className="message-modal-sender">
                   <strong>{open.name || 'Anonymous'}</strong>
-                  <a href={`mailto:${open.email}`} className="msg-email">{open.email}</a>
+                  <a href={`mailto:${open.email}`} className="message-email">{open.email}</a>
                 </div>
-                {open.createdAt && <span className="msg-date">{fmtDate(open.createdAt)}</span>}
+                {open.createdAt && <span className="message-date">{fmtDate(open.createdAt)}</span>}
               </div>
-              <h2 className="msg-modal-subject">{open.subject}</h2>
-              <p className="msg-modal-body">{open.message}</p>
-              <div className="msg-modal-actions">
+              <h2 className="message-modal-subject">{open.subject}</h2>
+              <p className="message-modal-body">{open.message}</p>
+              <div className="message-modal-actions">
                 <a className="btn primary compact" href={`mailto:${open.email}?subject=Re: ${encodeURIComponent(open.subject)}`}>
                   <Mail size={15} /> Reply
                 </a>
@@ -186,7 +186,7 @@ export default function MessageManager({
                   }}
                   options={MESSAGE_STATUS_OPTIONS}
                 />
-                <button className="btn danger compact msg-modal-del" onClick={() => remove(open)}>
+                <button className="btn danger compact message-modal-delete" onClick={() => remove(open)}>
                   <Trash2 size={15} /> Delete
                 </button>
               </div>

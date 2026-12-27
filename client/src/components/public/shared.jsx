@@ -1,10 +1,10 @@
 export function SectionHeader({ badge, title, subtitle }) {
   return (
-    <div className="section-head">
+    <div className="section-header">
       {badge && (
         <h6>
-          <span className="theme-button">
-            <span className="theme-text">{badge}</span>
+          <span className="section-badge">
+            <span className="section-badge-text">{badge}</span>
           </span>
         </h6>
       )}

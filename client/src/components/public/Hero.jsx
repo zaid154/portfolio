@@ -15,35 +15,35 @@ export default function Hero({ site }) {
   const roleLabel = asArray(hero.data.roles)[0] || hero.data.badge || 'Full-Stack Software Engineer'
 
   return (
-    <section id="home" className="vj-hero">
+    <section id="home" className="hero-section">
       <div className="container">
-        <div className="vj-hero-row">
+        <div className="hero-grid">
           <motion.div
-            className="vj-hero-content"
+            className="hero-content"
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
           >
-            <span className="vj-greeting">{hero.data.greeting || "Hello, I'm"}</span>
-            <h1 className="vj-hero-name">{hero.title || 'Mohd Zaid'}</h1>
+            <span className="hero-greeting">{hero.data.greeting || "Hello, I'm"}</span>
+            <h1 className="hero-name">{hero.title || 'Mohd Zaid'}</h1>
 
-            <div className="vj-badge-wrap">
-              <span className="btn-showcase">
+            <div className="hero-badge-wrap">
+              <span className="role-badge">
                 <Sparkles size={13} /> {roleLabel}
               </span>
             </div>
 
-            <p className="vj-tagline">
+            <p className="hero-tagline">
               {hero.data.description || (
                 <>
-                  Building <span className="vj-underline">high-performance</span> MERN applications,
-                  real-time WebRTC systems, and <span className="vj-underline">sub-second</span> APIs.
+                  Building <span className="text-underline">high-performance</span> MERN applications,
+                  real-time WebRTC systems, and <span className="text-underline">sub-second</span> APIs.
                 </>
               )}
             </p>
 
             {socials.length > 0 && (
-              <div className="vj-social-icons">
+              <div className="hero-socials">
                 {socials.map((s) => (
                   <a
                     key={s._id}
@@ -59,7 +59,7 @@ export default function Hero({ site }) {
               </div>
             )}
 
-            <div className="vj-cta-row">
+            <div className="hero-actions">
               <a href="#contact" className="btn primary">
                 <Mail size={15} /> {hero.data.secondaryCta || 'Contact Me'}
               </a>
@@ -75,20 +75,20 @@ export default function Hero({ site }) {
           </motion.div>
 
           <motion.div
-            className="vj-hero-portrait-col"
+            className="hero-portrait-col"
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.1 }}
           >
             {hero.data.image && (
-              <div className="vj-hero-portrait">
+              <div className="hero-portrait">
                 <Img
                   src={hero.data.image}
                   alt={hero.title || 'Mohd Zaid'}
                   width={420}
                   height={480}
                   priority
-                  className="vj-hero-pic"
+                  className="hero-portrait-img"
                 />
               </div>
             )}

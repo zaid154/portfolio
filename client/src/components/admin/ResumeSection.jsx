@@ -58,7 +58,7 @@ export default function ResumeSection({
           <>
             <div className="resume-card-top">
               <div className="resume-file-meta">
-                <span className="resume-file-ic">
+                <span className="resume-file-icon">
                   <FileText size={20} />
                 </span>
                 <div className="resume-file-text">
@@ -119,7 +119,7 @@ export default function ResumeSection({
           </>
         ) : (
           <div className="resume-empty-drop">
-            <div className="resume-empty-ic">
+            <div className="resume-empty-icon">
               {uploading ? <Loader2 size={24} className="spin" /> : <Upload size={24} />}
             </div>
             <div className="resume-empty-copy">
@@ -150,7 +150,7 @@ export default function ResumeSection({
         />
       </div>
 
-      <div className="grid2" style={{ marginBottom: 0 }}>
+      <div className="form-grid-2" style={{ marginBottom: 0 }}>
         <div className="editor-field">
           <label htmlFor="field-resume-url" className="field-label">
             <span>Resume file / external link</span>
@@ -181,7 +181,7 @@ export default function ResumeSection({
       <div className="resume-live-bar">
         <span className="resume-live-title">Public button preview:</span>
         {safeUrl && !isHidden ? (
-          <span className="btn ghost sm resume-live-pill">
+          <span className="btn ghost resume-live-pill">
             <Download size={13} />
             <span>{label || 'Resume'}</span>
           </span>

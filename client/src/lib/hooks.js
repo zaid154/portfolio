@@ -272,8 +272,6 @@ export function useTheme() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    document.body.dataset.bsTheme = theme
-    document.body.classList.toggle('dark', theme === 'dark')
     localStorage.setItem('portfolio_theme', theme)
   }, [theme])
 

@@ -35,7 +35,7 @@ export default function Projects({ site, onOpen }) {
           />
         </Reveal>
 
-        <Reveal className="vj-filter-bar" delay={0.05}>
+        <Reveal className="project-filters" delay={0.05}>
           {allTags.slice(0, 10).map((tag) => (
             <button
               key={tag}
@@ -47,7 +47,7 @@ export default function Projects({ site, onOpen }) {
           ))}
         </Reveal>
 
-        <div className="vj-projects-grid">
+        <div className="projects-grid">
           <AnimatePresence mode="popLayout">
             {displayed.map((p, i) => {
               const stack = asArray(p.data.stack)
@@ -65,41 +65,41 @@ export default function Projects({ site, onOpen }) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.97 }}
                   transition={{ duration: 0.3 }}
-                  className="vj-project-card glass"
+                  className="project-card glass"
                 >
-                  <div className="vj-project-head">
-                    <div className="vj-project-icon">
+                  <div className="project-header">
+                    <div className="project-number">
                       <span>#{String(p.order != null ? p.order : i + 1).padStart(2, '0')}</span>
                     </div>
 
-                    <div className="vj-project-meta">
+                    <div className="project-info">
                       {titleHref ? (
                         <a
                           href={titleHref}
                           target="_blank"
                           rel="noreferrer"
-                          className="vj-project-title"
+                          className="project-title"
                         >
                           {p.title}
                         </a>
                       ) : (
-                        <span className="vj-project-title">{p.title}</span>
+                        <span className="project-title">{p.title}</span>
                       )}
                       {stack.length > 0 && (
-                        <p className="vj-project-stacks" title={stack.join(' | ')}>
-                          <span className="vj-stacks-label">Technologies Used: </span>
+                        <p className="project-tech" title={stack.join(' | ')}>
+                          <span className="project-tech-label">Technologies Used: </span>
                           {stack.join(' | ')}
                         </p>
                       )}
                     </div>
 
-                    <div className="vj-card-actions">
+                    <div className="project-actions">
                       {hasLive && (
                         <a
                           href={liveHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="vj-visit-btn"
+                          className="project-link-btn"
                           title="Open live site"
                         >
                           Visit <ArrowUpRight size={13} />
@@ -110,7 +110,7 @@ export default function Projects({ site, onOpen }) {
                           href={codeHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={hasLive ? 'vj-code-icon-btn' : 'vj-visit-btn'}
+                          className={hasLive ? 'project-code-btn' : 'project-link-btn'}
                           aria-label={`${p.title} source code`}
                           title="Source Code"
                         >
@@ -118,25 +118,25 @@ export default function Projects({ site, onOpen }) {
                         </a>
                       )}
                       {!hasLive && !hasCode && (
-                        <button className="vj-visit-btn" onClick={() => onOpen(p)}>
+                        <button className="project-link-btn" onClick={() => onOpen(p)}>
                           Details <ArrowUpRight size={13} />
                         </button>
                       )}
                     </div>
                   </div>
 
-                  <p className="vj-project-desc">{p.data.description}</p>
+                  <p className="project-description">{p.data.description}</p>
 
-                  <div className="vj-banner-container" onClick={() => onOpen(p)}>
-                    <div className="vj-banner-overlay">
-                      <span className="vj-overlay-pill">
+                  <div className="project-preview" onClick={() => onOpen(p)}>
+                    <div className="project-preview-overlay">
+                      <span className="project-preview-badge">
                         {hasLive ? <ArrowUpRight size={22} /> : <Code2 size={22} />}
                       </span>
                     </div>
 
                     {p.data.image ? (
                       <Img
-                        className="vj-project-banner"
+                        className="project-preview-img"
                         src={p.data.image}
                         alt={p.title}
                         width={900}
@@ -144,7 +144,7 @@ export default function Projects({ site, onOpen }) {
                         sizes="(max-width: 700px) 94vw, 380px"
                       />
                     ) : (
-                      <div className="vj-banner-placeholder">
+                      <div className="project-preview-placeholder">
                         <ImageIcon size={22} />
                         <strong>{p.title}</strong>
                         <span>Click for details</span>

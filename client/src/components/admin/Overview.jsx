@@ -14,8 +14,8 @@ export default function Overview({ stats, messages, loading, goView, openTrash }
         {cards.map((c) => {
           const Icon = c.icon
           return (
-            <button className="astat glass" key={c.label} onClick={() => goView(c.to)}>
-              <span className="ic"><Icon size={22} /></span>
+            <button className="admin-stat-card glass" key={c.label} onClick={() => goView(c.to)}>
+              <span className="admin-stat-icon"><Icon size={22} /></span>
               <div><strong>{c.value}</strong><span>{c.label}</span></div>
             </button>
           )
@@ -23,7 +23,7 @@ export default function Overview({ stats, messages, loading, goView, openTrash }
       </div>
 
       <section className="panel glass">
-        <div className="panel-head">
+        <div className="panel-header">
           <div className="panel-title-wrap">
             <h2>Recent messages</h2>
             <p className="section-desc"><Info size={13} /> Latest enquiries from your contact form.</p>
@@ -37,10 +37,10 @@ export default function Overview({ stats, messages, loading, goView, openTrash }
             <button className="btn ghost compact" onClick={() => goView('messages')}>Open inbox</button>
           </div>
         </div>
-        <div className="ov-msgs">
+        <div className="overview-messages">
           {recent.map((m) => (
-            <button className="ov-msg" key={m._id} onClick={() => goView('messages')}>
-              <span className="ov-msg-text">
+            <button className="overview-message" key={m._id} onClick={() => goView('messages')}>
+              <span className="overview-message-text">
                 <strong>{m.subject}</strong>
                 <small>{m.name} · {m.email}</small>
               </span>

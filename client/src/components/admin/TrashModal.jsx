@@ -73,15 +73,15 @@ export default function TrashModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.97 }}
           >
-            <div className="trash-head">
+            <div className="trash-header">
               <div className="trash-title-wrap">
-                <span className="trash-head-ic"><ArchiveRestore size={20} /></span>
+                <span className="trash-header-icon"><ArchiveRestore size={20} /></span>
                 <div>
                   <h3>Recovery Trash</h3>
                   <small>Restore accidentally deleted items or permanently purge files from Cloudinary.</small>
                 </div>
               </div>
-              <div className="trash-head-actions">
+              <div className="trash-header-actions">
                 {items.length > 0 && (
                   <button
                     type="button"
@@ -94,7 +94,7 @@ export default function TrashModal({
                 )}
                 <button
                   type="button"
-                  className="icon-btn sm"
+                  className="icon-btn small"
                   disabled={Boolean(busyId)}
                   onClick={onClose}
                   aria-label="Close recovery modal"
@@ -127,7 +127,7 @@ export default function TrashModal({
                       : item.summary
                     return (
                       <div className="trash-row" key={item._id}>
-                        <span className="trash-row-ic">
+                        <span className="trash-row-icon">
                           {isMsg ? <Mail size={16} /> : <FileText size={16} />}
                         </span>
                         <div className="trash-row-main">
@@ -150,7 +150,7 @@ export default function TrashModal({
                           </button>
                           <button
                             type="button"
-                            className="icon-danger sm"
+                            className="icon-danger small"
                             disabled={Boolean(busyId)}
                             title="Delete permanently"
                             aria-label={`Permanently delete ${item.title}`}

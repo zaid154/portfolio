@@ -21,9 +21,9 @@ export class ErrorBoundary extends Component {
       // instead of replacing an already-painted page with the error screen.
       if ('fallback' in this.props) return this.props.fallback
       return (
-        <div className="err-screen grid-bg">
-          <div className="auth-card glass nf-card">
-            <span className="theme-button"><span className="theme-text">Application Error</span></span>
+        <div className="error-screen grid-bg">
+          <div className="auth-card glass status-card">
+            <span className="section-badge"><span className="section-badge-text">Application Error</span></span>
             <h1>Something went wrong</h1>
             <p>An unexpected error occurred. Please reload the page.</p>
             <button className="btn primary" onClick={() => window.location.reload()}>Reload</button>
@@ -109,11 +109,11 @@ export function Preloader({ mark = 'MZ', ready = false }) {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2 }}
-            className="mark gradient-text"
+            className="preloader-mark gradient-text"
           >
             {mark}
           </motion.div>
-          <div className="bar">
+          <div className="preloader-bar">
             <motion.span
               initial={{ width: 0 }}
               animate={{ width: '100%' }}
@@ -232,7 +232,7 @@ export function PasswordInput({ className = '', onKeyUp, onKeyDown, ...props }) 
           {visible ? <EyeOff size={16} /> : <Eye size={16} />}
         </button>
       </div>
-      {capsOn && <span className="pw-caps">Caps Lock is on</span>}
+      {capsOn && <span className="password-caps-warning">Caps Lock is on</span>}
     </div>
   )
 }

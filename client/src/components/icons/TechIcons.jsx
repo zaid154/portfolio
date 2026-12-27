@@ -269,7 +269,7 @@ function SkillImage({ src, alt, className = 'skill-image', size = DEFAULT_ICON_S
 
 function LucideBox({ size, children }) {
   return (
-    <span className="tech-lucide-box" style={{ width: size, height: size }}>
+    <span className="skill-lucide-icon" style={{ width: size, height: size }}>
       {children}
     </span>
   )

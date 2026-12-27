@@ -8,9 +8,9 @@ export default function Footer({ site }) {
   const navigate = useNavigate()
 
   return (
-    <footer id="footer" className="vj-footer">
+    <footer id="footer" className="site-footer">
       <div className="container">
-        <p className="copyright-text">
+        <p className="footer-text">
           Made with <span>React, Node.js, Express &amp; MongoDB</span> and a dash of{' '}
           <span
             className="heart-icon"

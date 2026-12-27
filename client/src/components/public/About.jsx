@@ -23,27 +23,27 @@ export default function About({ site }) {
         </Reveal>
 
         {about.summary && (
-          <div className="vj-about-row">
+          <div className="about-grid">
             {hero.image && (
-              <Reveal className="vj-about-portrait-col">
+              <Reveal className="about-portrait-col">
                 <div className="about-portrait">
                   <Img
                     src={hero.image}
                     alt="Mohd Zaid"
                     width={400}
                     height={460}
-                    className="pic"
+                    className="about-portrait-img"
                   />
                 </div>
               </Reveal>
             )}
 
-            <Reveal className="vj-about-bio-col" delay={0.1}>
-              <p className="vj-bio">{about.summary}</p>
+            <Reveal className="about-bio-col" delay={0.1}>
+              <p className="about-bio">{about.summary}</p>
               {highlights.length > 0 && (
-                <div className="vj-about-highlights">
+                <div className="about-highlights">
                   {highlights.map((h) => (
-                    <span key={h} className="vj-highlight-pill">{h}</span>
+                    <span key={h} className="highlight-pill">{h}</span>
                   ))}
                 </div>
               )}
@@ -52,14 +52,14 @@ export default function About({ site }) {
         )}
 
         {stats.length > 0 && (
-          <StaggerGroup className="vj-stats-grid">
+          <StaggerGroup className="stats-grid">
             {stats.map((s) => (
-              <StaggerItem key={s._id || s.title} className="vj-stat-card glass">
-                <strong className="vj-stat-val gradient-text">
+              <StaggerItem key={s._id || s.title} className="stat-card glass">
+                <strong className="stat-value gradient-text">
                   {s.data?.value || s.title}
                 </strong>
                 {s.data?.label && (
-                  <span className="vj-stat-lbl">{s.data.label}</span>
+                  <span className="stat-label">{s.data.label}</span>
                 )}
               </StaggerItem>
             ))}

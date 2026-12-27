@@ -9,7 +9,7 @@ export default function Skills({ site }) {
 
   const coreSkills = allItems.filter((item) => !isToolItem(item))
   const toolItems = allItems.filter((item) => isToolItem(item))
-  // Include VS Code so the Tools row mirrors the reference completeness if omitted in CMS
+  // Include VS Code in the Tools grid by default if omitted in CMS
   if (!toolItems.some((t) => t.toLowerCase().replace(/\s+/g, '').includes('vscode'))) toolItems.push('VS Code')
 
   return (
@@ -24,11 +24,11 @@ export default function Skills({ site }) {
             />
           </Reveal>
 
-          <StaggerGroup className="vj-tiles-grid">
+          <StaggerGroup className="skills-grid">
             {coreSkills.map((name) => (
-              <StaggerItem key={name} className="vj-tile glass">
-                <div className="vj-tile-icon">{renderTechVisual(name, 44)}</div>
-                <p className="vj-tile-name">{name}</p>
+              <StaggerItem key={name} className="skill-card glass">
+                <div className="skill-icon">{renderTechVisual(name, 44)}</div>
+                <p className="skill-name">{name}</p>
               </StaggerItem>
             ))}
           </StaggerGroup>
@@ -46,11 +46,11 @@ export default function Skills({ site }) {
               />
             </Reveal>
 
-            <StaggerGroup className="vj-tiles-grid">
+            <StaggerGroup className="skills-grid">
               {toolItems.map((name) => (
-                <StaggerItem key={name} className="vj-tile glass">
-                  <div className="vj-tile-icon">{renderTechVisual(name, 44)}</div>
-                  <p className="vj-tile-name">{name}</p>
+                <StaggerItem key={name} className="skill-card glass">
+                  <div className="skill-icon">{renderTechVisual(name, 44)}</div>
+                  <p className="skill-name">{name}</p>
                 </StaggerItem>
               ))}
             </StaggerGroup>

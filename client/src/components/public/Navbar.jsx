@@ -19,15 +19,15 @@ export default function Navbar({ site, settings, theme, toggleTheme }) {
 
   return (
     <>
-      <header id="header" className={`vj-header${scrolled ? ' fixed-top' : ''}`}>
-        <nav id="navbar" className="vj-navbar container">
-          <a href="#home" className="vj-brand">
+      <header id="header" className={`site-header${scrolled ? ' scrolled' : ''}`}>
+        <nav id="navbar" className="navbar container">
+          <a href="#home" className="brand-logo">
             <span>&lt;</span>
-            <span className="logo-name">{name}</span>
+            <span className="brand-name">{name}</span>
             <span>/&gt;</span>
           </a>
 
-          <ul className="vj-nav-links">
+          <ul className="nav-links">
             {NAV.map((n) => (
               <li key={n.id}>
                 <a
@@ -40,10 +40,10 @@ export default function Navbar({ site, settings, theme, toggleTheme }) {
             ))}
           </ul>
 
-          <div className="vj-nav-actions">
+          <div className="nav-actions">
             <button
-              id="switchTheme"
-              className="vj-theme-btn"
+              id="theme-toggle"
+              className="nav-icon-btn"
               onClick={toggleTheme}
               aria-label="Toggle theme"
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -52,7 +52,7 @@ export default function Navbar({ site, settings, theme, toggleTheme }) {
             </button>
 
             <button
-              className="vj-theme-btn vj-burger"
+              className="nav-icon-btn mobile-menu-btn"
               onClick={() => setOpen(true)}
               aria-label="Open navigation menu"
             >
@@ -65,35 +65,35 @@ export default function Navbar({ site, settings, theme, toggleTheme }) {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="vj-offcanvas-backdrop"
+            className="mobile-drawer-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setOpen(false)}
           >
             <motion.aside
-              className="vj-offcanvas"
+              className="mobile-drawer"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="vj-offcanvas-header">
-                <a href="#home" className="vj-brand" onClick={() => setOpen(false)}>
+              <div className="mobile-drawer-header">
+                <a href="#home" className="brand-logo" onClick={() => setOpen(false)}>
                   <span>&lt;</span>
-                  <span className="logo-name">{name}</span>
+                  <span className="brand-name">{name}</span>
                   <span>/&gt;</span>
                 </a>
                 <button
-                  className="vj-theme-btn"
+                  className="nav-icon-btn"
                   onClick={() => setOpen(false)}
                   aria-label="Close navigation menu"
                 >
                   <X size={22} />
                 </button>
               </div>
-              <ul className="vj-offcanvas-links">
+              <ul className="mobile-drawer-links">
                 {NAV.map((n) => (
                   <li key={n.id}>
                     <a

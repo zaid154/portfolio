@@ -19,7 +19,7 @@ export default function SelectDropdown({
   className = '',
 }) {
   const autoId = useId()
-  const triggerId = id || `sd-${autoId}`
+  const triggerId = id || `select-${autoId}`
   const listboxId = `${triggerId}-list`
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
@@ -145,13 +145,13 @@ export default function SelectDropdown({
   }
 
   return (
-    <div className={`ui-select ${variant} ${open ? 'open' : ''} ${className}`.trim()}>
+    <div className={`select-dropdown ${variant} ${open ? 'open' : ''} ${className}`.trim()}>
       <button
         ref={triggerRef}
         id={triggerId}
         type="button"
         disabled={disabled}
-        className="ui-select-trigger"
+        className="select-trigger"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listboxId : undefined}
@@ -159,14 +159,14 @@ export default function SelectDropdown({
         onClick={() => !disabled && setOpen((cur) => !cur)}
         onKeyDown={onKeyDown}
       >
-        <span className="ui-select-value">
-          {selected?.tone && <span className={`ui-select-dot ${selected.tone}`} aria-hidden="true" />}
-          {selected?.icon && <span className="ui-select-icon">{selected.icon}</span>}
-          <span className={selected ? 'ui-select-text' : 'ui-select-placeholder'}>
+        <span className="select-value">
+          {selected?.tone && <span className={`select-dot ${selected.tone}`} aria-hidden="true" />}
+          {selected?.icon && <span className="select-icon">{selected.icon}</span>}
+          <span className={selected ? 'select-text' : 'select-placeholder'}>
             {selected ? selected.label : placeholder}
           </span>
         </span>
-        <ChevronDown size={15} className="ui-select-chevron" aria-hidden="true" />
+        <ChevronDown size={15} className="select-chevron" aria-hidden="true" />
       </button>
 
       {typeof document !== 'undefined' &&
@@ -193,7 +193,7 @@ export default function SelectDropdown({
                   id={listboxId}
                   role="listbox"
                   aria-labelledby={triggerId}
-                  className={`ui-select-menu glass ${coords.placement}`}
+                  className={`select-menu glass ${coords.placement}`}
                 >
                   {options.map((opt, idx) => {
                     const isSelected = opt.value === value
@@ -205,22 +205,22 @@ export default function SelectDropdown({
                         role="option"
                         aria-selected={isSelected}
                         disabled={opt.disabled}
-                        className={`ui-select-option${isSelected ? ' selected' : ''}${isActive ? ' active' : ''}`}
+                        className={`select-option${isSelected ? ' selected' : ''}${isActive ? ' active' : ''}`}
                         onMouseEnter={() => setActiveIndex(idx)}
                         onClick={(e) => {
                           e.stopPropagation()
                           commit(opt)
                         }}
                       >
-                        <span className="ui-select-opt-main">
-                          {opt.tone && <span className={`ui-select-dot ${opt.tone}`} aria-hidden="true" />}
-                          {opt.icon && <span className="ui-select-icon">{opt.icon}</span>}
-                          <span className="ui-select-opt-copy">
-                            <span className="ui-select-opt-label">{opt.label}</span>
-                            {opt.description && <small className="ui-select-opt-desc">{opt.description}</small>}
+                        <span className="select-option-main">
+                          {opt.tone && <span className={`select-dot ${opt.tone}`} aria-hidden="true" />}
+                          {opt.icon && <span className="select-icon">{opt.icon}</span>}
+                          <span className="select-option-copy">
+                            <span className="select-option-label">{opt.label}</span>
+                            {opt.description && <small className="select-option-desc">{opt.description}</small>}
                           </span>
                         </span>
-                        {isSelected && <Check size={14} className="ui-select-check" aria-hidden="true" />}
+                        {isSelected && <Check size={14} className="select-check" aria-hidden="true" />}
                       </button>
                     )
                   })}

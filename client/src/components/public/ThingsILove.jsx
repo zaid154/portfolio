@@ -152,17 +152,17 @@ export default function ThingsILove({ site }) {
           <SectionHeader badge="Interests" title="Things I Love" />
         </Reveal>
 
-        <StaggerGroup className="vj-love-grid">
+        <StaggerGroup className="interests-grid">
           {cards.map((c) => {
             const Emblem = c.Emblem
             return (
-              <StaggerItem key={c.title} className="vj-love-card glass">
-                <div className="vj-circle-wrap">
-                  <div className="vj-circle">
+              <StaggerItem key={c.title} className="interest-card glass">
+                <div className="interest-icon-wrap">
+                  <div className="interest-icon">
                     <Emblem />
                   </div>
                 </div>
-                <div className="vj-love-body">
+                <div className="interest-body">
                   <h3>{c.title}</h3>
                   <p>{c.description}</p>
                 </div>

@@ -104,7 +104,7 @@ function MediaPreviewThumb({ src, isAvatar, initialsFallback }) {
       return <span className="upload-preview round initials">{initialsFallback}</span>
     }
     return (
-      <span className="upload-placeholder-ic" aria-hidden="true">
+      <span className="upload-placeholder-icon" aria-hidden="true">
         <ImagePlus size={18} />
       </span>
     )
@@ -269,10 +269,10 @@ export default function Editor({
     const Icon = TYPE_ICONS[activeType] || FileStack
     return (
       <section className="panel editor glass editor-empty">
-        <div className="ee-icon"><Icon size={30} /></div>
+        <div className="editor-empty-icon"><Icon size={30} /></div>
         <h3>{typeConfig?.label}</h3>
         <p>{typeConfig?.desc}</p>
-        <p className="ee-hint">No {typeConfig?.label} entry exists yet. Click below to create it.</p>
+        <p className="editor-empty-hint">No {typeConfig?.label} entry exists yet. Click below to create it.</p>
         <button className="btn primary compact" onClick={onNew}>
           <Plus size={15} /> Create {typeConfig?.label}
         </button>
@@ -803,7 +803,7 @@ export default function Editor({
             />
             <button
               type="button"
-              className="input-clear-x"
+              className="input-clear-btn"
               aria-label={`Clear ${resolvedLabel}`}
               title={isSavedAsset ? `Safely remove saved ${resolvedLabel}` : `Clear ${resolvedLabel}`}
               onClick={() => {
@@ -875,7 +875,7 @@ export default function Editor({
                 href={sanitizeHref(value, { allowMailto: false })}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn ghost sm"
+                className="btn ghost"
               >
                 <ExternalLink size={13} /> Test link
               </a>
@@ -944,7 +944,7 @@ export default function Editor({
               {isImg && field === 'avatar' && previewInitials ? (
                 <span className="upload-preview round initials">{previewInitials}</span>
               ) : (
-                <span className="upload-placeholder-ic" aria-hidden="true">
+                <span className="upload-placeholder-icon" aria-hidden="true">
                   <ImagePlus size={18} />
                 </span>
               )}
@@ -978,7 +978,7 @@ export default function Editor({
   return (
     <>
       <form className="panel editor glass" onSubmit={(e) => { e.preventDefault(); save() }}>
-        <div className="panel-head">
+        <div className="panel-header">
           <div className="panel-title-wrap">
             {!isSingleton && onClose && (
               <button
@@ -1019,7 +1019,7 @@ export default function Editor({
             {isDirty && (
               <button
                 type="button"
-                className="icon-btn sm"
+                className="icon-btn small"
                 onClick={discardEdits}
                 disabled={busy || Boolean(uploading)}
                 title="Discard unsaved changes"
@@ -1029,14 +1029,14 @@ export default function Editor({
               </button>
             )}
             {viewHref && (
-              <a className="icon-btn sm" href={viewHref} target="_blank" rel="noreferrer" title="View on site">
+              <a className="icon-btn small" href={viewHref} target="_blank" rel="noreferrer" title="View on site">
                 <ExternalLink size={16} />
               </a>
             )}
             {!isSingleton && draft._id && (
               <button
                 type="button"
-                className="icon-btn sm"
+                className="icon-btn small"
                 onClick={duplicate}
                 disabled={busy || Boolean(uploading)}
                 title="Duplicate"
@@ -1106,7 +1106,7 @@ export default function Editor({
                   </div>
                 </div>
 
-                <div className="grid2" style={{ marginBottom: 0 }}>
+                <div className="form-grid-2" style={{ marginBottom: 0 }}>
                   <label>
                     <span className="field-label">Title</span>
                     <input value={draft.title || ''} onChange={(e) => setField('title', e.target.value)} placeholder="e.g. GitHub or Email" />
@@ -1133,7 +1133,7 @@ export default function Editor({
                 {renderField('url')}
               </div>
             ) : isTestimonial ? (
-              <div className="grid-meta">
+              <div className="form-grid-meta">
                 <label>
                   <span className="field-label">Status</span>
                   <SelectDropdown
@@ -1152,7 +1152,7 @@ export default function Editor({
                 </label>
               </div>
             ) : (
-              <div className="grid2">
+              <div className="form-grid-2">
                 <label>
                   <span className="field-label">Title</span>
                   <input value={draft.title || ''} onChange={(e) => setField('title', e.target.value)} placeholder="A short name for this entry" />
@@ -1178,14 +1178,14 @@ export default function Editor({
 
             {isSocialLink ? null : isTestimonial ? (
               <div className="fields">
-                <div className="grid2" style={{ marginBottom: 0 }}>
+                <div className="form-grid-2" style={{ marginBottom: 0 }}>
                   {renderField('name')}
                   {renderField('role')}
                 </div>
                 {fields.filter((f) => f !== 'name' && f !== 'role').map(renderField)}
               </div>
             ) : (
-              <div className="fields singleton-grid">
+              <div className="fields form-grid-singleton">
                 {fields.map(renderField)}
               </div>
             )}

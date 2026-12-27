@@ -341,20 +341,20 @@ export default function Dashboard({ theme, toggleTheme }) {
 
   return (
     <div className="admin grid-bg">
-      {sideOpen && <div className="side-overlay" onClick={() => setSideOpen(false)} />}
+      {sideOpen && <div className="sidebar-overlay" onClick={() => setSideOpen(false)} />}
       <aside className={sideOpen ? 'admin-side open' : 'admin-side'}>
         <div className="admin-brand-wrap">
-          <Link to="/" className="vj-brand">
+          <Link to="/" className="brand-logo">
             <span>&lt;</span>
-            <span className="logo-name">Mohd Zaid</span>
+            <span className="brand-name">Mohd Zaid</span>
             <span>/&gt;</span>
           </Link>
-          <span className="theme-button admin-cms-tag"><span className="theme-text">CMS</span></span>
+          <span className="section-badge admin-cms-badge"><span className="section-badge-text">CMS</span></span>
         </div>
-        <button className="icon-btn side-close" onClick={() => setSideOpen(false)} aria-label="Close menu"><X size={18} /></button>
+        <button className="icon-btn sidebar-close-btn" onClick={() => setSideOpen(false)} aria-label="Close menu"><X size={18} /></button>
         <nav className="admin-nav">
           <button className={view === 'overview' ? 'active' : ''} onClick={() => goView('overview')}>
-            <LayoutDashboard size={17} /> <span className="nav-lbl">Overview</span>
+            <LayoutDashboard size={17} /> <span className="admin-nav-label">Overview</span>
           </button>
 
           <div className="admin-nav-divider" />
@@ -363,21 +363,21 @@ export default function Dashboard({ theme, toggleTheme }) {
             const Icon = GROUP_ICONS[grp.id] || FileStack
             return (
               <button key={grp.id} className={view === grp.id ? 'active' : ''} onClick={() => goView(grp.id)}>
-                <Icon size={17} /> <span className="nav-lbl">{grp.label}</span>
+                <Icon size={17} /> <span className="admin-nav-label">{grp.label}</span>
               </button>
             )
           })}
 
           <button className={view === 'testimonials' ? 'active' : ''} onClick={() => goView('testimonials')}>
-            <Quote size={17} /> <span className="nav-lbl">Testimonials</span>
-            {stats.testimonials > 0 && <span className="nav-count">{stats.testimonials}</span>}
+            <Quote size={17} /> <span className="admin-nav-label">Testimonials</span>
+            {stats.testimonials > 0 && <span className="admin-nav-count">{stats.testimonials}</span>}
           </button>
 
           {CONTENT_GROUPS.slice(3).map((grp) => {
             const Icon = GROUP_ICONS[grp.id] || FileStack
             return (
               <button key={grp.id} className={view === grp.id ? 'active' : ''} onClick={() => goView(grp.id)}>
-                <Icon size={17} /> <span className="nav-lbl">{grp.label}</span>
+                <Icon size={17} /> <span className="admin-nav-label">{grp.label}</span>
               </button>
             )
           })}
@@ -385,23 +385,23 @@ export default function Dashboard({ theme, toggleTheme }) {
           <div className="admin-nav-divider" />
 
           <button className={view === 'messages' ? 'active' : ''} onClick={() => goView('messages')}>
-            <Mail size={17} /> <span className="nav-lbl">Messages</span>
-            {stats.unread > 0 && <span className="nav-count alert">{stats.unread}</span>}
+            <Mail size={17} /> <span className="admin-nav-label">Messages</span>
+            {stats.unread > 0 && <span className="admin-nav-count alert">{stats.unread}</span>}
           </button>
           <button className={view === 'account' ? 'active' : ''} onClick={() => goView('account')}>
-            <UserCog size={17} /> <span className="nav-lbl">Account</span>
+            <UserCog size={17} /> <span className="admin-nav-label">Account</span>
           </button>
         </nav>
-        <button className="side-logout" onClick={logout}><LogOut size={16} /> Logout</button>
+        <button className="admin-logout-btn" onClick={logout}><LogOut size={16} /> Logout</button>
       </aside>
 
       <main className="admin-main">
         <div className="admin-top">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <button className="icon-btn side-close" style={{ position: 'static' }} onClick={() => setSideOpen(true)} aria-label="Open menu"><Menu size={20} /></button>
+            <button className="icon-btn sidebar-close-btn" style={{ position: 'static' }} onClick={() => setSideOpen(true)} aria-label="Open menu"><Menu size={20} /></button>
             <div>
-              <span className="theme-button admin-eyebrow">
-                <span className="theme-text">
+              <span className="section-badge admin-eyebrow">
+                <span className="section-badge-text">
                   {view === 'overview'
                     ? 'Dashboard'
                     : view === 'messages'
@@ -434,7 +434,7 @@ export default function Dashboard({ theme, toggleTheme }) {
               title="Open Recovery Trash"
             >
               <ArchiveRestore size={15} />
-              <span className="trash-btn-lbl">Recovery</span>
+              <span className="trash-btn-label">Recovery</span>
               {stats.trash > 0 && <span className="tab-count">{stats.trash}</span>}
             </button>
             {toggleTheme && (
@@ -491,7 +491,7 @@ export default function Dashboard({ theme, toggleTheme }) {
           <div className="workspace">
             {!isSingletonView && !editing && (
               <section className="panel glass">
-                <div className="panel-head">
+                <div className="panel-header">
                   <div className="panel-title-wrap">
                     <h2>{active?.label} {active?.singleton && <span className="badge">one per site</span>}</h2>
                     <p className="section-desc"><Info size={13} /> {active?.desc}</p>
@@ -519,11 +519,11 @@ export default function Dashboard({ theme, toggleTheme }) {
                           {img ? (
                             <img className={`row-thumb${isTst ? ' round' : ''}`} src={img} alt="" width={40} height={40} loading="lazy" decoding="async" />
                           ) : isTst ? (
-                            <span className="row-thumb ph round initials">{rowInitials}</span>
+                            <span className="row-thumb placeholder round initials">{rowInitials}</span>
                           ) : isSocial ? (
-                            <span className="row-thumb ph social-ic"><SocialIcon platform={item.data?.platform || item.title} size={17} /></span>
+                            <span className="row-thumb placeholder social-icon"><SocialIcon platform={item.data?.platform || item.title} size={17} /></span>
                           ) : (
-                            <span className="row-thumb ph"><FileStack size={14} /></span>
+                            <span className="row-thumb placeholder"><FileStack size={14} /></span>
                           )}
                           <span className="row-text">
                             <span className="row-title">{item.title || '(untitled)'}</span>
@@ -532,7 +532,7 @@ export default function Dashboard({ theme, toggleTheme }) {
                         </button>
                         <div className="row-tools">
                           <button
-                            className={item.status === 'published' ? 'pubtog on' : 'pubtog'}
+                            className={item.status === 'published' ? 'publish-toggle on' : 'publish-toggle'}
                             disabled={rowLocked}
                             title={item.status === 'published' ? 'Published — click to hide' : 'Hidden — click to publish'}
                             onClick={() => toggleStatus(item)}

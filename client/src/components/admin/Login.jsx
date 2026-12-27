@@ -54,16 +54,16 @@ export function Login({ theme, toggleTheme }) {
         </button>
       )}
       <motion.form className="auth-card glass" onSubmit={submit} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-        <div className="auth-head">
-          <Link to="/" className="vj-brand">
+        <div className="auth-header">
+          <Link to="/" className="brand-logo">
             <span>&lt;</span>
-            <span className="logo-name">Mohd Zaid</span>
+            <span className="brand-name">Mohd Zaid</span>
             <span>/&gt;</span>
           </Link>
-          <span className="theme-button"><span className="theme-text">Admin CMS</span></span>
+          <span className="section-badge"><span className="section-badge-text">Admin CMS</span></span>
         </div>
         <h1>Manage your <span className="heading-highlight">portfolio</span></h1>
-        <p className="sub">Sign in to edit projects, skills, timelines, and messages.</p>
+        <p className="auth-subtitle">Sign in to edit projects, skills, timelines, and messages.</p>
         {error && (
           <div className="auth-alert" role="alert">
             <AlertCircle size={15} />

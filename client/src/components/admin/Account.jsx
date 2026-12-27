@@ -122,7 +122,7 @@ export default function Account({ askConfirm }) {
   return (
     <div className="account">
       <form className="panel glass" onSubmit={saveProfile}>
-        <div className="panel-head">
+        <div className="panel-header">
           <div className="panel-title-wrap">
             <h2><UserCog size={18} style={{ verticalAlign: '-3px', marginRight: 6 }} />Profile</h2>
             <p className="section-desc"><Info size={13} /> The name and email you sign in with.</p>
@@ -152,7 +152,7 @@ export default function Account({ askConfirm }) {
       </form>
 
       <form className="panel glass" onSubmit={savePassword}>
-        <div className="panel-head">
+        <div className="panel-header">
           <div className="panel-title-wrap">
             <h2><KeyRound size={18} style={{ verticalAlign: '-3px', marginRight: 6 }} />Change password</h2>
             <p className="section-desc"><Info size={13} /> Enter your current password, then a new one (min 8 characters).</p>
@@ -183,7 +183,7 @@ export default function Account({ askConfirm }) {
               autoComplete="new-password"
             />
             {pw.newPassword && (
-              <span className={`pw-check ${pw.newPassword.length >= 8 ? 'ok' : 'warn'}`}>
+              <span className={`password-check ${pw.newPassword.length >= 8 ? 'ok' : 'warn'}`}>
                 {pw.newPassword.length >= 8 ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
                 <span>{pw.newPassword.length >= 8 ? 'Length OK (8+ characters)' : `${8 - pw.newPassword.length} more character(s) needed`}</span>
               </span>
@@ -200,7 +200,7 @@ export default function Account({ askConfirm }) {
               autoComplete="new-password"
             />
             {pw.confirm && (
-              <span className={`pw-check ${pw.newPassword === pw.confirm ? 'ok' : 'err'}`}>
+              <span className={`password-check ${pw.newPassword === pw.confirm ? 'ok' : 'err'}`}>
                 {pw.newPassword === pw.confirm ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
                 <span>{pw.newPassword === pw.confirm ? 'Passwords match' : 'Passwords do not match'}</span>
               </span>

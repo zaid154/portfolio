@@ -94,10 +94,10 @@ export default function CmsApp() {
 
 function NotFound() {
   return (
-    <div className="notfound grid-bg">
-      <div className="auth-card glass nf-card">
-        <span className="theme-button"><span className="theme-text">404 · Not Found</span></span>
-        <span className="nf-code gradient-text">404</span>
+    <div className="not-found-page grid-bg">
+      <div className="auth-card glass status-card">
+        <span className="section-badge"><span className="section-badge-text">404 · Not Found</span></span>
+        <span className="status-code gradient-text">404</span>
         <h1>Page not found</h1>
         <p>The page you’re looking for doesn’t exist or has moved.</p>
         <a className="btn primary" href="/">Back home</a>

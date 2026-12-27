@@ -54,7 +54,7 @@ function TestimonialAvatar({ avatar, name }) {
   if (avatar && !failed) {
     return (
       <Img
-        className="vj-tst-avatar-img"
+        className="testimonial-avatar-img"
         src={avatar}
         alt={name}
         width={64}
@@ -65,7 +65,7 @@ function TestimonialAvatar({ avatar, name }) {
   }
 
   return (
-    <span className="vj-tst-avatar-fallback" aria-hidden="true">
+    <span className="testimonial-avatar-fallback" aria-hidden="true">
       {initials(name)}
     </span>
   )
@@ -121,7 +121,7 @@ export default function Testimonials({ site }) {
 
         <Reveal delay={0.08}>
           <div
-            className="vj-tst-carousel"
+            className="testimonial-carousel"
             role="region"
             aria-roledescription="carousel"
             aria-label="Testimonials"
@@ -134,7 +134,7 @@ export default function Testimonials({ site }) {
             {showControls && (
               <button
                 type="button"
-                className="vj-tst-arrow left"
+                className="testimonial-arrow left"
                 onClick={prev}
                 aria-label="Previous testimonial"
               >
@@ -142,11 +142,11 @@ export default function Testimonials({ site }) {
               </button>
             )}
 
-            <div className="vj-tst-viewport">
+            <div className="testimonial-viewport">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
                   key={`${safeStart}-${slots}`}
-                  className="vj-tst-grid"
+                  className="testimonial-grid"
                   style={{ gridTemplateColumns: `repeat(${slots}, minmax(0, 1fr))` }}
                   initial={{ opacity: 0, x: direction * 22 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -162,28 +162,28 @@ export default function Testimonials({ site }) {
                     const platform = profileUrl ? detectPlatform(profileUrl) : null
 
                     return (
-                      <article className="vj-tst-item" key={slotKey}>
-                        <div className="vj-tst-bubble-wrap">
-                          <div className="vj-tst-bubble glass">
+                      <article className="testimonial-card" key={slotKey}>
+                        <div className="testimonial-quote-wrap">
+                          <div className="testimonial-quote glass">
                             <p>{quote}</p>
                           </div>
-                          <span className="vj-tst-pointer" aria-hidden="true" />
+                          <span className="testimonial-pointer" aria-hidden="true" />
                         </div>
 
-                        <div className="vj-tst-author">
+                        <div className="testimonial-author">
                           {profileUrl ? (
                             <a
                               href={profileUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="vj-tst-avatar-ring vj-tst-avatar-link"
+                              className="testimonial-avatar-ring testimonial-avatar-link"
                               aria-label={`Visit ${personName} on ${platform.label}`}
                               title={`Verify profile on ${platform.label}`}
                             >
                               <TestimonialAvatar avatar={avatar} name={personName} />
                             </a>
                           ) : (
-                            <div className="vj-tst-avatar-ring">
+                            <div className="testimonial-avatar-ring">
                               <TestimonialAvatar avatar={avatar} name={personName} />
                             </div>
                           )}
@@ -193,19 +193,19 @@ export default function Testimonials({ site }) {
                               href={profileUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="vj-tst-name vj-tst-name-link"
+                              className="testimonial-name testimonial-name-link"
                               title={`View ${personName} on ${platform.label}`}
                             >
                               <span>{personName}</span>
-                              <span className={`vj-tst-platform-badge ${platform.key}`} aria-label={platform.label}>
+                              <span className={`testimonial-platform-badge ${platform.key}`} aria-label={platform.label}>
                                 {platform.icon}
                               </span>
                             </a>
                           ) : (
-                            <strong className="vj-tst-name">{personName}</strong>
+                            <strong className="testimonial-name">{personName}</strong>
                           )}
 
-                          {personRole && <span className="vj-tst-role">{personRole}</span>}
+                          {personRole && <span className="testimonial-role">{personRole}</span>}
                         </div>
                       </article>
                     )
@@ -217,7 +217,7 @@ export default function Testimonials({ site }) {
             {showControls && (
               <button
                 type="button"
-                className="vj-tst-arrow right"
+                className="testimonial-arrow right"
                 onClick={next}
                 aria-label="Next testimonial"
               >
@@ -227,7 +227,7 @@ export default function Testimonials({ site }) {
           </div>
 
           {showControls && (
-            <div className="vj-tst-dots" role="tablist" aria-label="Testimonial slides">
+            <div className="testimonial-dots" role="tablist" aria-label="Testimonial slides">
               {list.map((item, idx) => (
                 <button
                   key={item._id || idx}
@@ -235,7 +235,7 @@ export default function Testimonials({ site }) {
                   role="tab"
                   aria-selected={idx === safeStart}
                   aria-label={`Show testimonial ${idx + 1}: ${item.data?.name || item.title}`}
-                  className={idx === safeStart ? 'vj-tst-dot active' : 'vj-tst-dot'}
+                  className={idx === safeStart ? 'testimonial-dot active' : 'testimonial-dot'}
                   onClick={() => goTo(idx)}
                 />
               ))}

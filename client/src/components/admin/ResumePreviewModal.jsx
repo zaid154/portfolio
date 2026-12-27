@@ -38,15 +38,15 @@ export default function ResumePreviewModal({ url, label = 'Resume', onClose }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.97 }}
           >
-            <div className="rpm-head">
-              <div className="rpm-title">
-                <span className="rpm-icon"><FileText size={18} /></span>
+            <div className="resume-preview-header">
+              <div className="resume-preview-title">
+                <span className="resume-preview-icon"><FileText size={18} /></span>
                 <div>
                   <h3>{label || 'Resume Preview'}</h3>
                   <small title={safeUrl}>{fileName}</small>
                 </div>
               </div>
-              <div className="rpm-actions">
+              <div className="resume-preview-actions">
                 <a
                   href={safeUrl}
                   download={fileName || 'resume.pdf'}
@@ -64,7 +64,7 @@ export default function ResumePreviewModal({ url, label = 'Resume', onClose }) {
                 </a>
                 <button
                   type="button"
-                  className="icon-btn sm"
+                  className="icon-btn small"
                   onClick={onClose}
                   aria-label="Close resume preview"
                 >
@@ -74,15 +74,15 @@ export default function ResumePreviewModal({ url, label = 'Resume', onClose }) {
             </div>
 
             {isPdf ? (
-              <div className="rpm-frame-wrap">
+              <div className="resume-preview-frame-wrap">
                 <iframe
                   src={safeUrl}
                   title="Resume PDF Preview"
-                  className="rpm-frame"
+                  className="resume-preview-frame"
                 />
               </div>
             ) : (
-              <div className="rpm-fallback">
+              <div className="resume-preview-fallback">
                 <FileText size={34} />
                 <h4>Direct preview unavailable for this file link</h4>
                 <p>

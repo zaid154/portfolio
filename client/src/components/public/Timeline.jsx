@@ -26,9 +26,9 @@ export default function Timeline({ site }) {
           />
         </Reveal>
 
-        <div className="vj-timeline-grid">
-          <Reveal className="vj-timeline-card glass">
-            <h3 className="col-title">{text(site, 'experienceColTitle') || 'Work Experience'}</h3>
+        <div className="timeline-grid">
+          <Reveal className="timeline-card glass">
+            <h3 className="timeline-card-title">{text(site, 'experienceColTitle') || 'Work Experience'}</h3>
             <div className="timeline">
               {exp.map((item) => (
                 <div className="timeline-item" key={item._id}>
@@ -45,8 +45,8 @@ export default function Timeline({ site }) {
           </Reveal>
 
           {edu.length > 0 && (
-            <Reveal className="vj-timeline-card glass" delay={0.08}>
-              <h3 className="col-title">{eduTitle}</h3>
+            <Reveal className="timeline-card glass" delay={0.08}>
+              <h3 className="timeline-card-title">{eduTitle}</h3>
               <div className="timeline">
                 {edu.map((item) => (
                   <div className="timeline-item compact" key={item._id}>
@@ -62,21 +62,21 @@ export default function Timeline({ site }) {
         </div>
 
         {certs.length > 0 && (
-          <Reveal className="vj-timeline-card glass vj-certs-card" delay={0.12}>
-            <h3 className="col-title">Certifications</h3>
-            <div className="vj-certs-grid">
+          <Reveal className="timeline-card glass certifications-card" delay={0.12}>
+            <h3 className="timeline-card-title">Certifications</h3>
+            <div className="certifications-grid">
               {certs.map((c) => {
                 const safeCredUrl = sanitizeHref(c.data.credentialUrl, { allowMailto: false })
                 return (
-                <div className="vj-cert-pill" key={c._id}>
-                  <div className="vj-cert-head">
-                    <span className="vj-cert-title">{c.title}</span>
+                <div className="certification-card" key={c._id}>
+                  <div className="certification-header">
+                    <span className="certification-title">{c.title}</span>
                     {safeCredUrl && (
                       <a
                         href={safeCredUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="vj-cert-link"
+                        className="certification-link"
                         aria-label={`View ${c.title} credential`}
                         title={text(site, 'viewCredentialLabel', 'View credential')}
                       >
@@ -84,7 +84,7 @@ export default function Timeline({ site }) {
                       </a>
                     )}
                   </div>
-                  <span className="vj-cert-meta">
+                  <span className="certification-meta">
                     {c.data.issuer} · {c.data.date}
                   </span>
                 </div>

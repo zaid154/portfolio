@@ -47,21 +47,21 @@ export default function Contact({ site }) {
         </Reveal>
 
         <Reveal delay={0.08}>
-          <div className="vj-contact-wrap">
+          <div className="contact-wrap">
             {(mailHref || contact.phone || contact.location || socials.length > 0) && (
-              <div className="vj-contact-chips">
+              <div className="contact-chips">
                 {mailHref && (
-                  <a href={mailHref} className="vj-contact-chip">
+                  <a href={mailHref} className="contact-chip">
                     <Mail size={14} /> {contact.email}
                   </a>
                 )}
                 {contact.phone && (
-                  <span className="vj-contact-chip">
+                  <span className="contact-chip">
                     <Phone size={14} /> {contact.phone}
                   </span>
                 )}
                 {contact.location && (
-                  <span className="vj-contact-chip">
+                  <span className="contact-chip">
                     <MapPin size={14} /> {contact.location}
                   </span>
                 )}
@@ -71,7 +71,7 @@ export default function Contact({ site }) {
                     href={s.safeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="vj-contact-chip"
+                    className="contact-chip"
                   >
                     <SocialIcon platform={s.data.platform} size={14} /> {s.data.platform || s.title}
                   </a>
@@ -79,9 +79,9 @@ export default function Contact({ site }) {
               </div>
             )}
 
-            <form className="vj-contact-form glass" onSubmit={submit}>
+            <form className="contact-form glass" onSubmit={submit}>
               <input
-                className="hp-field"
+                className="honeypot-field"
                 type="text"
                 tabIndex={-1}
                 autoComplete="off"
@@ -90,10 +90,10 @@ export default function Contact({ site }) {
                 onChange={(e) => setForm({ ...form, website: e.target.value })}
               />
 
-              <div className="vj-form-grid">
+              <div className="contact-form-grid">
                 <input
                   required
-                  className="vj-input"
+                  className="contact-input"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder={`${text(site, 'formNamePlaceholder', 'Name')} *`}
@@ -101,7 +101,7 @@ export default function Contact({ site }) {
                 <input
                   required
                   type="email"
-                  className="vj-input"
+                  className="contact-input"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder={`${text(site, 'formEmailPlaceholder', 'Email')} *`}
@@ -110,7 +110,7 @@ export default function Contact({ site }) {
 
               <input
                 required
-                className="vj-input"
+                className="contact-input"
                 value={form.subject}
                 onChange={(e) => setForm({ ...form, subject: e.target.value })}
                 placeholder={`${text(site, 'formSubjectPlaceholder', 'Subject')} *`}
@@ -120,14 +120,14 @@ export default function Contact({ site }) {
                 required
                 minLength={10}
                 rows={4}
-                className="vj-input"
+                className="contact-input"
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
                 placeholder={`${text(site, 'formMessagePlaceholder', 'Your message')} *`}
               />
 
               <div>
-                <button type="submit" className="btn vj-submit-btn" disabled={sending}>
+                <button type="submit" className="btn contact-submit-btn" disabled={sending}>
                   {sending ? text(site, 'formSendingLabel', 'Sending...') : (
                     <>
                       {text(site, 'formSendLabel', 'Send Message')} <ArrowUpRight size={15} />
