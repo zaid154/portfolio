@@ -35,7 +35,8 @@ export const me = (req, res) => {
 // Update the signed-in admin's name / email. Uses findByIdAndUpdate (not save) so
 // the select:false password field isn't required-validated on an unrelated edit.
 export const updateProfile = asyncHandler(async (req, res) => {
-  const { name, email } = req.body
+  const name = typeof req.body.name === 'string' ? req.body.name.trim() : ''
+  const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : ''
 
   const taken = await User.findOne({ email, _id: { $ne: req.user._id } })
   if (taken) throw new ApiError(409, 'That email is already in use')

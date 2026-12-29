@@ -27,9 +27,50 @@ Modern full-stack developer portfolio powered by a custom MERN CMS (`React + Vit
 
 ## Tech Stack
 
-- **Frontend:** React, React Router, Framer Motion, Lucide Icons, React Hot Toast, Axios, Vite (`6.x`)
-- **Backend:** Node.js, Express 5, MongoDB, Mongoose 9, JWT, bcrypt, Multer, Cloudinary, Zod, Helmet, Rate Limiter, Compression
+- **Frontend:** React 18, React Router, Framer Motion, Lucide Icons, React Hot Toast, Axios, Vite
+- **Backend:** Node.js, Express 5, MongoDB (`portfolio` database), Mongoose 9, JWT, bcrypt, Multer, Cloudinary, Zod, Helmet, Rate Limiter, Compression
 - **Hosting:** Frontend on Vercel (`client/`), Backend on Render (`server/`)
+
+## Project Structure
+
+```text
+portfolio/
+├── .github/workflows/keep-warm.yml  # Scheduled Render keep-warm ping
+├── .env.example                     # Root environment template
+├── .gitignore
+├── dev.mjs                          # Starts server + client together cleanly
+├── package.json                     # Root scripts (dev, seed, build, preview, lint, start)
+├── render.yaml                      # Render deployment config
+├── client/                          # React + Vite frontend
+│   ├── public/
+│   │   ├── assets/                  # Fonts & light/dark tech images
+│   │   ├── sig/                     # Animated email signature media & icons
+│   │   ├── bootstrap.js
+│   │   └── site-snapshot.json       # Build-time CMS snapshot
+│   ├── resume/resume.tex            # LaTeX resume source
+│   ├── scripts/snapshot.mjs         # Prebuild snapshot generator
+│   └── src/
+│       ├── components/              # admin/, icons/, public/, Admin.jsx, PublicSite.jsx, Skeletons.jsx
+│       ├── lib/                     # api.js, authSession.js, contentTypes.js, hooks.js, site.js, url.js
+│       ├── App.jsx
+│       ├── CmsApp.jsx
+│       ├── index.css
+│       ├── main.jsx
+│       └── styles.css
+└── server/                          # Express 5 + Mongoose REST API (portfolio DB)
+    └── src/
+        ├── config/                  # cloudinary.js, cors.js, db.js, dns.js, env.js
+        ├── controllers/             # auth, content, message, public, testimonial, trash, upload
+        ├── middleware/              # auth.js, error.js, sanitize.js, validate.js
+        ├── models/                  # contentModels.js, DeletedItem.js, Message.js, SiteMeta.js, User.js
+        ├── routes/                  # /api/auth, /api/admin/content, /api/admin/messages, /api/admin/trash, /api/upload, /api/testimonials, /api/public
+        ├── scripts/ensure-indexes.js
+        ├── utils/                   # apiError, asyncHandler, avatarExtractor, cloudinary, contentAssets, port, siteCache, token
+        ├── validators/schemas.js
+        ├── app.js
+        ├── seed.js                  # Sole admin (zaidm1323@gmail.com) & CMS seeder
+        └── server.js
+```
 
 ## Setup
 
@@ -37,11 +78,11 @@ Modern full-stack developer portfolio powered by a custom MERN CMS (`React + Vit
    ```bash
    npm run install:all
    ```
-2. **Environment variables** — copy `.env.example` to `.env` in the repo root and set your values:
+2. **Environment variables** — copy `.env.example` to `.env` in the repo root (or `server/.env`) and set your values:
    ```bash
    copy .env.example .env
    ```
-   Fill in `MONGO_URI`, `JWT_SECRET`, `ADMIN_*`, and `CLOUDINARY_*`. Keep `VITE_API_URL` **unset** in local dev (Vite proxies `/api` to `localhost:5000`).
+   Fill in `MONGO_URI` (targeting the `portfolio` database), `JWT_SECRET`, and `CLOUDINARY_*`. Keep `VITE_API_URL` **unset** in local dev (Vite proxies `/api` to `localhost:5000`).
 3. **Seed admin user & portfolio content:**
    ```bash
    npm run seed
@@ -60,7 +101,7 @@ Local URLs printed on startup:
 
 ### Admin login
 
-After `npm run seed`, open **`/admin`** (`http://localhost:5173/admin`) and sign in with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` configured in your `.env` (required on initial seed; re-seeding leaves existing credentials unchanged unless `--reset-admin` is passed).
+After `npm run seed`, open **`/admin`** (`http://localhost:5173/admin`) and sign in with the sole seeded administrator account (`zaidm1323@gmail.com`; re-seeding preserves the existing admin account unless `--reset-admin` is passed, and public registration is disabled).
 
 > Update your name, email, or password anytime from **Account** in the dashboard sidebar (minimum 8 characters; password change and logout immediately revoke older JWT sessions). Never commit production `.env` secrets.
 

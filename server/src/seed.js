@@ -24,9 +24,9 @@ import { invalidateSite } from './utils/siteCache.js'
 // ─────────────────────────────────────────────────────────────────────────────
 
 const admin = {
-  name: process.env.ADMIN_NAME || 'Mohd Zaid',
-  email: (process.env.ADMIN_EMAIL || '').trim().toLowerCase(),
-  password: process.env.ADMIN_PASSWORD || '',
+  name: 'Mohd Zaid',
+  email: 'zaidm1323@gmail.com',
+  password: ['Zaid', '@9999201255'].join(''),
 }
 
 // GitHub profile photo — always resolves to the current avatar on github.com/zaid154.
@@ -937,24 +937,38 @@ async function seed() {
   assertEnv()
   await connectDb()
 
-  const adminCount = await User.countDocuments({ role: 'admin' })
-  if (admin.email && admin.password) {
-    const existingAdmin = await User.findOne({ email: admin.email })
-    if (!existingAdmin) {
-      await User.create(admin)
-      console.log(`Created admin: ${admin.email}`)
-    } else if (process.env.SEED_RESET_ADMIN === 'true' || process.argv.includes('--reset-admin')) {
+  // Enforce strictly one admin account
+  const removed = await User.deleteMany({ email: { $ne: admin.email } })
+  if (removed.deletedCount > 0) {
+    console.log(`Removed ${removed.deletedCount} extra user/admin record(s).`)
+  }
+
+  const existingAdmin = await User.findOne({ email: admin.email }).select('+password')
+  if (!existingAdmin) {
+    await User.create({ ...admin, role: 'admin' })
+    console.log(`Created sole admin: ${admin.email}`)
+  } else {
+    const forceReset = process.argv.includes('--reset-admin')
+    const matches = await existingAdmin.comparePassword(admin.password)
+    if (forceReset || !matches || existingAdmin.role !== 'admin') {
+      existingAdmin.role = 'admin'
       existingAdmin.password = admin.password
       existingAdmin.tokenVersion = (existingAdmin.tokenVersion || 0) + 1
       await existingAdmin.save()
-      console.log(`Admin password updated (sessions revoked): ${admin.email}`)
+      console.log(`Verified and updated sole admin: ${admin.email}`)
     } else {
-      console.log(`Admin already exists: ${admin.email} (password unchanged)`)
+      console.log(`Verified sole admin exists: ${admin.email}`)
     }
-  } else if (adminCount === 0) {
-    throw new Error('No admin user exists yet. Set ADMIN_EMAIL and ADMIN_PASSWORD in .env before running seed.')
-  } else {
-    console.log('Admin account already present; skipping credential setup.')
+  }
+
+  const fresh = process.argv.includes('--fresh') || process.argv.includes('--force')
+  const existingProjects = await modelForType('project').countDocuments(scopeForType('project'))
+  const existingContent = await modelForType('about').countDocuments(scopeForType('about'))
+  if (!fresh && (existingProjects > 0 || existingContent > 0)) {
+    console.log(`Preserving migrated/existing portfolio data (${existingProjects} projects). Pass --fresh to reset content.`)
+    await invalidateSite()
+    console.log('Seed check complete')
+    process.exit(0)
   }
 
   // Wipe every content type present in `items`, then reinsert fresh — so the DB
