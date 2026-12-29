@@ -380,7 +380,7 @@ const items = [
   },
   {
     type: 'project',
-    title: 'Share-System (WISP)',
+    title: 'NexTalk',
     order: 15,
     featured: false,
     data: {
@@ -389,7 +389,7 @@ const items = [
       image: '',
       stack: ['React 19', 'Vite', 'Socket.io', 'WebRTC', 'Node.js', 'Express.js', 'MongoDB'],
       liveUrl: '',
-      githubUrl: 'https://github.com/zaid154/Share-System',
+      githubUrl: 'https://github.com/zaid154/NexTalk',
     },
   },
   {
