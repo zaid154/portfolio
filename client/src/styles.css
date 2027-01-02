@@ -735,10 +735,17 @@
 }
 
 .projects-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 20px;
   align-items: stretch;
+}
+
+.projects-grid > .project-card {
+  flex: 0 1 calc((100% - 40px) / 3);
+  max-width: calc((100% - 40px) / 3);
+  min-width: 0;
 }
 
 .project-card {
@@ -2889,7 +2896,10 @@ a.contact-chip:hover {
 .message-modal-actions .btn.danger:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28); }
 
 @media (max-width: 1024px) {
-  .projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .projects-grid > .project-card {
+    flex: 0 1 calc((100% - 20px) / 2);
+    max-width: calc((100% - 20px) / 2);
+  }
   .skills-grid { --cols: 3; }
   .certifications-grid { --cols: 2; }
   .account { grid-template-columns: 1fr; }
@@ -2948,7 +2958,8 @@ a.contact-chip:hover {
   .container { width: calc(100% - 24px); }
   .section { padding: 38px 0; }
   .admin-top { flex-wrap: wrap; }
-  .projects-grid, .contact-form-grid, .editor .form-grid-2, .editor .form-grid-meta, .editor .fields.form-grid-singleton, .admin-stats { grid-template-columns: 1fr; }
+  .projects-grid > .project-card { flex: 1 1 100%; max-width: 100%; }
+  .contact-form-grid, .editor .form-grid-2, .editor .form-grid-meta, .editor .fields.form-grid-singleton, .admin-stats { grid-template-columns: 1fr; }
   .editor .form-grid-meta .toggle,
   .editor .form-grid-2 .toggle { min-height: auto; align-self: auto; }
   .skills-grid { --cols: 2; --gap: 12px; }

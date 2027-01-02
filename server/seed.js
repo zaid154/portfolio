@@ -117,7 +117,7 @@ const items = [
     },
   },
 
-  // ── Projects (18 MERN Full-Stack Showcase + Draft Archive) ───────────────────
+  // ── Projects (19 Full-Stack Showcase + Draft Archive) ────────────────────────
   {
     type: 'project',
     title: 'Food Ninja',
@@ -153,7 +153,7 @@ const items = [
     data: {
       description:
         'Flipkart-Inspired Electronics E-Commerce Platform — Full-stack MERN storefront featuring a 1:1 Flipkart design system, inline cart quantity stepper, 3-step checkout, Razorpay & COD payments, email OTP verification, Cloudflare Turnstile protection, verified buyer reviews, and a Seller Hub with GST invoices.\n\nStorefront & Checkout Experience:\n• 1:1 Flipkart-inspired design system (#f1f3f6 canvas, crisp cards) with dual-panel product gallery & sticky price details sidebar\n• Streamlined single-product MongoDB schema with SEO slugs, brand, spec matrix, stock, pricing & discount metadata\n• Faceted catalog filtering (category chips, price sliders, brand, rating) & multi-criteria sorting\n• Zero-layout-shift inline cart quantity stepper ([ − ] 1 IN CART [ + ]) & wishlist\n• 3-step checkout: Saved Delivery Address Book → Order Summary & Coupons → Payment (Razorpay UPI/Cards/Netbanking & COD)\n• Strict verified-buyer reviews unlocked exclusively after order delivery\n\nSeller Hub (RBAC Admin Console):\n• Live KPI Dashboard with Recharts revenue analytics & recent activity\n• Products & multi-tab editor (Cloudinary uploads, spec key-value pairs), Order Fulfillment lifecycle with courier/Shiprocket tracking support\n• Coupons & Promotions (% or flat, thresholds, caps, validity), User Directory & Store Settings\n• Print-ready GST tax invoices with itemized HSN codes & CGST/SGST breakdowns\n\nSecurity & Stack Versions:\n• JWT in-memory + HttpOnly refresh cookie rotation, Bcrypt RBAC, Email OTP verification, Zod v4 validation, Cloudflare Turnstile & Razorpay HMAC-SHA256 verification\n• Helmet, CORS, Compression, rate limiting, express-mongo-sanitize, atomic stock/coupon guards & Multer/Cloudinary CDN\n• Stack versions: React 18, Vite 5, React Router v6, Tailwind CSS 3, Recharts, Context API, Axios, Node.js 20+, Express 4, MongoDB Atlas, Mongoose 8',
-      image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345667/portfolio-cms/images/nexamart-65f846c4.png',
+      image: '',
       stack: [
         'React 18',
         'Vite 5',
@@ -172,13 +172,6 @@ const items = [
       liveUrl: 'https://nexamart-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/Nexa-Mart',
     },
-    media: {
-      image: {
-        url: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345667/portfolio-cms/images/nexamart-65f846c4.png',
-        publicId: 'portfolio-cms/images/nexamart-65f846c4',
-        resourceType: 'image',
-      },
-    },
   },
   {
     type: 'project',
@@ -187,9 +180,22 @@ const items = [
     featured: true,
     data: {
       description:
-        'Enterprise IT Hardware & Leasing Portal — Full-stack B2B IT procurement platform featuring commercial laptop rentals with dynamic duration discounts, live RFQ dispatches, a Google Gemini AI infrastructure advisor, Razorpay checkout, Brevo transactional emails, and multi-image Cloudinary uploads.',
+        'Enterprise B2B IT Hardware & Leasing Portal — Full-stack procurement and commercial rental platform with dynamic lease duration calculators, RFQ & buyback workflows, Google Gemini AI hardware advisor, Razorpay checkout, Brevo transactional emails, and Cloudinary WebP/video media pipelines.\n\nStack versions: React 19, Vite 8, Tailwind CSS v4, Framer Motion, Node.js, Express 4, MongoDB Atlas, Mongoose 8, Razorpay, Gemini AI, Brevo, Cloudinary, Helmet',
       image: '',
-      stack: ['React 19', 'Tailwind CSS', 'Node.js', 'Express.js', 'MongoDB', 'Razorpay', 'Gemini AI', 'Brevo', 'Cloudinary'],
+      stack: [
+        'React 19',
+        'Vite 8',
+        'Tailwind CSS v4',
+        'Framer Motion',
+        'Node.js',
+        'Express 4',
+        'MongoDB Atlas',
+        'Razorpay',
+        'Gemini AI',
+        'Brevo',
+        'Cloudinary',
+        'Helmet',
+      ],
       liveUrl: 'https://infinityhub-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/infinityhub',
     },
@@ -227,9 +233,21 @@ const items = [
     featured: true,
     data: {
       description:
-        'University Learning & Notes Store — Study marketplace supporting IGNOU & DU SOL curricula across 7 academic programs (BCA, MCA, BA, MBA) with semester-wise subjects, sample handbook PDFs, protected reader, Razorpay checkout, and Gemini AI chapter summaries.',
+        'AI Study Engine & Academic Marketplace — Study platform supporting IGNOU & DU SOL curricula with PDF/DOCX/PPTX ingestion, AI notes/flashcards/quizzes, vector RAG tutor, Razorpay store, and workspace collaboration.\n\nStack versions: React 18, Vite 5, Tailwind CSS v3, Framer Motion, Node.js, Express 4, MongoDB Atlas, Mongoose 8, JWT, Razorpay, Gemini AI, Helmet',
       image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1783331196/portfolio-cms/notegenie.png',
-      stack: ['React.js', 'Vite', 'Node.js', 'Express.js', 'MongoDB', 'JWT', 'Razorpay', 'Gemini AI', 'Vercel', 'Render'],
+      stack: [
+        'React 18',
+        'Vite 5',
+        'Tailwind CSS',
+        'Framer Motion',
+        'Node.js',
+        'Express 4',
+        'MongoDB Atlas',
+        'JWT',
+        'Razorpay',
+        'Gemini AI',
+        'Helmet',
+      ],
       liveUrl: 'https://notegenie-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/NoteGenie',
     },
@@ -241,9 +259,20 @@ const items = [
     featured: true,
     data: {
       description:
-        'AI Resume Builder & ATS Analyzer — Real-time resume builder with live formatting preview, ATS keyword matching score, transactional email notifications, and instant lossless vector PDF download.',
+        'AI Resume Builder & ATS Analyzer — Real-time resume builder with 16+ ATS templates, live score ring gauge, job-description keyword matcher, password reset OTP, admin user/resume dashboard, and lossless PDF export.\n\nStack versions: React 18, Vite 6, Framer Motion, Tailwind CSS, Node.js, Express 4, MongoDB Atlas, Mongoose 8, Zod, Helmet, SMTP/Brevo',
       image: '',
-      stack: ['React 18', 'Vite', 'Tailwind CSS', 'Lucide', 'Node.js', 'Express.js', 'MongoDB Atlas', 'Nodemailer'],
+      stack: [
+        'React 18',
+        'Vite 6',
+        'Tailwind CSS',
+        'Framer Motion',
+        'Node.js',
+        'Express 4',
+        'MongoDB Atlas',
+        'Zod',
+        'Helmet',
+        'Nodemailer',
+      ],
       liveUrl: 'https://atsresume-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/ATS-Resume-Builder',
     },
@@ -255,11 +284,22 @@ const items = [
     featured: false,
     data: {
       description:
-        'Developer Networking & Matchmaking Platform — Full-stack developer networking app featuring swipe-based matching, real-time Socket.io 1-on-1 chat, WebRTC audio/video calling, pre-seeded developer conversations, and profile filters.',
+        'Developer Networking & Matchmaking Platform — Full-stack developer networking app featuring swipe-based matching, real-time Socket.IO 1-on-1 chat, WebRTC calls, photo verification, moderation, and an admin CMS panel.\n\nStack versions: React 19, Vite 8, Tailwind CSS v4, Socket.IO 4, WebRTC, Node.js, Express 5, MongoDB Atlas, Mongoose 9, Cloudinary, Brevo, Helmet',
       image: '',
-      stack: ['React 18', 'Vite', 'Node.js', 'Express.js', 'Socket.io', 'WebRTC', 'MongoDB', 'Tailwind CSS'],
+      stack: [
+        'React 19',
+        'Vite 8',
+        'Tailwind CSS v4',
+        'Node.js',
+        'Express 5',
+        'Socket.io',
+        'WebRTC',
+        'MongoDB Atlas',
+        'Cloudinary',
+        'Helmet',
+      ],
       liveUrl: 'https://devmeet-pro.vercel.app/',
-      githubUrl: 'https://github.com/zaid154/developer-meetups',
+      githubUrl: 'https://github.com/zaid154/devmeet',
     },
   },
   {
@@ -269,32 +309,23 @@ const items = [
     featured: false,
     data: {
       description:
-        'EMS & Enterprise Payroll Engine — Workforce platform handling 18 employee profiles across 6 departments with role-based HR/Manager/Employee flows, automated salary & attendance calculations, leave request approvals, and performance appraisals.',
+        'EMS & Enterprise Payroll Engine — Workforce platform handling 18 seeded employees across 6 departments with role-based HR/Manager/Employee flows, attendance punch tracking, leave approvals, PDF payslips, and performance reviews.\n\nStack versions: React 18, Vite 6, Framer Motion, Tailwind CSS, Node.js, Express 4, MongoDB Atlas, Mongoose 8, Zod, Cloudinary, Helmet, JWT',
       image: '',
-      stack: ['React 18', 'Vite', 'Node.js', 'Express.js', 'MongoDB', 'JWT', 'Tailwind CSS'],
+      stack: [
+        'React 18',
+        'Vite 6',
+        'Framer Motion',
+        'Tailwind CSS',
+        'Node.js',
+        'Express 4',
+        'MongoDB Atlas',
+        'Zod',
+        'Cloudinary',
+        'Helmet',
+        'JWT',
+      ],
       liveUrl: 'https://ems-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/Employee-Management-System',
-    },
-  },
-  {
-    type: 'project',
-    title: 'YumRun Food Delivery',
-    order: 9,
-    featured: false,
-    data: {
-      description:
-        'Restaurant Food App & Gemini AI Assistant — Full-stack food ordering application featuring live restaurant catalogs, Redux Toolkit cart state, Gemini AI food recommendation bot, checkout status tracking, and Jest test suites.',
-      image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345669/portfolio-cms/images/yumrun-7a923e40.jpg',
-      stack: ['React.js', 'Redux Toolkit', 'Gemini AI', 'Node.js', 'Express.js', 'Jest', 'Tailwind CSS'],
-      liveUrl: 'https://yumrun-pro.vercel.app/',
-      githubUrl: 'https://github.com/zaid154/YumRun',
-    },
-    media: {
-      image: {
-        url: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345669/portfolio-cms/images/yumrun-7a923e40.jpg',
-        publicId: 'portfolio-cms/images/yumrun-7a923e40',
-        resourceType: 'image',
-      },
     },
   },
   {
@@ -304,9 +335,9 @@ const items = [
     featured: false,
     data: {
       description:
-        'Local Home Services & On-Demand Technicians — Full-stack booking marketplace connecting households with verified electricians, plumbers, carpenters, and AC technicians with online booking requests, service quotes, and customer reviews.',
+        'Hyperlocal Home Services Platform — Full-stack service marketplace connecting households with verified technicians, featuring service catalogs, partner onboarding, booking requests, and admin-protected management APIs.\n\nStack versions: React 19, Vite 8, Node.js, Express 4, MongoDB Atlas, Mongoose 8, JWT Auth',
       image: '',
-      stack: ['React.js', 'Tailwind CSS', 'Node.js', 'Express.js', 'MongoDB', 'REST API'],
+      stack: ['React 19', 'Vite 8', 'Node.js', 'Express 4', 'MongoDB Atlas', 'JWT'],
       liveUrl: 'https://mzkarigar-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/MZ-Karigar',
     },
@@ -318,9 +349,9 @@ const items = [
     featured: false,
     data: {
       description:
-        'AI Text-to-Image Studio — Full-stack AI image generation app powered by Hugging Face Stable Diffusion, featuring natural-language prompt customization, metadata inspection modal, social share preview card, and high-resolution image downloads.',
+        'AI Text-to-Image Studio — Full-stack AI image generation app featuring natural-language prompt customization, metadata inspection modal, social share preview card, and high-resolution image downloads.\n\nStack versions: React 19, Vite 8, Tailwind CSS v4, Node.js, Express 5, AI Image APIs',
       image: '',
-      stack: ['React.js', 'Tailwind CSS', 'Node.js', 'Express.js', 'Hugging Face', 'Stable Diffusion'],
+      stack: ['React 19', 'Vite 8', 'Tailwind CSS v4', 'Node.js', 'Express 5', 'OpenAI / AI APIs'],
       liveUrl: 'https://aiimagegen-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/AI-Image-Generator-App',
     },
@@ -332,9 +363,9 @@ const items = [
     featured: false,
     data: {
       description:
-        'Personal Developer Brand & Headless CMS — Custom frosted-glass MERN portfolio and admin dashboard with Cloudinary asset lifecycle management, dynamic testimonials carousel with profile avatar extraction, experience timeline, skills matrix, and visitor enquiry inbox.',
+        'Personal Developer Brand & Headless CMS — Custom MERN portfolio and admin dashboard featuring 16 CMS sections, build-time static snapshot fallback, recovery trash, Cloudinary upload & purge, experience timeline, and visitor enquiry inbox.\n\nStack versions: React 18, Vite 6, Framer Motion, Node.js, Express 5, MongoDB Atlas, Mongoose 9, Cloudinary, JWT, Zod, Helmet',
       image: '',
-      stack: ['React.js', 'Vite', 'Node.js', 'Express.js', 'MongoDB', 'Cloudinary', 'JWT', 'Zod'],
+      stack: ['React 18', 'Vite 6', 'Framer Motion', 'Node.js', 'Express 5', 'MongoDB Atlas', 'Cloudinary', 'JWT', 'Zod', 'Helmet'],
       liveUrl: 'https://zaid-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/portfolio',
     },
@@ -346,9 +377,9 @@ const items = [
     featured: false,
     data: {
       description:
-        'Netflix Streaming & Browse Clone — Movie discovery web app with Firebase Authentication, TMDB REST API trending movies & shows carousels, trailer modal, and responsive playback interface.',
+        'Netflix Streaming & Browse Clone — Movie discovery web app with Firebase Authentication, TMDB REST API trending movies & shows carousels, Gemini AI search assistance, trailer modal, and Redux Toolkit state.\n\nStack versions: React 19, Vite 8, Tailwind CSS v4, Redux Toolkit, Firebase Auth, Gemini AI, TMDB API',
       image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345670/portfolio-cms/images/natifix-bbae3550.png',
-      stack: ['React.js', 'Firebase Auth', 'TMDB API', 'Tailwind CSS'],
+      stack: ['React 19', 'Vite 8', 'Tailwind CSS v4', 'Redux Toolkit', 'Firebase Auth', 'TMDB API', 'Gemini AI'],
       liveUrl: '',
       githubUrl: 'https://github.com/zaid154/Natifix',
     },
@@ -367,9 +398,9 @@ const items = [
     featured: false,
     data: {
       description:
-        'Propose (Interactive Love Story & Date Scheduler) — Playful interactive web experience featuring animated button dodge mechanics, Framer Motion transitions, and a custom date scheduler form with Formspree email notifications.',
+        'Propose (Interactive Love Story & Date Planner) — Playful interactive web experience featuring animated button dodge mechanics, Framer Motion transitions, and a custom date scheduler form with Formspree email notifications.\n\nStack versions: React 19, Vite 7, Tailwind CSS v4, Framer Motion, Formspree',
       image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345672/portfolio-cms/images/proposal-7d9b7d2b.png',
-      stack: ['React 18', 'Vite', 'Tailwind CSS', 'Framer Motion', 'Formspree'],
+      stack: ['React 19', 'Vite 7', 'Tailwind CSS v4', 'Framer Motion', 'Formspree'],
       liveUrl: 'https://mypropose-pro.vercel.app/',
       githubUrl: 'https://github.com/zaid154/propose',
     },
@@ -388,9 +419,9 @@ const items = [
     featured: false,
     data: {
       description:
-        'Real-Time Internal Communication App — Built for a 3-member team at Humanoid Maker using React 19, Socket.io, and WebRTC, featuring PIN-based quick auth, real-time direct messaging, file sharing, pinned chats, and message reactions.',
+        'Private Real-Time Messaging, Notes & WebRTC Calling — Built with Scrypt PIN auth + email verification + admin approval queue, DMs & group chats, voice notes & media streaming, mesh WebRTC audio/video calls, and shared notepad.\n\nStack versions: React 19, Vite 8, Socket.IO, native WebRTC, Node.js, Express 4, Native MongoDB Driver, Cloudinary',
       image: '',
-      stack: ['React 19', 'Vite', 'Socket.io', 'WebRTC', 'Node.js', 'Express.js', 'MongoDB'],
+      stack: ['React 19', 'Vite 8', 'Socket.io', 'WebRTC', 'Node.js', 'Express 4', 'MongoDB', 'Cloudinary'],
       liveUrl: '',
       githubUrl: 'https://github.com/zaid154/NexTalk',
     },
@@ -402,9 +433,9 @@ const items = [
     featured: false,
     data: {
       description:
-        'Online Test & Certification Portal — Dynamic MCQ quiz platform with timed assessments, category selection, instant score calculation, live leaderboard, Razorpay integration, and automated certificate generation.',
+        'Timed Interactive Assessment & Certification Portal — Dynamic MCQ quiz platform with timed assessments, category filtering, instant solution breakdown, JWT auth, admin quiz/stats console, and Razorpay order verification.\n\nStack versions: React 19, Vite 7, Tailwind CSS v4, Node.js, Express 5, MongoDB Atlas, Mongoose 9, Razorpay, Helmet',
       image: '',
-      stack: ['React.js', 'Vite', 'Node.js', 'Express.js', 'MongoDB', 'Razorpay', 'Tailwind CSS'],
+      stack: ['React 19', 'Vite 7', 'Tailwind CSS v4', 'Node.js', 'Express 5', 'MongoDB Atlas', 'Razorpay', 'Helmet'],
       liveUrl: '',
       githubUrl: 'https://github.com/zaid154/Quiz',
     },
@@ -416,9 +447,9 @@ const items = [
     featured: false,
     data: {
       description:
-        'MERN Todo & Productivity Tracker — Task manager with CRUD workflows, completion toggles, color-coded categories (Work, Personal, Study, Fitness, Projects), JWT authentication, and dark/light theme support.',
+        'Task & Category Management REST API — Backend REST API featuring Task CRUD (/api/tasks), Category CRUD (/api/categories), JWT auth (/api/auth), and Admin user directory (/api/admin/users).\n\nStack versions: Node.js, Express 5, MongoDB Atlas, Mongoose 9, JWT Auth, Bcryptjs',
       image: 'https://res.cloudinary.com/uvxhwkuo/image/upload/v1797345673/portfolio-cms/images/todo-af2ed982.png',
-      stack: ['React.js', 'Tailwind CSS', 'Node.js', 'Express.js', 'JWT', 'MongoDB'],
+      stack: ['Node.js', 'Express 5', 'MongoDB Atlas', 'Mongoose 9', 'JWT', 'REST API'],
       liveUrl: '',
       githubUrl: 'https://github.com/zaid154/mern-todo',
     },
@@ -437,11 +468,39 @@ const items = [
     featured: false,
     data: {
       description:
-        'High-Performance In-Memory Cache Lab — Interactive full-stack lab demonstrating API response caching with Redis (ioredis), TTL-based eviction, database query offloading, and cache invalidation strategies.',
+        'Cache Visualizer Lab — Interactive full-stack lab demonstrating API response caching with ioredis-mock, TTL-based eviction, database query offloading, and cache invalidation strategies.\n\nStack versions: React 18, Vite 5, Node.js, Express 4, ioredis-mock',
       image: '',
-      stack: ['Node.js', 'Express.js', 'Redis', 'ioredis', 'React.js', 'Vite'],
+      stack: ['React 18', 'Vite 5', 'Node.js', 'Express 4', 'Redis', 'ioredis-mock'],
       liveUrl: '',
       githubUrl: 'https://github.com/zaid154/redis',
+    },
+  },
+  {
+    type: 'project',
+    title: 'SaveZonix',
+    order: 19,
+    featured: false,
+    data: {
+      description:
+        'Desktop Media Downloader, Extension & Cloud Web Portal — 256-thread downloader with official 1080p/4K/8K upgrades, CC embedding, MV3 Chromium extension sync, Razorpay plans, and SSRF & signed stream security.\n\nStack versions: .NET 10 ASP.NET Core, Manifest V3 Extension, React/Vite, Express, MongoDB, Electron',
+      image: '',
+      stack: ['.NET 10', 'React', 'Vite', 'Express', 'MongoDB', 'Electron', 'Razorpay'],
+      liveUrl: 'https://savezonix-pro.vercel.app/',
+      githubUrl: 'https://github.com/zaid154/SaveZonix',
+    },
+  },
+  {
+    type: 'project',
+    title: 'OptiPixel',
+    order: 20,
+    featured: false,
+    data: {
+      description:
+        'Media Compression, Duplicate Finder & Batch Studio — Lossless/lossy image compression (Sharp), GPU-accelerated FFmpeg video optimization, perceptual duplicate clustering & inspection, and local folder batch compression.\n\nStack versions: React 18, Vite 6, Tailwind CSS, Node.js, Express 4, Socket.IO, Sharp, FFmpeg, Mongoose 8',
+      image: '',
+      stack: ['React 18', 'Vite 6', 'Tailwind CSS', 'Node.js', 'Express 4', 'Socket.io', 'Sharp', 'FFmpeg', 'MongoDB'],
+      liveUrl: '',
+      githubUrl: 'https://github.com/zaid154/OptiPixel',
     },
   },
 
