@@ -1,7 +1,7 @@
 import { ExternalLink } from 'lucide-react'
-import { asArray, text } from '../../lib/site'
-import { sanitizeHref } from '../../lib/url'
-import { Reveal } from '../ui'
+import { asArray, text } from '../../utils/site'
+import { sanitizeHref } from '../../utils/url'
+import { Reveal } from '../../components/common/ui'
 import { SectionHeader } from './shared'
 
 export default function Timeline({ site }) {

@@ -23,7 +23,7 @@ Modern full-stack developer portfolio powered by a custom MERN CMS (`React + Vit
   - Matching ambient wave backdrop, frosted `.glass` panels/modals, custom themed dropdowns (`SelectDropdown`), full-width create/edit forms, 2-column browse grids for list sections, gradient actions, and dark/light toggle across **Overview**, grouped content tabs (**Profile & Bio**, **Projects & Skills**, **Testimonials**, **Career & Edu**, **Resume & Links**, **Site Settings** — `16` editable CMS types total), **Messages** (click-to-open reading pane), **Recovery Trash** (soft-delete, 1-click Undo/Restore, & explicit confirmation for permanent purge), **Account** (self-service name/email/password updates with automatic session revocation), and **`404`** / error views.
   - Power tools: memory-buffered image/resume **Cloudinary** uploads (`images/` & `resumes/`, magic-byte validation, zero server disk storage, safe detach/purge), universal profile auto-avatar lookup, live previews, drag-free ordering, duplicate, publish/draft toggle, search, save/delete confirmation modals, and unsaved-changes guard.
 - **Email Signature Assets (`client/public/sig/`):** Bundled animated monogram (`zaid-logo.gif`), portrait (`zaid-portrait.gif`), verified badge, and social/contact micro-icons for email signatures.
-- **Resilient Delivery:** `localStorage` cache (`SITE_CACHE_VERSION = 4`) + build-time snapshot (`client/scripts/snapshot.mjs` + bundled `client/public/site-snapshot.json`) + `<head>` bootstrap wake ping (`client/public/bootstrap.js`) + MongoDB `site_version` cache watermark (`server/src/utils/siteCache.js`) for instant first paint and immediate cross-server CMS propagation while Render wakes from cold starts.
+- **Resilient Delivery:** `localStorage` cache (`SITE_CACHE_VERSION = 4`) + build-time snapshot (`client/scripts/snapshot.mjs` + bundled `client/public/site-snapshot.json`) + `<head>` bootstrap wake ping (`client/public/bootstrap.js`) + MongoDB `site_version` cache watermark (`server/utils/siteCache.js`) for instant first paint and immediate cross-server CMS propagation while Render wakes from cold starts.
 
 ## Tech Stack
 
@@ -50,26 +50,27 @@ portfolio/
 │   ├── resume/resume.tex            # LaTeX resume source
 │   ├── scripts/snapshot.mjs         # Prebuild snapshot generator
 │   └── src/
-│       ├── components/              # admin/, icons/, public/, Admin.jsx, PublicSite.jsx, Skeletons.jsx
-│       ├── lib/                     # api.js, authSession.js, contentTypes.js, hooks.js, site.js, url.js
+│       ├── components/              # admin/, common/ (ui.jsx, Img.jsx, Skeletons.jsx), icons/, public/
+│       ├── pages/                   # HomePage.jsx, AdminPage.jsx
+│       ├── services/                # apiClient.js, authSession.js
+│       ├── utils/                   # contentTypes.js, hooks.js, site.js, url.js
 │       ├── App.jsx
 │       ├── CmsApp.jsx
 │       ├── index.css
 │       ├── main.jsx
 │       └── styles.css
 └── server/                          # Express 5 + Mongoose REST API (portfolio DB)
-    └── src/
-        ├── config/                  # cloudinary.js, cors.js, db.js, dns.js, env.js
-        ├── controllers/             # auth, content, message, public, testimonial, trash, upload
-        ├── middleware/              # auth.js, error.js, sanitize.js, validate.js
-        ├── models/                  # contentModels.js, DeletedItem.js, Message.js, SiteMeta.js, User.js
-        ├── routes/                  # /api/auth, /api/admin/content, /api/admin/messages, /api/admin/trash, /api/upload, /api/testimonials, /api/public
-        ├── scripts/ensure-indexes.js
-        ├── utils/                   # apiError, asyncHandler, avatarExtractor, cloudinary, contentAssets, port, siteCache, token
-        ├── validators/schemas.js
-        ├── app.js
-        ├── seed.js                  # Sole admin (zaidm1323@gmail.com) & CMS seeder
-        └── server.js
+    ├── config/                      # cloudinary.js, cors.js, db.js, dns.js, env.js
+    ├── controllers/                 # *Controller.js (auth, content, message, public, testimonial, trash, upload)
+    ├── middleware/                  # authMiddleware.js, errorMiddleware.js, sanitizeMiddleware.js, validateMiddleware.js
+    ├── models/                      # contentModel.js, deletedItemModel.js, messageModel.js, siteMetaModel.js, userModel.js
+    ├── routes/                      # *Routes.js (/api/auth, /api/admin/content, /api/admin/messages, /api/admin/trash, /api/upload, /api/testimonials, /api/public)
+    ├── scripts/ensure-indexes.js
+    ├── utils/                       # apiError, asyncHandler, avatarExtractor, cloudinary, contentAssets, port, siteCache, token
+    ├── validators/schemas.js
+    ├── app.js
+    ├── seed.js                      # Sole admin (zaidm1323@gmail.com) & CMS seeder
+    └── server.js
 ```
 
 ## Setup
@@ -111,7 +112,7 @@ After `npm run seed`, open **`/admin`** (`http://localhost:5173/admin`) and sign
 npm run dev          # run Express API + Vite client concurrently
 npm run dev:client   # run Vite dev server only
 npm run dev:server   # run Express API only
-npm run seed         # create admin (keeps existing password) & reset CMS content from server/src/seed.js
+npm run seed         # create admin (keeps existing password) & reset CMS content from server/seed.js
 npm run build        # refresh site snapshot & build client/dist
 npm run preview      # preview client production build
 npm run lint         # run ESLint on client/src
@@ -128,7 +129,7 @@ cd server && NODE_ENV=production node src/scripts/ensure-indexes.js
 - **Dedicated list collections:** `projects`, `skills`, `stats`, `socialLinks`
 - **Shared `content` collection (by `type`):** `hero`, `about`, `contactInfo`, `resume`, `seo`, `siteText`, `siteSetting`, `certificate`, `service`, `testimonial`, `experience`, `education` (plus legacy `blog` schema)
 
-Managed via `server/src/models/contentModels.js` (`modelForType`, `scopeForType`, `findAcrossModels`).
+Managed via `server/models/contentModel.js` (`modelForType`, `scopeForType`, `findAcrossModels`).
 
 ## Theming & Design Tokens
 

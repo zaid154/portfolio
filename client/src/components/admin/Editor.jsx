@@ -18,10 +18,10 @@ import {
   ArrowLeft,
   RotateCcw,
 } from 'lucide-react'
-import { api, getErrorMessage } from '../../lib/api'
-import { contentTypes } from '../../lib/contentTypes'
-import { initials } from '../../lib/site'
-import { isEmailAddress, sanitizeHref, sanitizeImageSrc, stripMailto, detectProfilePlatform } from '../../lib/url'
+import { api, getErrorMessage } from '../../services/apiClient'
+import { contentTypes } from '../../utils/contentTypes'
+import { initials } from '../../utils/site'
+import { isEmailAddress, sanitizeHref, sanitizeImageSrc, stripMailto, detectProfilePlatform } from '../../utils/url'
 import {
   SOCIAL_PLATFORMS,
   TYPE_ICONS,

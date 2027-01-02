@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowUpRight, ChevronDown, ChevronUp, Code2, Image as ImageIcon } from 'lucide-react'
-import { asArray, text } from '../../lib/site'
-import { sanitizeHref } from '../../lib/url'
-import { Reveal } from '../ui'
+import { asArray, text } from '../../utils/site'
+import { sanitizeHref } from '../../utils/url'
+import { Reveal } from '../../components/common/ui'
 import { GithubIcon } from '../icons/SocialIcons'
-import Img from '../Img'
+import Img from '../../components/common/Img'
 import { SectionHeader } from './shared'
 
 const INITIAL_LIMIT = 6

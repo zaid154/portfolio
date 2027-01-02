@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Download, Mail, Sparkles } from 'lucide-react'
-import { asArray, first } from '../../lib/site'
-import { sanitizeHref } from '../../lib/url'
-import Img from '../Img'
+import { asArray, first } from '../../utils/site'
+import { sanitizeHref } from '../../utils/url'
+import Img from '../../components/common/Img'
 import { SocialIcon } from '../icons/SocialIcons'
 
 export default function Hero({ site }) {

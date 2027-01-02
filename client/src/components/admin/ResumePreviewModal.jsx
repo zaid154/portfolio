@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Download, ExternalLink, FileText, X } from 'lucide-react'
-import { sanitizeHref } from '../../lib/url'
+import { sanitizeHref } from '../../utils/url'
 import { extractFileNameFromUrl } from './constants'
 
 export default function ResumePreviewModal({ url, label = 'Resume', onClose }) {

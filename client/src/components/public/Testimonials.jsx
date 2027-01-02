@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Globe } from 'lucide-react'
-import { initials, text } from '../../lib/site'
-import { detectProfilePlatform, sanitizeHref } from '../../lib/url'
-import { Reveal } from '../ui'
+import { initials, text } from '../../utils/site'
+import { detectProfilePlatform, sanitizeHref } from '../../utils/url'
+import { Reveal } from '../../components/common/ui'
 import { FacebookIcon, GithubIcon, InstagramIcon, LinkedinIcon, NaukriIcon, ThreadsIcon, XIcon } from '../icons/SocialIcons'
-import Img from '../Img'
+import Img from '../../components/common/Img'
 import { SectionHeader } from './shared'
 
 function useVisibleCards() {

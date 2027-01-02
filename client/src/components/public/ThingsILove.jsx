@@ -1,4 +1,4 @@
-import { Reveal, StaggerGroup, StaggerItem } from '../ui'
+import { Reveal, StaggerGroup, StaggerItem } from '../../components/common/ui'
 import { SectionHeader } from './shared'
 
 function FrontendEmblem() {

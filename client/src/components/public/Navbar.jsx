@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, MoonStar, Sun, X } from 'lucide-react'
-import { NAV, NAV_IDS, text } from '../../lib/site'
-import { useScrollSpy } from '../../lib/hooks'
+import { NAV, NAV_IDS, text } from '../../utils/site'
+import { useScrollSpy } from '../../utils/hooks'
 
 export default function Navbar({ site, settings, theme, toggleTheme }) {
   const [open, setOpen] = useState(false)

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'react-hot-toast'
 import { UserCog, KeyRound, Save, Info, CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react'
-import { api, getErrorMessage } from '../../lib/api'
-import { setAuthUser } from '../../lib/authSession'
-import { initials } from '../../lib/site'
-import { PasswordInput } from '../ui'
+import { api, getErrorMessage } from '../../services/apiClient'
+import { setAuthUser } from '../../services/authSession'
+import { initials } from '../../utils/site'
+import { PasswordInput } from '../../components/common/ui'
 
 export default function Account({ askConfirm }) {
   const [profile, setProfile] = useState({ name: '', email: '' })

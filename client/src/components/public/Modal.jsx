@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
-import { sanitizeHref } from '../../lib/url'
-import Img from '../Img'
+import { sanitizeHref } from '../../utils/url'
+import Img from '../../components/common/Img'
 
 // Split plain description text into headings, bullet lists, and paragraphs.
 function parseBody(raw = '') {

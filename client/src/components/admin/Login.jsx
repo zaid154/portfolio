@@ -3,10 +3,10 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { toast } from 'react-hot-toast'
 import { AlertCircle, ArrowLeft, Loader2, MoonStar, Sun } from 'lucide-react'
-import { api, getErrorMessage } from '../../lib/api'
-import { setAuthUser, useAuthSession } from '../../lib/authSession'
-import { wakeBackendOnce } from '../../lib/hooks'
-import { PasswordInput } from '../ui'
+import { api, getErrorMessage } from '../../services/apiClient'
+import { setAuthUser, useAuthSession } from '../../services/authSession'
+import { wakeBackendOnce } from '../../utils/hooks'
+import { PasswordInput } from '../../components/common/ui'
 
 export function Login({ theme, toggleTheme }) {
   const [form, setForm] = useState({ email: '', password: '' })

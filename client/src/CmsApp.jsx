@@ -1,15 +1,15 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
-import { useSite, useTheme } from './lib/hooks'
-import { useAuthSession } from './lib/authSession'
-import { ScrollProgress, Preloader, BackToTop, ErrorBoundary } from './components/ui'
-import { AdminDashboardSkeleton } from './components/Skeletons'
-import PublicSite from './components/PublicSite'
+import { useSite, useTheme } from './utils/hooks'
+import { useAuthSession } from './services/authSession'
+import { ScrollProgress, Preloader, BackToTop, ErrorBoundary } from './components/common/ui'
+import { AdminDashboardSkeleton } from './components/common/Skeletons'
+import PublicSite from './pages/HomePage'
 
 // Admin code is only loaded when someone actually visits /admin (keeps the public bundle small).
-const Login = lazy(() => import('./components/Admin').then((m) => ({ default: m.Login })))
-const Dashboard = lazy(() => import('./components/Admin').then((m) => ({ default: m.Dashboard })))
+const Login = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.Login })))
+const Dashboard = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.Dashboard })))
 
 // The toast host renders nothing until a toast fires, so it has no business being
 // in the critical bundle. Safe to defer: `toast()` dispatches into react-hot-toast's

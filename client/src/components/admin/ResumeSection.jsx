@@ -9,7 +9,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react'
-import { sanitizeHref } from '../../lib/url'
+import { sanitizeHref } from '../../utils/url'
 import { extractFileNameFromUrl } from './constants'
 
 export default function ResumeSection({

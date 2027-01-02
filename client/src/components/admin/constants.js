@@ -3,7 +3,7 @@ import {
   GraduationCap, Award, PenLine, LayoutGrid, Quote, FileText, Share2, Settings, Type,
   BarChart3,
 } from 'lucide-react'
-import { stripMailto } from '../../lib/url'
+import { stripMailto } from '../../utils/url'
 
 export const MULTILINE = ['description', 'summary', 'content', 'quote', 'highlights', 'points', 'skills', 'stack', 'workSubtitle', 'contactSubtitle']
 export const IMAGE_FIELDS = ['image', 'coverImage', 'avatar', 'logoImage']

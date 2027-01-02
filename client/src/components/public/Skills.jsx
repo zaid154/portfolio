@@ -1,5 +1,5 @@
-import { asArray } from '../../lib/site'
-import { Reveal, StaggerGroup, StaggerItem } from '../ui'
+import { asArray } from '../../utils/site'
+import { Reveal, StaggerGroup, StaggerItem } from '../../components/common/ui'
 import { isToolItem, renderTechVisual } from '../icons/TechIcons'
 import { SectionHeader } from './shared'
 

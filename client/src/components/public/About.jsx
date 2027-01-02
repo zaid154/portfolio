@@ -1,6 +1,6 @@
-import { asArray, first, text } from '../../lib/site'
-import Img from '../Img'
-import { Reveal, StaggerGroup, StaggerItem } from '../ui'
+import { asArray, first, text } from '../../utils/site'
+import Img from '../../components/common/Img'
+import { Reveal, StaggerGroup, StaggerItem } from '../../components/common/ui'
 import { SectionHeader } from './shared'
 
 export default function About({ site }) {

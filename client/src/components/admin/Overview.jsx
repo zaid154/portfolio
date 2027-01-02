@@ -1,5 +1,5 @@
 import { BarChart3, FileStack, Mail, Info, ArchiveRestore } from 'lucide-react'
-import { OverviewMsgsSkeleton } from '../Skeletons'
+import { OverviewMsgsSkeleton } from '../../components/common/Skeletons'
 
 export default function Overview({ stats, messages, loading, goView, openTrash }) {
   const recent = messages.slice(0, 5)

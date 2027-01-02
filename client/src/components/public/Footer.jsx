@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { Heart } from 'lucide-react'
-import { first } from '../../lib/site'
+import { first } from '../../utils/site'
 
 export default function Footer({ site }) {
   const settings = first(site, 'siteSetting').data
