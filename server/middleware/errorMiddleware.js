@@ -1,3 +1,4 @@
+// Express middleware for error
 import { ZodError } from 'zod'
 import { env } from '../config/env.js'
 

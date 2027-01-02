@@ -1,3 +1,4 @@
+// Mongoose schema for site meta
 import mongoose from 'mongoose'
 
 const siteMetaSchema = new mongoose.Schema(

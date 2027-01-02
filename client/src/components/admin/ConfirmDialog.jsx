@@ -37,8 +37,9 @@ export default function ConfirmDialog({ state, onClose }) {
     }
   }
 
-  const Icon =
-    variant === 'primary' ? ShieldCheck : variant === 'warning' ? AlertTriangle : ShieldAlert
+  let Icon = ShieldAlert
+  if (variant === 'primary') Icon = ShieldCheck
+  else if (variant === 'warning') Icon = AlertTriangle
   const confirmBtnClass =
     variant === 'primary' ? 'btn primary compact' : 'btn danger compact'
 

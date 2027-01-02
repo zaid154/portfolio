@@ -1,3 +1,4 @@
+// Express routes for testimonial
 import { Router } from 'express'
 import { fetchAvatar } from '../controllers/testimonialController.js'
 import { protect } from '../middleware/authMiddleware.js'

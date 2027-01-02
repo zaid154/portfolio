@@ -1,3 +1,4 @@
+// Request handlers for public
 import Message from '../models/messageModel.js'
 import { ALL_TYPES, modelForType, scopeForType } from '../models/contentModel.js'
 import { asyncHandler } from '../utils/asyncHandler.js'

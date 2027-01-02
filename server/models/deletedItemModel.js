@@ -1,3 +1,4 @@
+// Mongoose schema for deleted item
 import mongoose from 'mongoose'
 
 const deletedItemSchema = new mongoose.Schema(

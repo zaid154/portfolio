@@ -1,3 +1,4 @@
+// Mongoose schema for message
 import mongoose from 'mongoose'
 
 const messageSchema = new mongoose.Schema(

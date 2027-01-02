@@ -1,3 +1,4 @@
+// Request handlers for trash
 import slugify from 'slugify'
 import DeletedItem from '../models/deletedItemModel.js'
 import Message from '../models/messageModel.js'

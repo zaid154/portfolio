@@ -1,3 +1,4 @@
+// Express routes for content
 import express from 'express'
 import { protect } from '../middleware/authMiddleware.js'
 import { validate } from '../middleware/validateMiddleware.js'

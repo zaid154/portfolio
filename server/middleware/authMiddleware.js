@@ -1,3 +1,4 @@
+// Express middleware for auth
 import jwt from 'jsonwebtoken'
 import User from '../models/userModel.js'
 import { env } from '../config/env.js'

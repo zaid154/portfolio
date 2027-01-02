@@ -1,3 +1,4 @@
+// Express routes for public
 import express from 'express'
 import { validate } from '../middleware/validateMiddleware.js'
 import { messageSchema } from '../validators/schemas.js'

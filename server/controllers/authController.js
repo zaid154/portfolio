@@ -1,3 +1,4 @@
+// Request handlers for auth
 import User from '../models/userModel.js'
 import { ApiError } from '../utils/apiError.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
